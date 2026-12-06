@@ -1,7 +1,7 @@
 # Day 2（2026-12-04）問題設定と背景 — SKILL.state
 
 出典：Badhe et al., "SKILL.state: Scalable Long-Horizon Agent Skills", arXiv:2608.26263v2, §1–§2, §3.3, §4, Table 1
-説明画像: ../images/day2-problem-setting.png
+![説明画像](../images/day2-problem-setting.png)
 
 ## 要点
 
