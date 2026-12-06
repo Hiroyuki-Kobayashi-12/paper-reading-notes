@@ -75,6 +75,8 @@ SkillExecBench は、決定論的な正解の世界遷移（deterministic ground
 
 **Table 1：Gemini-3-Flash を用いた倉庫管理の長ホライズンスケーリング。ベースラインのランタイムは $\mathcal{O}(T^{2})$ のコンテキスト蓄積に苦しむのに対し、SKILL.state は有界な $\mathcal{O}(1)$ のプロンプトフットプリントを維持する（5シードにわたる平均 ± SD）。**
 
+![Table 1 切り抜き](../images/table1.png)
+
 （数値は原文の表の通り。上記「原文（English）」の Table 1 を参照）
 
 ## 章まとめ
