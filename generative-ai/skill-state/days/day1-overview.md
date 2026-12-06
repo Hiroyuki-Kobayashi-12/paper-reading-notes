@@ -1,7 +1,7 @@
 # Day 1（2026-12-03）全体説明 — SKILL.state
 
 出典：Badhe et al., "SKILL.state: Scalable Long-Horizon Agent Skills", arXiv:2608.26263v2
-説明画像: ../images/day1-overview.png
+![説明画像](../images/day1-overview.png)
 
 ## 要点
 
