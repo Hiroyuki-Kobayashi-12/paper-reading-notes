@@ -59,6 +59,8 @@ From the table it can be seen that fine-tuning is surprisingly robust to differe
 
 **表8（Table 8）：異なるマスキング戦略に関するアブレーション。**
 
+![Table 8 切り抜き](../images/table8.png)
+
 （数値は原文の Table 8 を参照。BERTの 80% / 10% / 10% は MNLI 84.2、NER Fine-tune 95.4、NER Feature-based 94.9。Mask 100% は Feature-based が94.0へ低下する。）
 
 結果は Table 8 に提示される。表において、Maskは、MLMのために目標トークンを[MASK]記号で置き換えることを意味し；Sameは、目標トークンをそのまま保持することを意味し；Rndは、目標トークンを別のランダムなトークンで置き換えることを意味する。
