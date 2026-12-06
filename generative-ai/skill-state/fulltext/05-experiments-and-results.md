@@ -140,6 +140,8 @@ This error distribution shows that small-model degradation stems from structured
 
 **Table 2：倉庫のノイズ頑健性（$T=50$、Gemini-3-Flash）。**（数値は原文の表の通り。上記「原文（English）」の Table 2 を参照）
 
+![Table 2 切り抜き](../images/table2.png)
+
 ### 5.3 実験2：コンテキスト汚染（ノイズ頑健性）（Experiment 2: Context Corruption (Noise Robustness)）
 
 実世界の実行環境は密な背景テレメトリ（background telemetry）を発する。我々はホライズンを $T=50$ に固定し、ターンあたり 5、20、50 件の率で妨害イベント（distractor events）（システムテレメトリ、無関係な git ブランチの活動、ルールの上書き（rule overrides））を注入する（調整の詳細は Appendix C. Noise Construction (Experiment 2) を参照）。
@@ -147,6 +149,8 @@ This error distribution shows that small-model degradation stems from structured
 **結果：** Table 2 に示すように、標準の Prompt ランタイムは低ノイズでの 0.68 から高ノイズでの 0.53 へと急激に劣化する。対照的に SKILL.state は、妨害要素（distractors）が状態パッチ生成の過程でフィルタリングされ、その後のプロンプトに決して入らないため、すべてのノイズレベルで頑健なタスク完了（$\geq 0.97$）を維持する。
 
 **Table 3：倉庫の状態回復（Gemini-3-Flash）。**（数値は原文の表の通り。上記「原文（English）」の Table 3 を参照）
+
+![Table 3 切り抜き](../images/table3.png)
 
 ### 5.4 実験3：状態回復（Experiment 3: State Recovery）
 
@@ -156,6 +160,8 @@ This error distribution shows that small-model degradation stems from structured
 
 **Table 4：Gemini-3-Flash を用いた公開インタラクティブベンチマークでの評価。SKILL.state はプロンプトサイズと累積トークン消費を大幅に削減しながら最高のタスク成功率を達成する。**（数値は原文の表の通り。上記「原文（English）」の Table 4 を参照）
 
+![Table 4 切り抜き](../images/table4.png)
+
 ### 5.5 実験4：公開インタラクティブベンチマーク（Experiment 4: Public Interactive Benchmarks）
 
 複雑な探索、生成、ツール利用を伴うオープンエンドなタスクでの汎化性能（generalizability）をテストするために、InterCode CTF と Sierra $\tau$-Bench で SKILL.state を評価する。
@@ -163,6 +169,8 @@ This error distribution shows that small-model degradation stems from structured
 **結果：** Table 4 に示すように、SKILL.state は3つのベンチマークすべてで最高のタスク完了率を達成しつつ、累積トークン消費を大幅に削減する。InterCode CTF では、明示的な仮説と発見済みフラグを $\Sigma_{t}$ に保持することで、モデルが失敗したコマンドを繰り返すことを防ぎ、pass@1 を 54.2% まで高め（最強のベースラインに対して +7.8 ポイント、Stateful に対して +12.4 ポイント）、総トークンを ReAct 比で 60.4%、Stateful 比で 65.9% 削減する。$\tau$-Bench Retail では、SKILL.state は最も低い総トークンコストで 58.3% のパス率を達成して首位に立つ。$\tau$-Bench Airline では、複雑なデータベース応答によってベースラインのプロンプトが 11,000 トークン/ステップを超えてピークに達する一方で、SKILL.state は $\sim$2,800 トークン/ステップの平坦なフットプリントを維持し、32.4% のパス率を達成して、トークンを ReAct 比で 40.5%、Stateful 比で 45.4% 節約する。
 
 **Table 5：倉庫における予算一致対照条件（$T=100$、Gemini-3-Flash、予算 $\sim$1,800 トークン）。**（数値は原文の表の通り。上記「原文（English）」の Table 5 を参照）
+
+![Table 5 切り抜き](../images/table5.png)
 
 ### 5.6 実験5：予算一致対照条件と統計的圧縮（Experiment 5: Budget-Matched Controls and Statistical Compression）
 
