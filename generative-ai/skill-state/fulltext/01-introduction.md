@@ -26,6 +26,8 @@ Our contributions are summarized as follows:
 
 > Figure 1: Overview of the SKILL.state architecture.（図1：SKILL.state アーキテクチャの概要。図そのものは arXiv HTML 版の Figure 1 を参照）
 
+![Figure 1 切り抜き](../images/fig1.png)
+
 ## 直訳
 
 大規模言語モデル（LLM: Large Language Models）は、受動的な言語インターフェースから、反復的な推論（iterative reasoning）、ツール利用（tool use）、外部環境との相互作用（interaction with external environments）が可能な自律システムへと急速に進化してきた（Yao et al., 2022; Schick et al., 2023; Qin et al., 2024; Wu et al., 2023）。近年の研究はさらに、これらの能力を再利用可能な手続き型スキル（reusable procedural skills）としてカプセル化（encapsulate）できることを示しており、エージェントは特化した振る舞いのモジュール的な組み合わせ（modular compositions）を通じて、ソフトウェアエンジニアリング、ワークフロー自動化、Web操作、科学的発見を行えるようになっている（Badhe et al., 2026）。エージェントが長時間にわたる手続きを実行することが増えるにつれて、実行そのものが、純粋な推論の問題ではなくシステムの問題（systems problem）になってきている。
