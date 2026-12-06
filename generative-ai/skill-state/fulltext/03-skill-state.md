@@ -14,6 +14,8 @@ Figure 1 illustrates the execution cycle. At each step, the runtime constructs a
 
 > Figure 1: Overview of the SKILL.state architecture.（図1：SKILL.state アーキテクチャの概要。図そのものは arXiv HTML 版の Figure 1 を参照）
 
+![Figure 1 切り抜き](../images/fig1.png)
+
 ### 3.1 Execution State and Schema Authoring
 
 Unlike conversational runtimes, SKILL.state treats execution state as a first-class runtime abstraction. The state contains only information required for future execution and is represented using a structured schema defined for the domain. Schemas are authored once per domain rather than per task; for example, across all 100 diverse challenge instances in the InterCode CTF benchmark, the agent reuses a single static 5-field schema (discovered_flags, tested_hypotheses, active_files, working_dir, cmd_summary).
