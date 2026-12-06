@@ -117,6 +117,8 @@ BERT${}_{\textsc{LARGE}}$ はすべてのタスクで BERT${}_{\textsc{BASE}}$ �
 
 **表1（Table 1）：GLUEのTest結果。評価サーバ（https://gluebenchmark.com/leaderboard）によってスコア付けされる。各タスクの下の数字は訓練例の数を表す。「Average」列は、問題のあるWNLIセットを除外しているため、公式GLUEスコアとは少し異なる。（脚注9：https://gluebenchmark.com/faq の質問10を参照。）BERTとOpenAI GPTは単一モデル・単一タスクである。QQPとMRPCにはF1スコアが、STS-Bにはスピアマン相関（Spearman correlations）が、その他のタスクには精度スコアが報告される。BERTを構成要素の1つとして用いるエントリは除外する。**
 
+![Table 1 切り抜き](../images/table1.png)
+
 （表の数値は原文（English）の Table 1 を参照。BERT${}_{\textsc{BASE}}$ の Average は79.6、BERT${}_{\textsc{LARGE}}$ の Average は82.1、OpenAI GPTは75.1。MNLI-(m/mm) は BERT${}_{\textsc{LARGE}}$ が86.7/85.9、OpenAI GPTが82.1/81.4。）
 
 ### 4.2 SQuAD v1.1
@@ -126,6 +128,8 @@ Stanford Question Answering Dataset（SQuAD v1.1）は、100k件のクラウド�
 図1に示すように、質問応答タスクでは、我々は入力の質問と文章を1つの詰め込まれた列として表現し、質問にはA埋め込みを、文章にはB埋め込みを用いる。ファインチューニング中には、開始ベクトル $S \in \mathbb{R}^{H}$ と終了ベクトル $E \in \mathbb{R}^{H}$ のみを導入する。単語 $i$ が答え区間の開始である確率は、$T_{i}$ と $S$ の内積（dot product）の後に段落中のすべての単語に対するソフトマックスを取って計算される：$P_{i}=\frac{e^{S \cdot T_{i}}}{\sum_{j}e^{S \cdot T_{j}}}$。答え区間の終了についても同様の式が用いられる。位置 $i$ から位置 $j$ までの候補区間のスコアは $S \cdot T_{i} + E \cdot T_{j}$ と定義され、$j \geq i$ の条件で最大スコアの区間が予測として用いられる。訓練目的は、正しい開始位置と終了位置の対数尤度（log-likelihoods）の和である。我々は学習率5e-5、バッチサイズ32で3エポックファインチューニングする。
 
 **表2（Table 2）：SQuAD 1.1の結果。BERTのアンサンブルは、異なる事前学習チェックポイントとファインチューニングのシードを用いる7倍のシステムである。**
+
+![Table 2 切り抜き](../images/table2.png)
 
 （表の数値は原文の Table 2 を参照。最良の BERT${}_{\textsc{LARGE}}$（Ens.+TriviaQA）は Test EM 87.4 / F1 93.2、人間は Test EM 82.3 / F1 91.2。）
 
@@ -143,6 +147,8 @@ SQuAD 2.0タスクは、提供された段落の中に短い答えが存在し�
 
 **表3（Table 3）：SQuAD 2.0の結果。BERTを構成要素の1つとして用いるエントリは除外する。**
 
+![Table 3 切り抜き](../images/table3.png)
+
 （表の数値は原文の Table 3 を参照。BERT${}_{\textsc{LARGE}}$（Single）は Test EM 80.0 / F1 83.1。）
 
 ### 4.4 SWAG
@@ -154,6 +160,8 @@ SWAGデータセットでファインチューニングする際、我々は4つ
 我々は学習率2e-5、バッチサイズ16で3エポックモデルをファインチューニングする。結果は Table 4 に提示される。BERT${}_{\textsc{LARGE}}$ は、著者らのベースラインであるESIM+ELMoシステムを+27.1%、OpenAI GPTを8.3%上回る。
 
 **表4（Table 4）：SWAGのDevとTestの精度。† 人間の性能は、SWAG論文で報告されているように、100サンプルで測定される。**
+
+![Table 4 切り抜き](../images/table4.png)
 
 （表の数値は原文の Table 4 を参照。BERT${}_{\textsc{LARGE}}$ は Dev 86.6 / Test 86.3、OpenAI GPTは Test 78.0。）
 
