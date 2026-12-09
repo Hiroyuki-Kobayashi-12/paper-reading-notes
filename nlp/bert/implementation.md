@@ -1,7 +1,7 @@
 # BERT — 実装の観点のまとめ（初版）
 
 **論文：** BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding（Devlin et al., arXiv:1810.04805）
-**状態：** 初版（Day 3 時点）。Day 5（2026-12-09）の総括に合わせて完成版に更新する予定。
+**状態：** 完成版（Day 5・2026-12-09 時点）。初版（Day 3）から §5・§6・付録 C の知見と Day 4 の実験結果を反映して更新。
 **根拠：** 各項目の出典は `fulltext/` の対訳ファイルにリンクする。数値はすべて論文原文と照合済み。
 
 ## 公式実装
@@ -81,6 +81,41 @@
 - ファインチューニングの最適値はタスク固有だが、上記の範囲で網羅的探索を行い、開発セットで最良のモデルを選ぶのが合理的。100k件以上の大規模データセットはハイパーパラメータの選択に鈍感。
 - タスク固有モデルは BERT に追加の出力層を1つ組み込むだけで形成され、ゼロから学習するパラメータは最小限（[付録A.5](fulltext/07-appendix-a-additional-details.md)、Figure 4）。
 
+## アブレーションの知見（[§5](fulltext/05-ablation-studies.md)、[付録C](fulltext/09-appendix-c-additional-ablations.md)）
+
+### 何がどれだけ効いたか（Table 5・6・7・8）
+
+| 切り分け | 結果（Dev） | 実装への示唆 |
+|---|---|---|
+| NSP を外す（No NSP） | QNLI 88.4→84.9、SQuAD 88.5→87.9、MNLI-m 84.4→83.9。MRPC・SST-2 はほぼ不変 | NSP は文ペアタスク（QNLI・SQuAD・SWAG）で効く。単文タスクには寄与が小さい |
+| 双方向性を外す（LTR & No NSP） | MRPC 86.7→77.5、SQuAD 88.5→77.8 と大きく低下 | 双方向性が最大の源泉。後付けの BiLSTM（SQuAD 84.9）でも追いつけない |
+| モデルサイズ拡大（Table 6） | L=3→L=24 で MNLI-m 77.9→86.6 と単調改善。MRPC（3,600例）でも改善 | 十分な事前学習を前提に、大きいモデルは小さいタスクでも効く。追加パラメータが最小限だから過学習しにくい |
+| 特徴量ベース（Table 7） | CoNLL-2003 NER：上位4層の連結 Dev F1 96.1、全体ファインチューニング 96.6 に 0.3 F1 差 | 最終層が最良とは限らない（Last Hidden 94.9 ＜ Second-to-Last 95.6）。特徴量として使う場合は上位4層の連結を試す |
+| 訓練ステップ数（付録C.1、Figure 5） | 1M ステップは 500k ステップ比で MNLI にほぼ +1.0% | ステップ数をケチらない。MLM は LTR より収束がわずかに遅いが絶対精度ではほぼ最初から上回る |
+| マスキング配分（付録C.2、Table 8） | ファインチューニングは配分に驚くほど頑健（MNLI 83.6〜84.4）。Mask 100% は特徴量ベース NER で 94.9→94.0 へ低下 | 80/10/10 の混合戦略を守る。特徴量として使う場合は特に重要 |
+
+### 特徴量ベースで使う場合の手順（[§5.3](fulltext/05-ablation-studies.md)）
+
+- BERT のパラメータを一切ファインチューニングせず、1つ以上の層から活性を抽出する。
+- トークンレベルのタスクでは最初のサブトークンの表現を分類器への入力にする（NER では CRF 層なしでも可）。
+- 上位4層の連結（Concat Last Four Hidden）が最良。埋め込み層だけ（91.0）では大きく落ちる。
+- 利点：タスク固有のアーキテクチャが必要な場合に使える。訓練データの表現を一度だけ事前計算し、その上で安価なモデルで多くの実験ができる。
+
+## 実験結果の要点（[§4](fulltext/04-experiments.md)、Day 4 参照）
+
+- GLUE：BERT$_{\textsc{LARGE}}$ は Average 82.1、公式スコア 80.5（GPT は 72.8）。データの少ない CoLA・RTE での伸びが特に大きい。
+- SQuAD v1.1：最良構成（LARGE, Ens.+TriviaQA）は Test EM 87.4 / F1 93.2。単一モデルでも最上位アンサンブルを上回る。TriviaQA なしでも 0.1–0.4 F1 しか失わない。
+- SQuAD v2.0：LARGE（Single）は Test EM 80.0 / F1 83.1（従来最良比 +5.1 F1）。ただし人間の 89.5 には届かない。
+- SWAG：LARGE は Test 86.3 で ESIM+ELMo を +27.1%、GPT を 8.3% 上回り、人間の専門家（85.0）をも上回る。
+
+## 限界と注意点（[§4](fulltext/04-experiments.md)、[§5](fulltext/05-ablation-studies.md)、[付録A.2](fulltext/07-appendix-a-additional-details.md)、[付録C](fulltext/09-appendix-c-additional-ablations.md)）
+
+- **SQuAD v2.0 では人間に届かない。**「答えがない」判断が残る。Test F1 83.1 に対し人間は 89.5。
+- **LARGE のファインチューニングは小さいデータセットで不安定。**ランダムリスタートを数回実行し、Dev セットで最良のモデルを選ぶ運用が前提（[§4.1](fulltext/04-experiments.md)）。1回の実行で論文の数値が出るとは限らない。
+- **系列長は最大 512 トークン。**90% のステップは列長 128、残り 10% を 512 で訓練。長い文書は分割などの工夫が別途必要。
+- **[MASK] のミスマッチは完全には解消されていない。**80/10/10 で緩和されるが、特徴量ベースでは差が出る（付録 C.2）。
+- **NSP の効果は文ペアタスクに限られる。**単文タスクでは寄与が小さい（§5.1）。
+
 ## つまずきどころ
 
 1. **MLM は全トークンの 15% しか予測しない。** 標準的な言語モデル（すべてのトークンを予測）より収束はわずかに遅い（[付録C.1](fulltext/09-appendix-c-additional-ablations.md) で実証）。ただし経験的な改善が増加した訓練コストをはるかに上回る。ステップ数をケチらないこと。
@@ -89,9 +124,16 @@
 4. **文書レベルコーパスを使うこと。** 文をシャッフルしたコーパスでは NSP が成立しない。長い連続列が取れるコーパスを選ぶ。
 5. **列長は 90% を 128、残り 10% を 512 で。** 注意が列長に対して二乗のため、最初から 512 で訓練すると不釣り合いに高価になる。
 6. **GPT との比較では設計の違いに注意。** GPT は BooksCorpus のみ、[SEP]／[CLS] はファインチューニング時にのみ導入、バッチ 32,000単語、ファインチューニング学習率は全タスク 5e-5。BERT は Wikipedia を追加、[SEP]／[CLS]／文 A・B 埋め込みを事前学習で学ぶ、バッチ 128,000単語、タスク固有の学習率。改善の主因は双方向性と2つの事前学習タスクだと §5.1 のアブレーションで分離して示されている。
+7. **LARGE のファインチューニングは小さいデータセットで不安定。**ランダムリスタートを数回実行し、Dev セットで最良のモデルを選ぶ運用が前提（[§4.1](fulltext/04-experiments.md)）。1回の実行で論文の数値が出るとは限らない。
+8. **特徴量として使う場合、最終層が最良とは限らない。**CoNLL-2003 NER では上位4層の連結（Dev F1 96.1）が最良で、最終層だけ（94.9）より良い。最後から2番目の層（95.6）も最終層を上回る（[§5.3](fulltext/05-ablation-studies.md)）。
+9. **事前学習のステップ数をケチらないこと。**1M ステップは 500k ステップ比で MNLI にほぼ +1.0%（[付録C.1](fulltext/09-appendix-c-additional-ablations.md)）。MLM は 15% しか予測しないため収束がわずかに遅い。
+10. **系列長は最大 512 トークン。**90% のステップは列長 128、残り 10% を 512 で訓練する。長い文書は分割などの工夫が別途必要（[付録A.2](fulltext/07-appendix-a-additional-details.md)）。
 
 ## 根拠にした章
 
 - [§3 BERT](fulltext/03-bert.md) — 2ステップの枠組み、統一アーキテクチャ、モデルサイズ、入力表現、MLM、NSP、事前学習データ、ファインチューニング
 - [Appendix A. Additional Details for BERT](fulltext/07-appendix-a-additional-details.md) — マスキング手続きの具体例、事前学習・ファインチューニングのハイパーパラメータ、GPT との比較
 - [Appendix B. Detailed Experimental Setup](fulltext/08-appendix-b-experimental-setup.md) — GLUE の9データセットの定義（Day 4 以降で使用）
+- [§5 Ablation Studies](fulltext/05-ablation-studies.md) — Table 5（事前学習タスクの効果）、Table 6（モデルサイズの効果）、Table 7（特徴量ベースのアプローチ）
+- [§6 Conclusion](fulltext/06-conclusion.md) — 深い双方向アーキテクチャへの一般化が主要な貢献
+- [Appendix C. Additional Ablation Studies](fulltext/09-appendix-c-additional-ablations.md) — C.1 訓練ステップ数の効果（Figure 5）、C.2 マスキング手続きのアブレーション（Table 8）
