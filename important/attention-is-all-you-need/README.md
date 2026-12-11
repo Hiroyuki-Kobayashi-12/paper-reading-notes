@@ -12,10 +12,10 @@
 - Day 1（12-08）全体説明＋全文対訳＋解説スライド（Marp v3、全44枚） — 完了（days/day1-overview.md、画像: images/day1-overview.png、スライド: slides/attention-marp.md）
 - Day 2（12-09）問題設定と背景 — 完了（days/day2-problem-background.md、画像: images/day2-problem-background.png）
 - Day 3（12-10）手法の詳細 — 完了（days/day3-method.md、画像: images/day3-method.png、implementation.md 初版を作成）
-- Day 4（12-11）実験の深掘り — 予定
+- Day 4（12-11）実験の深掘り — 完了（days/day4-experiments.md、画像: images/day4-experiments.png）
 - Day 5（12-12）バリエーション分析・限界・総括 — 予定
 
 ## 注意点
 
-- 英仏 BLEU は Abstract・Table 2 では 41.8 だが、§6.1 の本文では 41.0 と述べられている。原論文自体の表記ゆれとして記録し、Day 4 で確認する。
+- 英仏 BLEU は Abstract・Table 2 では 41.8 だが、§6.1 の本文では 41.0 と述べられている。原論文自体の表記ゆれとして記録し、Day 4 で確認済み（原論文の表記ゆれとして記録）。
 - 本論文には BERT の §5 のような「エラー分析」の章はない。Day 5 は Table 3 のバリエーション分析と §4 の比較、付録の注意可視化を材料に限界・総括を行う。
