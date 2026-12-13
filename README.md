@@ -24,6 +24,7 @@
 
 ## 現在の本棚
 
-- `important/attention-is-all-you-need/` — Attention Is All You Need（重要、2026-12-08〜12-12、ストック）
-- `generative-ai/skill-state/` — SKILL.state（生成AI、2026-12-03〜12-07、読書中）
-- `nlp/bert/` — BERT（自然言語、2026-12-05〜12-09、緊急枠）
+- `important/mamba/` — Mamba（重要、2026-12-13〜12-17、読書中）
+- `important/attention-is-all-you-need/` — Attention Is All You Need（重要、2026-12-08〜12-12、完結）
+- `generative-ai/skill-state/` — SKILL.state（生成AI、2026-12-03〜12-07、完結）
+- `nlp/bert/` — BERT（自然言語、2026-12-05〜12-09、緊急枠・完結）
