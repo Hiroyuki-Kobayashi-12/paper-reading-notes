@@ -11,7 +11,7 @@
 
 - Day 1（12-13）全体説明＋全文対訳＋解説スライド（Marp v3・全45枚） — 完了（days/day1-overview.md、画像: images/day1-overview.png、スライド: slides/mamba-marp.md）
 - Day 2（12-14）問題設定と背景 — 完了（days/day2-problem-background.md、画像: images/day2-problem-background.png）
-- Day 3（12-15）手法の詳細（implementation.md 初版） — 予定
+- Day 3（12-15）手法の詳細 — 完了（days/day3-method.md、画像: images/day3-method.png、implementation.md 初版を作成）
 - Day 4（12-16）実験の深掘り — 予定
 - Day 5（12-17）限界・総括（implementation.md 完成） — 予定
 
