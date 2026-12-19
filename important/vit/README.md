@@ -10,7 +10,7 @@
 ## 進捗
 
 - Day 1（12-18）全体説明＋全文対訳＋解説スライド（Marp v3・全44枚） — 完了（days/day1-overview.md、画像: images/day1-overview.png、スライド: slides/vit-marp.md）
-- Day 2（12-19）問題設定と背景 — 予定
+- Day 2（12-19）問題設定と背景 — 完了（days/day2-problem-background.md、画像: images/day2-problem-background.png）
 - Day 3（12-20）手法の詳細 — 予定（implementation.md 初版を作成）
 - Day 4（12-21）実験の深掘り — 予定
 - Day 5（12-22）限界・総括 — 予定（implementation.md 完成版）
