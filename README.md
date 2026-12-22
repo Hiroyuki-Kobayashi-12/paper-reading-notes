@@ -24,7 +24,7 @@
 
 ## 現在の本棚
 
-- `important/vit/` — ViT（重要、2026-12-18〜12-22、読書中）
+- `important/vit/` — ViT（重要、2026-12-18〜12-22、完結）
 - `important/mamba/` — Mamba（重要、2026-12-13〜12-17、完結）
 - `important/attention-is-all-you-need/` — Attention Is All You Need（重要、2026-12-08〜12-12、完結）
 - `generative-ai/skill-state/` — SKILL.state（生成AI、2026-12-03〜12-07、完結）
