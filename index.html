@@ -3,132 +3,135 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>paper-reading-notes — 論文解説の本棚</title>
+<title>論文解説の本棚 — paper-reading-notes</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#ffffff;color:#14202e;
-  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
-  font-size:18px;line-height:1.8}
-header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
-  border-bottom:4px solid #f2c230;padding:36px 20px 22px}
-.wrap{max-width:960px;margin:0 auto;padding:0 20px}
-header.band h1{font-size:34px;line-height:1.4;margin:0 0 8px}
-header.band p{margin:0;color:#3d5266}
-main{padding:28px 20px 48px}
-h2{font-size:25px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin:36px 0 16px}
-a{color:#1b5fa8}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
-.card{border:1px solid #c9d9ea;border-top:5px solid #7fb2e0;border-radius:12px;
-  padding:16px 18px;background:#ffffff}
-.card.current{border-top-color:#f2c230;background:#fffdf5}
-.card h3{margin:4px 0 6px;font-size:21px;line-height:1.45}
-.card p{margin:0 0 8px;color:#3d5266;font-size:16px}
-.tag{display:inline-block;background:#eaf3fb;color:#1b5fa8;border-radius:999px;
-  padding:0 12px;font-size:14px;font-weight:700}
-.tag.current{background:#fdf0c2;color:#6b5200}
-.card ul{margin:8px 0 0;padding-left:20px;font-size:16px}
-ul.dates{columns:3;column-gap:32px;padding-left:22px;margin:0}
-@media(max-width:640px){ul.dates{columns:2}header.band h1{font-size:27px}}
-.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
-footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+:root{--ink:#14202e;--sub:#3d5266;--blue:#1b5fa8;--line:#d7e6f5;--yuzu:#f2c230;
+--bg:#fffdf7;--card:#ffffff;--soft:#f7fbff;--pink:#fdeef2;--mint:#eaf7f0}
+html[data-theme=dark]{--bg:#101826;--card:#ffffff;--soft:#1b2940;--line:#33507a}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+ font-size:18px;line-height:1.8}
+html[data-theme=dark] body{color:#eaf2fb}
+a{color:var(--blue)}
+.wrap{max-width:1020px;margin:0 auto;padding:0 20px}
+header.hero{background:linear-gradient(120deg,#eaf3fb,#fff7dd 55%,#fdeef2);
+ border-bottom:4px solid var(--yuzu);padding:30px 0 22px;color:#14202e}
+.hero-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.hero h1{font-size:32px;line-height:1.35;margin:0}
+.hero p{margin:6px 0 0;color:#3d5266;font-size:16px}
+.mascots{margin-left:auto;display:flex;gap:6px;align-items:flex-end}
+.mascots img{width:74px;height:74px;object-fit:contain}
+nav.crumb{font-size:15px;margin-bottom:8px}
+nav.crumb a{color:var(--blue)}
+.theme-btn{border:2px solid var(--line);background:#fff;color:#14202e;border-radius:999px;
+ padding:4px 14px;font-size:15px;cursor:pointer;font-family:inherit}
+main{padding:22px 0 52px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tab{border:2px solid var(--line);background:#fff;color:#14202e;border-radius:999px;
+ padding:6px 18px;font-size:17px;cursor:pointer;font-family:inherit;font-weight:600}
+.tab[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tab.day[aria-selected=true]{background:#e8a90c;border-color:#e8a90c;color:#14202e}
+.tab:disabled{opacity:.45;cursor:default}
+.search{width:100%;max-width:520px;padding:10px 16px;font-size:17px;border:2px solid var(--line);
+ border-radius:999px;font-family:inherit;background:#fff;color:#14202e}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1.5px solid var(--line);background:var(--soft);color:#14202e;border-radius:999px;
+ padding:2px 12px;font-size:14px;cursor:pointer;font-family:inherit}
+html[data-theme=dark] .chip{color:#eaf2fb}
+.chip[aria-pressed=true]{background:var(--yuzu);border-color:var(--yuzu);color:#14202e;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{background:var(--card);color:#14202e;border:1.5px solid var(--line);border-radius:20px;
+ padding:18px 20px;box-shadow:0 3px 10px rgba(20,60,110,.06)}
+.card h3{margin:4px 0 6px;font-size:20px;line-height:1.45}
+.card h3 a{text-decoration:none}
+.card .meta{font-size:14px;color:#3d5266;line-height:1.6}
+.card .thumb{width:64px;height:64px;object-fit:contain;float:right;margin:0 0 6px 10px}
+.badge{display:inline-block;border-radius:999px;padding:0 12px;font-size:13px;font-weight:700;
+ background:#eaf3fb;color:#1b5fa8}
+.badge.gen{background:#fff3cf;color:#8a6400}.badge.nlp{background:var(--pink);color:#a83a5c}
+.badge.field{background:var(--mint);color:#1e6b4a}
+.tag{display:inline-block;font-size:13px;color:#3d5266;background:#f2f6fb;border-radius:999px;
+ padding:0 10px;margin:2px 2px 0 0}
+.days{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.days a,.days span{border-radius:10px;padding:2px 10px;font-size:14px;font-weight:700;
+ text-decoration:none;background:#eaf3fb;color:#1b5fa8}
+.days span{background:#f0f0f0;color:#9aa7b4}
+article{background:#ffffff;color:#14202e;border:1.5px solid var(--line);border-radius:20px;
+ padding:10px 30px 30px}
+article h1{font-size:29px;line-height:1.45}
+article h2{font-size:24px;border-bottom:2px solid var(--line);padding-bottom:4px;margin-top:36px}
+article h3{font-size:20px;margin-top:28px}
+article img{max-width:100%;height:auto;background:#fff;border-radius:10px}
+article table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6;display:block;overflow-x:auto}
+article th,article td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+article th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid var(--yuzu);margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid var(--line);border-radius:14px;padding:10px 20px;margin:18px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid var(--yuzu);padding:12px 16px;margin-top:32px;
+ border-radius:0 12px 12px 0;color:#14202e}
+.empty{text-align:center;padding:36px 10px;color:#3d5266}
+.empty img{width:110px;height:110px;object-fit:contain}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:18px 0;flex-wrap:wrap}
+.pager a{background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 18px;
+ text-decoration:none;font-weight:600;color:#14202e}
+footer{color:var(--sub);font-size:14px;padding:0 0 34px}
+html[data-theme=dark] footer{color:#b9cadd}
+.hidden{display:none!important}
+@media(max-width:640px){.hero h1{font-size:25px}.mascots img{width:54px;height:54px}
+ article{padding:6px 16px 22px}body{font-size:17px}}
 </style>
 </head>
 <body>
-<header class="band"><div class="wrap">
-<h1>paper-reading-notes — 論文解説の本棚</h1>
-<p>論文を1本ずつ、5日間かけてガッツリ読む学習シリーズ。全文対訳・5日分の解説・説明画像・図表切り抜きをまとめています。</p>
+<header class="hero"><div class="wrap">
+<nav class="crumb">本棚 ／ <button class="theme-btn" type="button">ダーク／ライト</button></nav>
+<div class="hero-row"><div><h1>論文解説の本棚</h1><p>論文を1本ずつ5日間。カテゴリ・タグ・検索で見返せるよ。</p></div>
+<div class="mascots"><img src="mascot-yuzu.svg" alt=""><img src="mascot-mofurin.svg" alt=""><img src="mascot-otomodachi.svg" alt=""></div></div>
 </div></header>
-
-<main class="wrap">
-<h2>現在の本棚</h2>
-<div class="grid">
-  <article class="card current">
-    <span class="tag current">生成AI・進行中</span>
-    <h3><a href="generative-ai/swe-pruner/README.html">SWE-Pruner</a></h3>
-    <p>2026-12-23〜12-27（本流）。コーディングエージェントの文脈圧縮。</p>
-    <ul>
-      <li><a href="generative-ai/swe-pruner/days/README.html">5日分の解説</a></li>
-      <li><a href="generative-ai/swe-pruner/fulltext/README.html">全文対訳</a></li>
-    </ul>
-  </article>
-  <article class="card">
-    <span class="tag">重要・完結</span>
-    <h3><a href="important/vit/README.html">ViT</a></h3>
-    <p>2026-12-18〜12-22。Vision Transformer。</p>
-    <ul>
-      <li><a href="important/vit/days/README.html">5日分の解説</a></li>
-      <li><a href="important/vit/fulltext/README.html">全文対訳</a></li>
-    </ul>
-  </article>
-  <article class="card">
-    <span class="tag">重要・完結</span>
-    <h3><a href="important/mamba/README.html">Mamba</a></h3>
-    <p>2026-12-13〜12-17。状態空間モデル。</p>
-    <ul>
-      <li><a href="important/mamba/days/README.html">5日分の解説</a></li>
-      <li><a href="important/mamba/fulltext/README.html">全文対訳</a></li>
-    </ul>
-  </article>
-  <article class="card">
-    <span class="tag">重要・完結</span>
-    <h3><a href="important/attention-is-all-you-need/README.html">Attention Is All You Need</a></h3>
-    <p>2026-12-08〜12-12。Transformerの原論文。</p>
-    <ul>
-      <li><a href="important/attention-is-all-you-need/days/README.html">5日分の解説</a></li>
-      <li><a href="important/attention-is-all-you-need/fulltext/README.html">全文対訳</a></li>
-    </ul>
-  </article>
-  <article class="card">
-    <span class="tag">生成AI・完結</span>
-    <h3><a href="generative-ai/skill-state/README.html">SKILL.state</a></h3>
-    <p>2026-12-03〜12-07。状態駆動の実行。</p>
-    <ul>
-      <li><a href="generative-ai/skill-state/fulltext/README.html">全文対訳</a></li>
-    </ul>
-  </article>
-  <article class="card">
-    <span class="tag">自然言語・完結</span>
-    <h3><a href="nlp/bert/README.html">BERT</a></h3>
-    <p>2026-12-05〜12-09（緊急枠）。</p>
-    <ul>
-      <li><a href="nlp/bert/fulltext/README.html">全文対訳</a></li>
-    </ul>
-  </article>
-</div>
-
-<h2>論文アブスト速報（digest）</h2>
-<ul class="dates">
-<li><a href="digest/2026-12-23.html">2026-12-23</a></li>
-<li><a href="digest/2026-12-22.html">2026-12-22</a></li>
-<li><a href="digest/2026-12-21.html">2026-12-21</a></li>
-<li><a href="digest/2026-12-20.html">2026-12-20</a></li>
-<li><a href="digest/2026-12-19.html">2026-12-19</a></li>
-<li><a href="digest/2026-12-18.html">2026-12-18</a></li>
-<li><a href="digest/2026-12-17.html">2026-12-17</a></li>
-<li><a href="digest/2026-12-16.html">2026-12-16</a></li>
-<li><a href="digest/2026-12-15.html">2026-12-15</a></li>
-<li><a href="digest/2026-12-14.html">2026-12-14</a></li>
-<li><a href="digest/2026-12-13.html">2026-12-13</a></li>
-<li><a href="digest/2026-12-12.html">2026-12-12</a></li>
-<li><a href="digest/2026-12-11.html">2026-12-11</a></li>
-<li><a href="digest/2026-12-10.html">2026-12-10</a></li>
-<li><a href="digest/2026-12-09.html">2026-12-09</a></li>
-<li><a href="digest/2026-12-08.html">2026-12-08</a></li>
-<li><a href="digest/2026-12-07.html">2026-12-07</a></li>
-<li><a href="digest/2026-12-06.html">2026-12-06</a></li>
-</ul>
-
-<h2>週次レビュー</h2>
-<ul class="dates">
-<li><a href="reviews/2026-W51.html">2026-W51</a></li>
-<li><a href="reviews/2026-W50.html">2026-W50</a></li>
-<li><a href="reviews/2026-W49.html">2026-W49</a></li>
-</ul>
-
-<div class="point">見返す仕組み：入口はこのページ（<code>open_papers.bat</code>）。各ページはMDが正本で、
-<code>build_pages.bat</code> で再生成できます。全体の説明は <a href="README.html">README.md</a> へ。</div>
-</main>
-
-<footer class="wrap">paper-reading-notes — 画像はSVG化済みで、GitHubプレビューでもそのまま表示できます。</footer>
+<main class="wrap"><p><input class="search" type="search" placeholder="論文・タグ・速報を検索（例：Transformer）"></p><div class="chips"><button class="chip" data-filter-key="tags" data-filter-value="Copilot効率化" aria-pressed="false">Copilot効率化</button><button class="chip" data-filter-key="tags" data-filter-value="Transformer" aria-pressed="false">Transformer</button><button class="chip" data-filter-key="tags" data-filter-value="Transformer代替" aria-pressed="false">Transformer代替</button><button class="chip" data-filter-key="tags" data-filter-value="コンピュータビジョン" aria-pressed="false">コンピュータビジョン</button><button class="chip" data-filter-key="tags" data-filter-value="コーディングエージェント" aria-pressed="false">コーディングエージェント</button><button class="chip" data-filter-key="tags" data-filter-value="事前学習" aria-pressed="false">事前学習</button><button class="chip" data-filter-key="tags" data-filter-value="文脈圧縮" aria-pressed="false">文脈圧縮</button><button class="chip" data-filter-key="tags" data-filter-value="機械翻訳" aria-pressed="false">機械翻訳</button><button class="chip" data-filter-key="tags" data-filter-value="注意機構" aria-pressed="false">注意機構</button><button class="chip" data-filter-key="tags" data-filter-value="状態空間モデル" aria-pressed="false">状態空間モデル</button><button class="chip" data-filter-key="tags" data-filter-value="画像分類" aria-pressed="false">画像分類</button><button class="chip" data-filter-key="tags" data-filter-value="自然言語" aria-pressed="false">自然言語</button><button class="chip" data-filter-key="tags" data-filter-value="言語モデル" aria-pressed="false">言語モデル</button><button class="chip" data-filter-key="tags" data-filter-value="長文脈" aria-pressed="false">長文脈</button></div><div data-tabs><div class="tabs" role="tablist"><button class="tab" role="tab" data-target="all" aria-selected="true">本棚ぜんぶ</button><button class="tab" role="tab" data-target="important" aria-selected="false">重要</button><button class="tab" role="tab" data-target="generative-ai" aria-selected="false">生成AI</button><button class="tab" role="tab" data-target="nlp" aria-selected="false">自然言語</button><button class="tab" role="tab" data-target="digest" aria-selected="false">毎日の速報</button><button class="tab" role="tab" data-target="reviews" aria-selected="false">週次レビュー</button></div><section class="panel" id="all"><div class="grid"><div class="card" data-filter-item data-cat="generative-ai" data-tags="コーディングエージェント 文脈圧縮 Copilot効率化" data-search="swe-pruner swe-pruner: self-adaptive context pruning for coding agents コーディングエージェント 文脈圧縮 copilot効率化"><img class="thumb" src="mascot-yuzu.svg" alt=""><span class="badge gen">生成AI</span><h3><a href="generative-ai/swe-pruner/index.html">SWE-Pruner</a></h3><div class="meta">SWE-Pruner: Self-Adaptive Context Pruning for Coding Agents</div><div class="meta">2026-12-23〜12-27（5日構成、本流）。年末にかかるため、実際の配信日がずれる可能性がある</div><span class="tag">コーディングエージェント</span><span class="tag">文脈圧縮</span><span class="tag">Copilot効率化</span><div class="days"><a href="generative-ai/swe-pruner/index.html#day1">Day1</a><span>Day2</span><span>Day3</span><span>Day4</span><span>Day5</span></div></div><div class="card" data-filter-item data-cat="important" data-tags="コンピュータビジョン 画像分類 事前学習 Transformer" data-search="vit an image is worth 16x16 words: transformers for image recognition at scale コンピュータビジョン 画像分類 事前学習 transformer"><img class="thumb" src="mascot-book.svg" alt=""><span class="badge">重要</span><h3><a href="important/vit/index.html">ViT</a></h3><div class="meta">An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale</div><div class="meta">2026-12-18〜12-22（5日構成、本流）</div><span class="tag">コンピュータビジョン</span><span class="tag">画像分類</span><span class="tag">事前学習</span><span class="tag">Transformer</span><div class="days"><a href="important/vit/index.html#day1">Day1</a><a href="important/vit/index.html#day2">Day2</a><a href="important/vit/index.html#day3">Day3</a><a href="important/vit/index.html#day4">Day4</a><a href="important/vit/index.html#day5">Day5</a></div></div><div class="card" data-filter-item data-cat="important" data-tags="自然言語 状態空間モデル 長文脈 Transformer代替" data-search="mamba mamba: linear-time sequence modeling with selective state spaces 自然言語 状態空間モデル 長文脈 transformer代替"><img class="thumb" src="mascot-book.svg" alt=""><span class="badge">重要</span><h3><a href="important/mamba/index.html">Mamba</a></h3><div class="meta">Mamba: Linear-Time Sequence Modeling with Selective State Spaces</div><div class="meta">2026-12-13〜12-17（5日構成、本流）</div><span class="tag">自然言語</span><span class="tag">状態空間モデル</span><span class="tag">長文脈</span><span class="tag">Transformer代替</span><div class="days"><a href="important/mamba/index.html#day1">Day1</a><a href="important/mamba/index.html#day2">Day2</a><a href="important/mamba/index.html#day3">Day3</a><a href="important/mamba/index.html#day4">Day4</a><a href="important/mamba/index.html#day5">Day5</a></div></div><div class="card" data-filter-item data-cat="important" data-tags="Transformer 注意機構 機械翻訳" data-search="attention is all you need attention is all you need transformer 注意機構 機械翻訳"><img class="thumb" src="mascot-book.svg" alt=""><span class="badge">重要</span><h3><a href="important/attention-is-all-you-need/index.html">Attention Is All You Need</a></h3><div class="meta">Attention Is All You Need</div><div class="meta">2026-12-08〜12-12（5日構成、本流）</div><span class="tag">Transformer</span><span class="tag">注意機構</span><span class="tag">機械翻訳</span><div class="days"><a href="important/attention-is-all-you-need/index.html#day1">Day1</a><a href="important/attention-is-all-you-need/index.html#day2">Day2</a><a href="important/attention-is-all-you-need/index.html#day3">Day3</a><a href="important/attention-is-all-you-need/index.html#day4">Day4</a><a href="important/attention-is-all-you-need/index.html#day5">Day5</a></div></div><div class="card" data-filter-item data-cat="generative-ai" data-tags="" data-search="skill.state skill.state: scalable long-horizon agent skills "><img class="thumb" src="mascot-yuzu.svg" alt=""><span class="badge gen">生成AI</span><h3><a href="generative-ai/skill-state/index.html">SKILL.state</a></h3><div class="meta">SKILL.state: Scalable Long-Horizon Agent Skills</div><div class="meta">2026-12-03〜12-07（5日構成）</div><div class="days"><a href="generative-ai/skill-state/index.html#day1">Day1</a><a href="generative-ai/skill-state/index.html#day2">Day2</a><a href="generative-ai/skill-state/index.html#day3">Day3</a><a href="generative-ai/skill-state/index.html#day4">Day4</a><a href="generative-ai/skill-state/index.html#day5">Day5</a></div></div><div class="card" data-filter-item data-cat="nlp" data-tags="Transformer 事前学習 言語モデル" data-search="bert bert: pre-training of deep bidirectional transformers for language understanding transformer 事前学習 言語モデル"><img class="thumb" src="mascot-notebook.svg" alt=""><span class="badge nlp">自然言語</span><h3><a href="nlp/bert/index.html">BERT</a></h3><div class="meta">BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding</div><div class="meta">2026-12-05〜12-09（5日構成、緊急枠・本日開始。通常シリーズと並行）</div><span class="tag">Transformer</span><span class="tag">事前学習</span><span class="tag">言語モデル</span><div class="days"><a href="nlp/bert/index.html#day1">Day1</a><a href="nlp/bert/index.html#day2">Day2</a><a href="nlp/bert/index.html#day3">Day3</a><a href="nlp/bert/index.html#day4">Day4</a><a href="nlp/bert/index.html#day5">Day5</a></div></div></div></section><section class="panel hidden" id="important"><div class="grid"><div class="card" data-filter-item data-cat="important" data-tags="コンピュータビジョン 画像分類 事前学習 Transformer" data-search="vit an image is worth 16x16 words: transformers for image recognition at scale コンピュータビジョン 画像分類 事前学習 transformer"><img class="thumb" src="mascot-book.svg" alt=""><span class="badge">重要</span><h3><a href="important/vit/index.html">ViT</a></h3><div class="meta">An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale</div><div class="meta">2026-12-18〜12-22（5日構成、本流）</div><span class="tag">コンピュータビジョン</span><span class="tag">画像分類</span><span class="tag">事前学習</span><span class="tag">Transformer</span><div class="days"><a href="important/vit/index.html#day1">Day1</a><a href="important/vit/index.html#day2">Day2</a><a href="important/vit/index.html#day3">Day3</a><a href="important/vit/index.html#day4">Day4</a><a href="important/vit/index.html#day5">Day5</a></div></div><div class="card" data-filter-item data-cat="important" data-tags="自然言語 状態空間モデル 長文脈 Transformer代替" data-search="mamba mamba: linear-time sequence modeling with selective state spaces 自然言語 状態空間モデル 長文脈 transformer代替"><img class="thumb" src="mascot-book.svg" alt=""><span class="badge">重要</span><h3><a href="important/mamba/index.html">Mamba</a></h3><div class="meta">Mamba: Linear-Time Sequence Modeling with Selective State Spaces</div><div class="meta">2026-12-13〜12-17（5日構成、本流）</div><span class="tag">自然言語</span><span class="tag">状態空間モデル</span><span class="tag">長文脈</span><span class="tag">Transformer代替</span><div class="days"><a href="important/mamba/index.html#day1">Day1</a><a href="important/mamba/index.html#day2">Day2</a><a href="important/mamba/index.html#day3">Day3</a><a href="important/mamba/index.html#day4">Day4</a><a href="important/mamba/index.html#day5">Day5</a></div></div><div class="card" data-filter-item data-cat="important" data-tags="Transformer 注意機構 機械翻訳" data-search="attention is all you need attention is all you need transformer 注意機構 機械翻訳"><img class="thumb" src="mascot-book.svg" alt=""><span class="badge">重要</span><h3><a href="important/attention-is-all-you-need/index.html">Attention Is All You Need</a></h3><div class="meta">Attention Is All You Need</div><div class="meta">2026-12-08〜12-12（5日構成、本流）</div><span class="tag">Transformer</span><span class="tag">注意機構</span><span class="tag">機械翻訳</span><div class="days"><a href="important/attention-is-all-you-need/index.html#day1">Day1</a><a href="important/attention-is-all-you-need/index.html#day2">Day2</a><a href="important/attention-is-all-you-need/index.html#day3">Day3</a><a href="important/attention-is-all-you-need/index.html#day4">Day4</a><a href="important/attention-is-all-you-need/index.html#day5">Day5</a></div></div></div></section><section class="panel hidden" id="generative-ai"><div class="grid"><div class="card" data-filter-item data-cat="generative-ai" data-tags="コーディングエージェント 文脈圧縮 Copilot効率化" data-search="swe-pruner swe-pruner: self-adaptive context pruning for coding agents コーディングエージェント 文脈圧縮 copilot効率化"><img class="thumb" src="mascot-yuzu.svg" alt=""><span class="badge gen">生成AI</span><h3><a href="generative-ai/swe-pruner/index.html">SWE-Pruner</a></h3><div class="meta">SWE-Pruner: Self-Adaptive Context Pruning for Coding Agents</div><div class="meta">2026-12-23〜12-27（5日構成、本流）。年末にかかるため、実際の配信日がずれる可能性がある</div><span class="tag">コーディングエージェント</span><span class="tag">文脈圧縮</span><span class="tag">Copilot効率化</span><div class="days"><a href="generative-ai/swe-pruner/index.html#day1">Day1</a><span>Day2</span><span>Day3</span><span>Day4</span><span>Day5</span></div></div><div class="card" data-filter-item data-cat="generative-ai" data-tags="" data-search="skill.state skill.state: scalable long-horizon agent skills "><img class="thumb" src="mascot-yuzu.svg" alt=""><span class="badge gen">生成AI</span><h3><a href="generative-ai/skill-state/index.html">SKILL.state</a></h3><div class="meta">SKILL.state: Scalable Long-Horizon Agent Skills</div><div class="meta">2026-12-03〜12-07（5日構成）</div><div class="days"><a href="generative-ai/skill-state/index.html#day1">Day1</a><a href="generative-ai/skill-state/index.html#day2">Day2</a><a href="generative-ai/skill-state/index.html#day3">Day3</a><a href="generative-ai/skill-state/index.html#day4">Day4</a><a href="generative-ai/skill-state/index.html#day5">Day5</a></div></div></div></section><section class="panel hidden" id="nlp"><div class="grid"><div class="card" data-filter-item data-cat="nlp" data-tags="Transformer 事前学習 言語モデル" data-search="bert bert: pre-training of deep bidirectional transformers for language understanding transformer 事前学習 言語モデル"><img class="thumb" src="mascot-notebook.svg" alt=""><span class="badge nlp">自然言語</span><h3><a href="nlp/bert/index.html">BERT</a></h3><div class="meta">BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding</div><div class="meta">2026-12-05〜12-09（5日構成、緊急枠・本日開始。通常シリーズと並行）</div><span class="tag">Transformer</span><span class="tag">事前学習</span><span class="tag">言語モデル</span><div class="days"><a href="nlp/bert/index.html#day1">Day1</a><a href="nlp/bert/index.html#day2">Day2</a><a href="nlp/bert/index.html#day3">Day3</a><a href="nlp/bert/index.html#day4">Day4</a><a href="nlp/bert/index.html#day5">Day5</a></div></div></div></section><section class="panel hidden" id="digest"><p>毎朝のアブスト速報。分野で絞り込めるよ。<a href="digest/index.html">速報だけのページ</a>もあるよ。</p><div class="chips"><button class="chip" data-filter-key="field" data-filter-value="生成AI" aria-pressed="false">生成AI</button><button class="chip" data-filter-key="field" data-filter-value="骨格系（行動認識含む）" aria-pressed="false">骨格系（行動認識含む）</button><button class="chip" data-filter-key="field" data-filter-value="コンピュータビジョン" aria-pressed="false">コンピュータビジョン</button></div><div class="grid"><div class="card" data-filter-item data-field="生成AI" data-search="2026-12-23 triad: a tri-mode autoregressive-diffusion language model 生成ai"><span class="badge field">生成AI</span> <span class="meta">2026-12-23</span><h3><a href="digest/2026-12-23.html">TriAD: A Tri-Mode Autoregressive-Diffusion Language Model</a></h3></div><div class="card" data-filter-item data-field="骨格系（行動認識含む）" data-search="2026-12-22 jvc: joint vision cross-attention for fine-grained badminton stroke recognition 骨格系（行動認識含む）"><span class="badge field">骨格系（行動認識含む）</span> <span class="meta">2026-12-22</span><h3><a href="digest/2026-12-22.html">JVC: Joint Vision Cross-Attention for Fine-Grained Badminton Stroke Recognition</a></h3></div><div class="card" data-filter-item data-field="コンピュータビジョン" data-search="2026-12-21 cameras inside my heads: in-head ray encoding for video diffusion transformers コンピュータビジョン"><span class="badge field">コンピュータビジョン</span> <span class="meta">2026-12-21</span><h3><a href="digest/2026-12-21.html">Cameras Inside My Heads: In-Head Ray Encoding for Video Diffusion Transformers</a></h3></div><div class="card" data-filter-item data-field="生成AI" data-search="2026-12-20 beyond trial and error: a paradigm shift toward reliable omni-modal video generation 生成ai"><span class="badge field">生成AI</span> <span class="meta">2026-12-20</span><h3><a href="digest/2026-12-20.html">Beyond Trial and Error: A Paradigm Shift toward Reliable Omni-Modal Video Generation</a></h3></div><div class="card" data-filter-item data-field="骨格系（行動認識含む）" data-search="2026-12-19 crafting the difference, grounding the evidence: discriminative concept learning for zero-shot skeleton action recognition 骨格系（行動認識含む）"><span class="badge field">骨格系（行動認識含む）</span> <span class="meta">2026-12-19</span><h3><a href="digest/2026-12-19.html">Crafting the Difference, Grounding the Evidence: Discriminative Concept Learning for Zero-Shot Skeleton Action Recognition</a></h3></div><div class="card" data-filter-item data-field="コンピュータビジョン" data-search="2026-12-18 mapsplat: feed-forward geometry beyond visible surfaces コンピュータビジョン"><span class="badge field">コンピュータビジョン</span> <span class="meta">2026-12-18</span><h3><a href="digest/2026-12-18.html">MapSplat: Feed-Forward Geometry Beyond Visible Surfaces</a></h3></div><div class="card" data-filter-item data-field="生成AI" data-search="2026-12-17 don&#x27;t restart the loop: carrying state in looped diffusion language models 生成ai"><span class="badge field">生成AI</span> <span class="meta">2026-12-17</span><h3><a href="digest/2026-12-17.html">Don&#x27;t Restart the Loop: Carrying State in Looped Diffusion Language Models</a></h3></div><div class="card" data-filter-item data-field="骨格系（行動認識含む）" data-search="2026-12-16 cayley-reparameterized graph convolutional networks for active learning 骨格系（行動認識含む）"><span class="badge field">骨格系（行動認識含む）</span> <span class="meta">2026-12-16</span><h3><a href="digest/2026-12-16.html">Cayley-Reparameterized Graph Convolutional Networks for Active Learning</a></h3></div><div class="card" data-filter-item data-field="コンピュータビジョン" data-search="2026-12-15 samtok-v2: a flexible-prompt object tokenizer with dense grounded data at scale コンピュータビジョン"><span class="badge field">コンピュータビジョン</span> <span class="meta">2026-12-15</span><h3><a href="digest/2026-12-15.html">SAMTok-v2: A Flexible-Prompt Object Tokenizer with Dense Grounded Data at Scale</a></h3></div><div class="card" data-filter-item data-field="生成AI" data-search="2026-12-14 code as pixels: language model programs for better image diffusion 生成ai"><span class="badge field">生成AI</span> <span class="meta">2026-12-14</span><h3><a href="digest/2026-12-14.html">Code as Pixels: Language Model Programs for Better Image Diffusion</a></h3></div><div class="card" data-filter-item data-field="骨格系（行動認識含む）" data-search="2026-12-13 aral rgb+d: a multi-view surveillance benchmark for generalizable action recognition 骨格系（行動認識含む）"><span class="badge field">骨格系（行動認識含む）</span> <span class="meta">2026-12-13</span><h3><a href="digest/2026-12-13.html">ARAL RGB+D: A Multi-View Surveillance Benchmark for Generalizable Action Recognition</a></h3></div><div class="card" data-filter-item data-field="コンピュータビジョン" data-search="2026-12-12 video and world models should understand the arrow of time, but can secretly cheat with compression artifacts instead コンピュータビジョン"><span class="badge field">コンピュータビジョン</span> <span class="meta">2026-12-12</span><h3><a href="digest/2026-12-12.html">Video and World Models Should Understand the Arrow of Time, but Can Secretly Cheat with Compression Artifacts Instead</a></h3></div><div class="card" data-filter-item data-field="生成AI" data-search="2026-12-11 coarse-to-sparse diffusion for efficient image and video generation 生成ai"><span class="badge field">生成AI</span> <span class="meta">2026-12-11</span><h3><a href="digest/2026-12-11.html">Coarse-to-Sparse Diffusion for Efficient Image and Video Generation</a></h3></div><div class="card" data-filter-item data-field="骨格系（行動認識含む）" data-search="2026-12-10 don&#x27;t miss the forest for the trees: zero-shot skeleton action recognition with hyperbolic hierarchical semantic prototypes 骨格系（行動認識含む）"><span class="badge field">骨格系（行動認識含む）</span> <span class="meta">2026-12-10</span><h3><a href="digest/2026-12-10.html">Don&#x27;t Miss the Forest for the Trees: Zero-Shot Skeleton Action Recognition with Hyperbolic Hierarchical Semantic Prototypes</a></h3></div><div class="card" data-filter-item data-field="コンピュータビジョン" data-search="2026-12-09 code any shape: feedforward 3d program generation from a single image コンピュータビジョン"><span class="badge field">コンピュータビジョン</span> <span class="meta">2026-12-09</span><h3><a href="digest/2026-12-09.html">Code Any Shape: Feedforward 3D Program Generation from a Single Image</a></h3></div><div class="card" data-filter-item data-field="生成AI" data-search="2026-12-08 denoising predictive coding: end-to-end generative world models 生成ai"><span class="badge field">生成AI</span> <span class="meta">2026-12-08</span><h3><a href="digest/2026-12-08.html">Denoising Predictive Coding: End-to-End Generative World Models</a></h3></div><div class="card" data-filter-item data-field="骨格系（行動認識含む）" data-search="2026-12-07 beyond feature space: semantic-to-parameter generation for zero-shot skeleton-based action recognition 骨格系（行動認識含む）"><span class="badge field">骨格系（行動認識含む）</span> <span class="meta">2026-12-07</span><h3><a href="digest/2026-12-07.html">Beyond Feature Space: Semantic-to-Parameter Generation for Zero-Shot Skeleton-based Action Recognition</a></h3></div><div class="card" data-filter-item data-field="コンピュータビジョン" data-search="2026-12-06 agentic geometric perception コンピュータビジョン"><span class="badge field">コンピュータビジョン</span> <span class="meta">2026-12-06</span><h3><a href="digest/2026-12-06.html">Agentic Geometric Perception</a></h3></div></div></section><section class="panel hidden" id="reviews"><div class="grid"><div class="card" data-filter-item data-search="週次レビュー 2026-w51（2026-12-14〜12-20）"><img class="thumb" src="mascot-notebook.svg" alt=""><h3><a href="reviews/2026-W51.html">週次レビュー 2026-W51（2026-12-14〜12-20）</a></h3></div><div class="card" data-filter-item data-search="週次レビュー 2026-w50（2026-12-07〜12-13）"><img class="thumb" src="mascot-notebook.svg" alt=""><h3><a href="reviews/2026-W50.html">週次レビュー 2026-W50（2026-12-07〜12-13）</a></h3></div><div class="card" data-filter-item data-search="週次レビュー 2026-w49（2026-12-03〜12-06）"><img class="thumb" src="mascot-notebook.svg" alt=""><h3><a href="reviews/2026-W49.html">週次レビュー 2026-W49（2026-12-03〜12-06）</a></h3></div></div></section></div></main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。MDが正本、HTMLは生成物です。</footer>
+<script>
+(function(){
+ var root=document.documentElement;
+ try{var t=localStorage.getItem('papers-theme');if(t)root.dataset.theme=t;}catch(e){}
+ document.querySelectorAll('.theme-btn').forEach(function(b){
+  b.addEventListener('click',function(){
+   var next=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=next;
+   try{localStorage.setItem('papers-theme',next);}catch(e){}});});
+ // tabs
+ document.querySelectorAll('[data-tabs]').forEach(function(group){
+  var tabs=group.querySelectorAll('.tab[data-target]');
+  function show(id){
+   tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.target===id?'true':'false');});
+   group.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('hidden',p.id!==id);});
+   if(history.replaceState)history.replaceState(null,'','#'+id);}
+  tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.target);});});
+  var h=location.hash.replace('#','');
+  if(h&&group.querySelector('#'+CSS.escape(h)+'.panel'))show(h);});
+ // card filter: search + chips
+ var search=document.querySelector('.search');
+ var activeChip={};
+ function applyFilter(){
+  var q=search?search.value.trim().toLowerCase():'';
+  document.querySelectorAll('[data-filter-item]').forEach(function(el){
+   var ok=!q||el.dataset.search.indexOf(q)>=0;
+   Object.keys(activeChip).forEach(function(k){
+    if(activeChip[k]&&el.dataset[k]!==undefined&&
+       (' '+el.dataset[k]+' ').indexOf(' '+activeChip[k]+' ')<0)ok=false;});
+   el.classList.toggle('hidden',!ok);});}
+ if(search)search.addEventListener('input',applyFilter);
+ document.querySelectorAll('.chip[data-filter-key]').forEach(function(chip){
+  chip.addEventListener('click',function(){
+   var k=chip.dataset.filterKey,v=chip.dataset.filterValue;
+   activeChip[k]=(activeChip[k]===v)?'':v;
+   document.querySelectorAll('.chip[data-filter-key="'+k+'"]').forEach(function(c){
+    c.setAttribute('aria-pressed',c.dataset.filterValue===activeChip[k]?'true':'false');});
+   applyFilter();});});
+})();
+</script>
 </body>
 </html>
