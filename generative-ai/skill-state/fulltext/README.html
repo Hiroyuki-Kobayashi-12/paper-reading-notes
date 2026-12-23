@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全文対訳（作成予定） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ generative-ai / skill-state / fulltext</nav>
+<h1>全文対訳（作成予定）</h1>
+<p>README.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#_1">全文対訳（作成予定）</a><ul>
+<li><a href="#2026-12-05-arxiv-html-260826263v2">章ファイル一覧（2026-12-05 作成、正本：arXiv HTML 2608.26263v2）</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="_1">全文対訳（作成予定）</h1>
+<p>章ごとに <code>NN-&lt;章名&gt;.md</code> を置く。各ファイルの構成：</p>
+<ol>
+<li>英文全体（arXiv HTMLを正本として転記）</li>
+<li>直訳全体</li>
+<li>章まとめ</li>
+</ol>
+<p>付録も含む。数値・数式は原文と照合してから載せる。</p>
+<h2 id="2026-12-05-arxiv-html-260826263v2">章ファイル一覧（2026-12-05 作成、正本：arXiv HTML 2608.26263v2）</h2>
+<ul>
+<li><a href="00-abstract.html">00-abstract.md</a> — Abstract（要旨）</li>
+<li><a href="01-introduction.html">01-introduction.md</a> — 1 Introduction（序論）</li>
+<li><a href="02-related-work.html">02-related-work.md</a> — 2 Related Work（関連研究）</li>
+<li><a href="03-skill-state.html">03-skill-state.md</a> — 3 SKILL.state（手法）</li>
+<li><a href="04-evaluation-benchmarks.html">04-evaluation-benchmarks.md</a> — 4 Evaluation Benchmarks（評価ベンチマーク、Table 1 含む）</li>
+<li><a href="05-experiments-and-results.html">05-experiments-and-results.md</a> — 5 Experiments and Results（実験と結果、Table 2〜5 含む）</li>
+<li><a href="06-conclusion.html">06-conclusion.md</a> — 6 Conclusion（結論）</li>
+<li><a href="07-limitations.html">07-limitations.md</a> — 7 Limitations（限界）</li>
+<li><a href="08-appendix-a-runtime-prompts.html">08-appendix-a-runtime-prompts.md</a> — Appendix A. Runtime Prompts（ランタイムプロンプト）</li>
+<li><a href="09-appendix-b-skillexecbench-implementation.html">09-appendix-b-skillexecbench-implementation.md</a> — Appendix B. SkillExecBench Implementation Details（実装詳細）</li>
+<li><a href="10-appendix-c-noise-construction.html">10-appendix-c-noise-construction.md</a> — Appendix C. Noise Construction (Experiment 2)（ノイズの構成）</li>
+<li><a href="11-appendix-d-additional-results.html">11-appendix-d-additional-results.md</a> — Appendix D. Additional Results（追加結果、Table 6〜11 含む）</li>
+<li><a href="99-references.html">99-references.md</a> — References（参考文献一覧）</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="README.md">README.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

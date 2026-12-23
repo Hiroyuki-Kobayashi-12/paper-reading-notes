@@ -23,7 +23,7 @@ Line-level pruning preserves syntactic structure better than token-level compres
 
 Table 8: AST Correctness Rate after Compression. Line-level methods maintain substantially higher syntactic validity compared to token-level approaches.
 
-![Table 8 切り抜き](../images/table8.png)
+![Table 8 切り抜き](../images/table8.svg)
 
 Token-level methods (LLMLingua2, Selective Context) achieve near-zero AST correctness (0.29%, 12.4%), while line-level approaches maintain substantially higher validity. Our SWE-Pruner achieves 87.3% AST correctness on Function RAG, outperforming random token pruning (49.6%) and competitive with random line pruning (78.2%). This demonstrates that structure-aware labeling successfully identifies safe removals while preserving syntactic dependencies. Note that SWE-Pruner operates as a second-stage pruner on top of Function RAG's output, meaning any additional compression inherently introduces some risk of removing syntactically critical lines. The slight reduction from baseline Function RAG (92.3%) to our method (87.3%) reflects this compression-validity trade-off, where the 5% decrease enables substantially higher compression ratios while maintaining practical code validity for downstream tasks.
 
@@ -50,7 +50,7 @@ Token-level methods (LLMLingua2, Selective Context) achieve near-zero AST correc
 
 表8：圧縮後のAST正しさ率。行レベルの手法は、トークンレベルのアプローチと比較して大幅に高い構文的妥当性を維持する。
 
-![Table 8 切り抜き](../images/table8.png)
+![Table 8 切り抜き](../images/table8.svg)
 
 トークンレベルの手法（LLMLingua2、Selective Context）はほぼゼロのAST正しさ率（0.29%、12.4%）を達成する一方、行レベルのアプローチは大幅に高い妥当性を維持する。我々のSWE-PrunerはFunction RAG上で87.3%のAST正しさ率を達成し、ランダムなトークンプルーニング（49.6%）を上回り、ランダムな行プルーニング（78.2%）と競争力がある。これは、構造を意識したラベリングが構文的依存関係を保持しながら安全な除去をうまく特定することを示す。SWE-PrunerはFunction RAGの出力の上に第二段階のプルーナーとして動作することに注意されたい。つまり、追加の圧縮は本質的に、構文的に重要な行を除去するリスクをある程度導入する。ベースラインのFunction RAG（92.3%）から我々の手法（87.3%）へのわずかな低下はこの圧縮と妥当性のトレードオフを反映しており、5%の低下により、下流課題に対する実用的なコード妥当性を維持しながら大幅に高い圧縮率が可能になる。
 

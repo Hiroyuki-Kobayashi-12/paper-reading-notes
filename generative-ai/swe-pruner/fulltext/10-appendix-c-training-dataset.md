@@ -34,7 +34,7 @@ Table 5: Agentic Tasks Taxonomy used for Query Synthesis
 | feature-addition | Request to add a new feature or capability to the code, specifying what should be added and how it should interact with existing logic. |
 | code-completion | This is a special query format. In code completion, the query should be CODE instead of text, which means you should image yourself as a developer write other code snippet(query) that can used the code given for completion. The completion will be the next line for query, but you should keep it in your mind and never write the completion in query. QUERY like a PUZZLE. |
 
-![Table 5 切り抜き](../images/table5.png)
+![Table 5 切り抜き](../images/table5.svg)
 
 ## 直訳
 
@@ -70,7 +70,7 @@ Table 5: Agentic Tasks Taxonomy used for Query Synthesis
 | feature-addition | コードへの新しい機能や能力の追加を要求し、何を追加すべきか、既存ロジックとどのように相互作用すべきかを指定する。 |
 | code-completion | これは特殊なクエリ形式である。コード補完では、クエリはテキストではなくコードであるべきであり、つまり、補完のために与えられたコードを使える別のコード断片（クエリ）を書く開発者である自分を想像すべきである。補完はクエリの次の行になるが、それは心の中にとどめ、決してクエリの中に補完を書いてはならない。クエリはパズルのように。 |
 
-![Table 5 切り抜き](../images/table5.png)
+![Table 5 切り抜き](../images/table5.svg)
 
 ## 章まとめ
 

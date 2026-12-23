@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attention Is All You Need — 実装の観点のまとめ（完成版） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../index.html">paper-reading-notes 本棚</a> ／ important / attention-is-all-you-need</nav>
+<h1>Attention Is All You Need — 実装の観点のまとめ（完成版）</h1>
+<p>implementation.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#attention-is-all-you-need">Attention Is All You Need — 実装の観点のまとめ（完成版）</a><ul>
+<li><a href="#_1">公式実装</a></li>
+<li><a href="#_2">再現するときの要点</a><ul>
+<li><a href="#3">アーキテクチャ（§3）</a></li>
+<li><a href="#32">注意（§3.2）</a></li>
+<li><a href="#ffn33">位置ごとの FFN（§3.3）</a></li>
+<li><a href="#34">埋め込みとソフトマックス（§3.4）</a></li>
+<li><a href="#35">位置エンコーディング（§3.5）</a></li>
+</ul>
+</li>
+<li><a href="#_3">データと前処理</a><ul>
+<li><a href="#51">訓練データ（§5.1）</a></li>
+</ul>
+</li>
+<li><a href="#5table-3">主要ハイパーパラメータと実験設定（§5、Table 3）</a><ul>
+<li><a href="#_4">ベースモデルとビッグモデル</a></li>
+<li><a href="#53">最適化手法（§5.3）</a></li>
+<li><a href="#54">正則化（§5.4）</a></li>
+<li><a href="#52">ハードウェア（§5.2）</a></li>
+<li><a href="#61">推論（§6.1）</a></li>
+</ul>
+</li>
+<li><a href="#62table-3">バリエーション分析から分かる効き方（§6.2、Table 3）</a></li>
+<li><a href="#4table-1">計算量の比較（§4、Table 1）</a></li>
+<li><a href="#_5">他タスクへの転用と注意の可視化</a></li>
+<li><a href="#47">限界と今後の課題（§4、§7）</a></li>
+<li><a href="#_6">つまずきどころ</a></li>
+<li><a href="#_7">根拠にした章</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="attention-is-all-you-need">Attention Is All You Need — 実装の観点のまとめ（完成版）</h1>
+<p><strong>論文：</strong> Attention Is All You Need（Vaswani et al., arXiv:1706.03762）
+<strong>状態：</strong> 完成版（Day 5・2026-12-12 更新）。初版（Day 3）に §4（計算量の比較）・§6.2（Table 3 のバリエーション分析）・§6.3（構文解析）・付録（注意可視化）・§7（限界と今後）の知見を反映した。
+<strong>根拠：</strong> 各項目の出典は <code>fulltext/</code> の対訳ファイルにリンクする。数値はすべて論文原文と照合済み。</p>
+<h2 id="_1">公式実装</h2>
+<ul>
+<li><strong>公式リポジトリ：</strong> https://github.com/tensorflow/tensor2tensor — TensorFlow 実装。2026-12-08 に実在を確認済み（公開・アーカイブ済み、後継は Trax）。</li>
+<li><strong>Transformer のモデル定義：</strong> <code>tensor2tensor/models/transformer.py</code> — 冒頭に "Transformer model from 'Attention Is All You Need'" と明記。エンコーダとデコーダの両方を「自己注意層のスタック＋フィードフォワード層」として実装する。2026-12-10 に実在を確認済み（SHA: 2bc8f33d1cadffdcd5e4dd260d79640b1bb0267d）。</li>
+<li><strong>主要モジュール（<code>transformer.py</code> の import より確認）：</strong> <code>tensor2tensor/layers/common_attention.py</code>（注意機構）、<code>tensor2tensor/layers/transformer_layers.py</code>（<code>transformer_prepare_encoder</code>、<code>transformer_encoder</code>、<code>transformer_ffn_layer</code> など）、<code>tensor2tensor/layers/common_layers.py</code>、<code>tensor2tensor/utils/beam_search.py</code>（推論時のビームサーチ）。</li>
+<li>参照：<a href="https://arxiv.org/abs/1706.03762">arXiv:1706.03762</a></li>
+</ul>
+<h2 id="_2">再現するときの要点</h2>
+<h3 id="3">アーキテクチャ（<a href="fulltext/03-model-architecture.html">§3</a>）</h3>
+<ul>
+<li>エンコーダ・デコーダ構造。デコーダは自己回帰的に1要素ずつ生成する。</li>
+<li>エンコーダ：$N=6$ 層の同一層の積み重ね。各層は（1）マルチヘッド自己注意、（2）位置ごとの FFN の2サブ層。各サブ層の周りに残差接続＋層正規化（$\mathrm{LayerNorm}(x+\mathrm{Sublayer}(x))$）。</li>
+<li>デコーダ：$N=6$ 層で、エンコーダ出力へのマルチヘッド注意を第3サブ層として追加。デコーダの自己注意は後続位置へのマスキング付きで、出力埋め込みの1位置オフセットと組み合わせて、位置 $i$ の予測が $i$ より前の出力にのみ依存する。</li>
+<li>すべてのサブ層と埋め込み層の出力次元は $d_{\text{model}}=512$ に統一する（残差接続の足し算を可能にするため）。</li>
+</ul>
+<h3 id="32">注意（<a href="fulltext/03-model-architecture.html">§3.2</a>）</h3>
+<ul>
+<li>スケール付きドット積注意（式(1)）：$\mathrm{Attention}(Q,K,V)=\mathrm{softmax}(\frac{QK^{T}}{\sqrt{d_{k}}})V$。</li>
+<li>$\frac{1}{\sqrt{d_{k}}}$ のスケーリングを忘れないこと。$d_{k}$ が大きいと内積が大きくなりソフトマックスの勾配が極小になる（脚注1：$q$ と $k$ の成分が平均0・分散1の独立な確率変数なら、内積 $q\cdot k$ の分散は $d_{k}$）。</li>
+<li>マルチヘッド注意：$h=8$、$d_{k}=d_{v}=d_{\text{model}}/h=64$。Q・K・V を異なる学習された線形射影で各ヘッドの次元に射影し、並列に注意を行って連結・再射影する（$W^{O}\in\mathbb{R}^{hd_{v}\times d_{\text{model}}}$）。各ヘッドの次元が小さいため総計算コストは単一ヘッドと同程度。</li>
+<li>注意の3つの使い方：エンコーダ・デコーダ注意（Q はデコーダ、K・V はエンコーダ出力）、エンコーダ自己注意、デコーダ自己注意（マスク付き）。デコーダのマスクは、未来の位置への接続に対応するソフトマックスの入力を $-\infty$ に設定して実装する。</li>
+</ul>
+<h3 id="ffn33">位置ごとの FFN（<a href="fulltext/03-model-architecture.html">§3.3</a>）</h3>
+<ul>
+<li>$\mathrm{FFN}(x)=\max(0,xW_{1}+b_{1})W_{2}+b_{2}$。位置ごとに同一だが層ごとにパラメータが異なる。カーネルサイズ1の畳み込み2層と等価。</li>
+<li>入力と出力の次元は $d_{\text{model}}=512$、内側の層の次元は $d_{ff}=2048$。</li>
+</ul>
+<h3 id="34">埋め込みとソフトマックス（<a href="fulltext/03-model-architecture.html">§3.4</a>）</h3>
+<ul>
+<li>2つの埋め込み層（入力・出力）とソフトマックス前の線形変換で同じ重み行列を共有する。</li>
+<li>埋め込み層では重みに $\sqrt{d_{\text{model}}}$ を掛ける（位置エンコーディングに対して埋め込みが小さくなりすぎないようにする）。</li>
+</ul>
+<h3 id="35">位置エンコーディング（<a href="fulltext/03-model-architecture.html">§3.5</a>）</h3>
+<ul>
+<li>正弦・余弦関数：$PE_{(pos,2i)}=\sin(pos/10000^{2i/d_{\text{model}}})$、$PE_{(pos,2i+1)}=\cos(pos/10000^{2i/d_{\text{model}}})$。波長は $2\pi$ から $10000\cdot 2\pi$ までの等比数列。</li>
+<li>エンコーダスタックとデコーダスタックの下部で、入力埋め込みに加算する。位置エンコーディングも $d_{\text{model}}$ 次元。</li>
+<li>学習された位置埋め込みとはほぼ同一の結果（Table 3 行(E)：PPL 4.92、BLEU 25.7 に対しベースは PPL 4.92、BLEU 25.8）だが、正弦波版は訓練時より長い系列への外挿を期待して採用された。</li>
+</ul>
+<h2 id="_3">データと前処理</h2>
+<h3 id="51">訓練データ（<a href="fulltext/05-training.html">§5.1</a>）</h3>
+<ul>
+<li>WMT 2014 英独：約450万文ペア。バイトペアエンコーディング（BPE）で約37,000トークンの共有ソース・ターゲット語彙。</li>
+<li>WMT 2014 英仏：3,600万文。32,000 のワードピース語彙。</li>
+<li>文ペアはおおよその系列長でバッチ化する。各訓練バッチは約25,000ソーストークン＋約25,000ターゲットトークンを含む文ペアの集合。</li>
+</ul>
+<h2 id="5table-3">主要ハイパーパラメータと実験設定（<a href="fulltext/05-training.html">§5</a>、<a href="fulltext/06-results.html">Table 3</a>）</h2>
+<h3 id="_4">ベースモデルとビッグモデル</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>ベースモデル</th>
+<th>ビッグモデル</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>層数 $N$</td>
+<td>6</td>
+<td>6</td>
+</tr>
+<tr>
+<td>$d_{\text{model}}$</td>
+<td>512</td>
+<td>1024</td>
+</tr>
+<tr>
+<td>$d_{ff}$</td>
+<td>2048</td>
+<td>4096</td>
+</tr>
+<tr>
+<td>ヘッド数 $h$</td>
+<td>8</td>
+<td>16</td>
+</tr>
+<tr>
+<td>$d_{k}$ / $d_{v}$</td>
+<td>64 / 64</td>
+<td>64 / 64</td>
+</tr>
+<tr>
+<td>ドロップアウト $P_{drop}$</td>
+<td>0.1</td>
+<td>0.3（英仏は 0.1）</td>
+</tr>
+<tr>
+<td>ラベル平滑化 $\epsilon_{ls}$</td>
+<td>0.1</td>
+<td>0.1</td>
+</tr>
+<tr>
+<td>訓練ステップ数</td>
+<td>100,000（12時間）</td>
+<td>300,000（3.5日）</td>
+</tr>
+<tr>
+<td>1ステップの時間</td>
+<td>約0.4秒</td>
+<td>1.0秒</td>
+</tr>
+<tr>
+<td>パラメータ数</td>
+<td>65M</td>
+<td>213M</td>
+</tr>
+<tr>
+<td>PPL（dev）/ BLEU（dev）</td>
+<td>4.92 / 25.8</td>
+<td>4.33 / 26.4</td>
+</tr>
+</tbody>
+</table>
+<h3 id="53">最適化手法（<a href="fulltext/05-training.html">§5.3</a>）</h3>
+<ul>
+<li>Adam（$\beta_{1}=0.9$、$\beta_{2}=0.98$、$\epsilon=10^{-9}$）。</li>
+<li>学習率は式(3)：$lrate=d_{\text{model}}^{-0.5}\cdot\min({step_num}^{-0.5},{step_num}\cdot{warmup_steps}^{-1.5})$。最初の $warmup_steps=4000$ ステップで線形に増加させ、その後はステップ数の逆平方根に比例して減少させる。</li>
+</ul>
+<h3 id="54">正則化（<a href="fulltext/05-training.html">§5.4</a>）</h3>
+<ul>
+<li>残差ドロップアウト：各サブ層の出力（サブ層入力に加算され正規化される前）と、エンコーダ・デコーダ両スタックでの埋め込み＋位置エンコーディングの和に適用。ベースモデルでは $P_{drop}=0.1$。</li>
+<li>ラベル平滑化：$\epsilon_{ls}=0.1$。パープレキシティは悪化するが精度と BLEU スコアは改善する。</li>
+</ul>
+<h3 id="52">ハードウェア（<a href="fulltext/05-training.html">§5.2</a>）</h3>
+<ul>
+<li>8基の NVIDIA P100 GPU を搭載した1台のマシンで訓練。</li>
+</ul>
+<h3 id="61">推論（<a href="fulltext/06-results.html">§6.1</a>）</h3>
+<ul>
+<li>ビームサイズ 4、長さペナルティ $\alpha=0.6$ のビームサーチ。ベースモデルは最後の5チェックポイント（10分間隔で書き出し）、ビッグモデルは最後の20チェックポイントを平均化する。</li>
+<li>推論時の最大出力長は入力長 $+50$（早期終了あり）。</li>
+</ul>
+<h2 id="62table-3">バリエーション分析から分かる効き方（<a href="fulltext/06-results.html">§6.2</a>、Table 3）</h2>
+<p>英独開発セット newstest2013、チェックポイント平均化なし。ベースモデルは PPL 4.92、BLEU 25.8、65M。PPL はワードピースあたりの値で、単語あたりの PPL と比較しないこと。</p>
+<ul>
+<li><strong>(A) ヘッド数</strong>（計算量一定）：$h=1$ で 24.9、$h=4$ で 25.5、$h=8$（ベース）・$h=16$ で 25.8、$h=32$ で 25.4。単一ヘッドは最良より 0.9 BLEU 悪く、分けすぎても低下する。</li>
+<li><strong>(B) キー次元</strong>：$d_k=16$ で 25.1（58M）、$d_k=32$ で 25.4（60M）、$d_k=64$（ベース）で 25.8（65M）。小さくすると品質が損なわれる。</li>
+<li><strong>(C) モデルサイズ</strong>：$N=2$ で 23.7、$N=4$ で 25.3、$N=8$ で 25.5（PPL 4.88）。$d_{\text{model}}=256$ で 24.5、$1024$ で 26.0。$d_{ff}=1024$ で 25.4、$4096$ で 26.2。ビッグモデルは 26.4（PPL 4.33、213M）。「予想通り、より大きなモデルがより良い」。</li>
+<li><strong>(D) 正則化</strong>：$P_{drop}=0.0$ で 24.6、$0.2$ で 25.5。$\epsilon_{ls}=0.0$ は PPL 4.67 と最良でも BLEU 25.3、$\epsilon_{ls}=0.2$ は PPL 5.47・BLEU 25.7。</li>
+<li><strong>(E) 位置エンコーディング</strong>：学習された位置埋め込みは PPL 4.92・BLEU 25.7 で、正弦波（PPL 4.92・BLEU 25.8）とほぼ同一。正弦波の採用理由は訓練時より長い系列への外挿への期待（<a href="fulltext/03-model-architecture.html">§3.5</a>）だが、論文内では未検証。</li>
+</ul>
+<h2 id="4table-1">計算量の比較（<a href="fulltext/04-why-self-attention.html">§4</a>、Table 1）</h2>
+<table>
+<thead>
+<tr>
+<th>層タイプ</th>
+<th>層あたり計算量</th>
+<th>逐次演算</th>
+<th>最大経路長</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自己注意</td>
+<td>$O(n^2\cdot d)$</td>
+<td>$O(1)$</td>
+<td>$O(1)$</td>
+</tr>
+<tr>
+<td>回帰</td>
+<td>$O(n\cdot d^2)$</td>
+<td>$O(n)$</td>
+<td>$O(n)$</td>
+</tr>
+<tr>
+<td>畳み込み</td>
+<td>$O(k\cdot n\cdot d^2)$</td>
+<td>$O(1)$</td>
+<td>$O(\log_k(n))$</td>
+</tr>
+<tr>
+<td>自己注意（制限付き）</td>
+<td>$O(r\cdot n\cdot d)$</td>
+<td>$O(1)$</td>
+<td>$O(n/r)$</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>系列長 $n$ が表現次元 $d$ より小さい場合（ワードピース・バイトペアの文表現では典型的）に、自己注意は回帰層より高速。</li>
+<li>分離可能畳み込みは $O(k\cdot n\cdot d+n\cdot d^2)$ で、$k=n$ でも自己注意層＋位置ごとの FFN の組み合わせと計算量が等しい。</li>
+</ul>
+<h2 id="_5">他タスクへの転用と注意の可視化</h2>
+<ul>
+<li><strong>英語構成素構文解析</strong>（<a href="fulltext/06-results.html">§6.3</a>、Table 4）：$d_{model}=1024$ の4層 Transformer、WSJ（約4万文）のみで F1 91.3、半教師あり（約1,700万文）で 92.7。タスク固有の調整はドロップアウト・学習率・ビームサイズを選ぶ少数の実験のみ。推論はビームサイズ 21、$\alpha=0.3$、最大出力長は入力長＋300。</li>
+<li><strong>注意可視化</strong>（<a href="fulltext/08-appendix-attention-visualizations.html">付録</a>）：第5層のエンコーダ自己注意で、長距離依存（Figure 3「making…more difficult」）、照応解決（Figure 4「its」）、ヘッドごとに異なるタスク（Figure 5）が観察される。定性的な示唆であり、体系的な分析は論文にない。</li>
+</ul>
+<h2 id="47">限界と今後の課題（<a href="fulltext/04-why-self-attention.html">§4</a>、<a href="fulltext/07-conclusion.html">§7</a>）</h2>
+<ul>
+<li>非常に長い系列では $O(n^2\cdot d)$ が重い。局所的・制限付き注意機構の調査が今後の計画。</li>
+<li>デコーダの生成は逐次的で、生成の非逐次化が研究目標。</li>
+<li>テキスト以外のモダリティ（画像・音声・ビデオ）への拡張は今後の計画で、実験は翻訳と構文解析にとどまる。</li>
+</ul>
+<h2 id="_6">つまずきどころ</h2>
+<ol>
+<li><strong>$\frac{1}{\sqrt{d_{k}}}$ のスケーリングを忘れないこと。</strong> スケーリングなしのドット積注意は、$d_{k}$ が大きいとソフトマックスの勾配が極小になり学習が進まなくなる（<a href="fulltext/03-model-architecture.html">§3.2.1</a>）。</li>
+<li><strong>デコーダのマスキングを実装すること。</strong> 未来の位置への接続に対応するソフトマックスの入力を $-\infty$ に設定し、出力埋め込みを1位置オフセットする。マスクがないと学習時に未来をカンニングしてしまい、推論時に再現できない（<a href="fulltext/03-model-architecture.html">§3.1</a>、<a href="fulltext/03-model-architecture.html">§3.2.3</a>）。</li>
+<li><strong>すべてのサブ層の出力次元を $d_{\text{model}}$ に統一すること。</strong> 残差接続（$x+\mathrm{Sublayer}(x)$）には次元の一致が必須。FFN の内層だけが $d_{ff}=2048$ と広い（<a href="fulltext/03-model-architecture.html">§3.1</a>、<a href="fulltext/03-model-architecture.html">§3.3</a>）。</li>
+<li><strong>埋め込みに $\sqrt{d_{\text{model}}}$ を掛けること。</strong> 掛けないと位置エンコーディングに対して埋め込みが小さくなりすぎる（<a href="fulltext/03-model-architecture.html">§3.4</a>）。</li>
+<li><strong>学習率スケジュールを式(3)通りに実装すること。</strong> ウォームアップ 4,000 ステップの線形増加＋逆平方根の減衰。Adam の $\beta_{2}=0.98$ は一般的な 0.999 ではない点に注意（<a href="fulltext/05-training.html">§5.3</a>）。</li>
+<li><strong>ラベル平滑化はパープレキシティを悪化させる。</strong> $\epsilon_{ls}=0.1$ で PPL は悪化するが BLEU は改善する。PPL だけを見て「悪化した」と判断しないこと（<a href="fulltext/05-training.html">§5.4</a>）。</li>
+<li><strong>英仏のビッグモデルはドロップアウト率が異なる。</strong> 英独のビッグモデルは $P_{drop}=0.3$ だが、英仏のビッグモデルは $P_{drop}=0.1$ を使う（<a href="fulltext/06-results.html">§6.1</a>）。</li>
+<li><strong>英仏 BLEU の表記ゆれに注意。</strong> Abstract・Table 2 ではビッグモデルの英仏 BLEU は 41.8 だが、§6.1 の本文では 41.0 と述べられている。原論文自体の表記ゆれであり、Day 4 で確認済み。引用時は出典（Table 2 か本文か）を明示すること（<a href="fulltext/06-results.html">§6.1</a>）。</li>
+<li><strong>ヘッド数は増やせば良いわけではない。</strong> 計算量一定の条件で、単一ヘッドは最良より 0.9 BLEU 悪く（24.9）、32 ヘッドでも 25.4 まで低下する。ベースの $h=8$〜16 が最適域（<a href="fulltext/06-results.html">§6.2</a>）。</li>
+<li><strong>$d_k$ を削りすぎないこと。</strong> $d_k=16$ で BLEU 25.1 まで低下する。適合性の判定には次元が要り、ドット積より洗練された適合性関数が有益な可能性が示唆されている（<a href="fulltext/06-results.html">§6.2</a>）。</li>
+<li><strong>ドロップアウトを外さないこと。</strong> $P_{drop}=0.0$ で BLEU 24.6 まで低下する。過学習回避に非常に有効（<a href="fulltext/06-results.html">§6.2</a>）。</li>
+<li><strong>層数を深くすれば必ず良くなるわけではない。</strong> $N=8$ は PPL 4.88 とベース（4.92）より良いが BLEU 25.5 とベース（25.8）を下回る（<a href="fulltext/06-results.html">§6.2</a>）。</li>
+<li><strong>長い系列では $O(n^2\cdot d)$ が効いてくる。</strong> 自己注意は逐次演算 $O(1)$・最大経路長 $O(1)$ だが計算量は系列長の2乗。制限付き自己注意（近傍サイズ $r$）は $O(r\cdot n\cdot d)$ になる代わりに経路長が $O(n/r)$ に増える（<a href="fulltext/04-why-self-attention.html">§4</a>）。</li>
+<li><strong>デコーダ生成は逐次的。</strong> エンコーダは並列化できても生成は1要素ずつ。生成の非逐次化は論文でも今後の研究目標とされている（<a href="fulltext/07-conclusion.html">§7</a>）。</li>
+</ol>
+<h2 id="_7">根拠にした章</h2>
+<ul>
+<li><a href="fulltext/03-model-architecture.html">§3 Model Architecture</a> — アーキテクチャ、注意、FFN、埋め込み、位置エンコーディング</li>
+<li><a href="fulltext/05-training.html">§5 Training</a> — 訓練データとバッチ化、ハードウェアと日程、Adam と学習率の式(3)、残差ドロップアウトとラベル平滑化</li>
+<li><a href="fulltext/04-why-self-attention.html">§4 Why Self-Attention</a> — Table 1 の計算量・逐次演算・最大経路長の比較、制限付き自己注意、解釈可能性への言及</li>
+<li><a href="fulltext/06-results.html">§6 Results</a> — Table 2 の翻訳結果と英仏 BLEU の表記ゆれ、Table 3 のバリエーション分析、Table 4 の構文解析、推論時のビームサーチとチェックポイント平均化</li>
+<li><a href="fulltext/07-conclusion.html">§7 Conclusion</a> — 結論と今後の計画（制限付き注意、生成の非逐次化、他モダリティへの拡張）</li>
+<li><a href="fulltext/08-appendix-attention-visualizations.html">付録 Attention Visualizations</a> — Figure 3〜5 の注意可視化</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="implementation.md">implementation.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

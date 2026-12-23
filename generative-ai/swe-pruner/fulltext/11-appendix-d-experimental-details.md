@@ -28,7 +28,7 @@ For agent frameworks, we integrate SWE-Pruner with two representative systems. M
 
 Figure 7: Comprehensive efficiency analysis on SWE-Bench Verified. SWE-Pruner (orange) achieves substantial reductions compared to baseline (gray). (a) With Claude Sonnet 4.5: 38.7% in prompt tokens, 40.8% in completion tokens, 39.2% in total tokens, and 18.3% in agent rounds. (b) With GLM 4.6: 44.2% in prompt tokens, 44.0% in completion tokens, 43.6% in total tokens, and 34.6% in agent rounds.
 
-![Figure 7 切り抜き](../images/fig7.png)
+![Figure 7 切り抜き](../images/fig7.svg)
 
 All baseline methods are configured to match identical compression constraints (4x and 8x) under the same experimental conditions. For performance bounds, Full Context provides complete code context as an upper bound, while No Context provides only task instructions as a lower bound. For token-level compression baselines, Selective-Context [34] computes self-information $-\log P(x_i \mid \text{instruction})$ and removes low-information tokens, and LLMLingua-2 [42] uses a trained token classifier (XLM-RoBERTa) to predict binary retention decisions. Both operate at sub-word granularity without code-specific syntactic constraints. For retrieval-based methods, RAG employs function-level chunking with UniXCoder [16, 74] embeddings, retrieving top-k chunks via cosine similarity. LongCodeZip [46] represents code-specific compression that combines AST-based chunking with entropy-guided compression, retaining high-entropy regions. Finally, LLM Summarize (for multi-turn agent tasks only) generates abstractive summaries of code files using the backbone model, trading summarization cost for reduced downstream tokens.
 
@@ -60,7 +60,7 @@ SWE-Prunerを、多様なコード知能課題にわたる単一ターンのベ�
 
 図7：SWE-Bench Verifiedにおける包括的な効率分析。SWE-Pruner（オレンジ）はベースライン（グレー）と比較して大幅な削減を達成する。(a) Claude Sonnet 4.5の場合：プロンプトトークンで38.7%、補完トークンで40.8%、総トークンで39.2%、エージェントラウンド数で18.3%の削減。(b) GLM 4.6の場合：プロンプトトークンで44.2%、補完トークンで44.0%、総トークンで43.6%、エージェントラウンド数で34.6%の削減。
 
-![Figure 7 切り抜き](../images/fig7.png)
+![Figure 7 切り抜き](../images/fig7.svg)
 
 すべてのベースライン手法は、同じ実験条件下で同一の圧縮制約（4倍と8倍）に一致するよう設定される。性能の境界については、Full Contextが完全なコード文脈を上限として提供し、No Contextが課題の指示のみを下限として提供する。トークンレベルの圧縮ベースラインについては、Selective-Context [34]は自己情報量 $-\log P(x_i \mid \text{instruction})$ を計算し、情報量の少ないトークンを除去し、LLMLingua-2 [42]は学習済みのトークン分類器（XLM-RoBERTa）を用いて保持するかどうかの二値判断を予測する。どちらもコード固有の構文制約なしにサブワード粒度で動作する。検索ベースの手法については、RAGはUniXCoder [16, 74]の埋め込みを用いた関数レベルのチャンキングを採用し、コサイン類似度により上位k個のチャンクを検索する。LongCodeZip [46]は、ASTベースのチャンキングとエントロピー誘導型圧縮を組み合わせ、エントロピーの高い領域を保持する、コード固有の圧縮を代表する。最後に、LLM Summarize（マルチターンのエージェント課題のみ）は、バックボーンモデルを用いてコードファイルの抽象的要約を生成し、要約のコストと引き換えに下流のトークンを削減する。
 

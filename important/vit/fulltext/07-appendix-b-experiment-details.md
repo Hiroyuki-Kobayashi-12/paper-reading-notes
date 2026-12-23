@@ -91,7 +91,7 @@ Lastly, we would like to remark that our instantiation of masked patch predictio
 
 表3: 学習のハイパーパラメータ。すべてのモデルはバッチサイズ4096、学習率ウォームアップ10kステップで学習される。ImageNetについては、global norm 1での勾配クリッピングを追加で適用することが有益であることが分かった。学習解像度は224である。
 
-![Table 3 切り抜き](../images/table3.png)
+![Table 3 切り抜き](../images/table3.svg)
 
 表3は、異なるモデルに対する我々の学習設定を要約したものである。ImageNetでモデルをスクラッチから学習する際には、強い正則化が鍵であることが分かった。Dropoutは、使用される場合、qkv射影を除くすべての密結合層の後と、位置埋め込みをパッチ埋め込みに加えた直後に適用される。ハイブリッドモデルは、対応するViTモデルとまったく同じ設定で学習される。最後に、すべての学習は解像度224で行われる。
 
@@ -108,7 +108,7 @@ Lastly, we would like to remark that our instantiation of masked patch predictio
 
 表4: ファインチューニングのハイパーパラメータ。すべてのモデルは、cosine学習率減衰、バッチサイズ512、重み減衰なし、global norm 1での勾配クリッピングでファインチューニングされる。特に言及がない限り、ファインチューニング解像度は384である。
 
-![Table 4 切り抜き](../images/table4.png)
+![Table 4 切り抜き](../images/table4.svg)
 
 すべてのViTモデルは、モーメンタム0.9のSGDを用いてファインチューニングする。
 

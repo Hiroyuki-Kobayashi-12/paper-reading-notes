@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Appendix B. SkillExecBench Implementation Details（付録B：SkillExecBench の実装詳細） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ generative-ai / skill-state / fulltext</nav>
+<h1>Appendix B. SkillExecBench Implementation Details（付録B：SkillExecBench の実装詳細）</h1>
+<p>09-appendix-b-skillexecbench-implementation.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#appendix-b-skillexecbench-implementation-detailsbskillexecbench">Appendix B. SkillExecBench Implementation Details（付録B：SkillExecBench の実装詳細）</a><ul>
+<li><a href="#english">原文（English）</a><ul>
+<li><a href="#b1-environment-design">B.1 Environment Design</a><ul>
+<li><a href="#environment-1-warehouse-management">Environment 1: Warehouse Management</a></li>
+<li><a href="#environment-2-software-repository">Environment 2: Software Repository</a></li>
+</ul>
+</li>
+<li><a href="#b2-task-generation">B.2 Task Generation</a></li>
+<li><a href="#b3-example-episode-trajectory">B.3 Example Episode Trajectory</a></li>
+</ul>
+</li>
+<li><a href="#_1">直訳</a><ul>
+<li><a href="#b1-environment-design_1">B.1 環境設計（Environment Design）</a><ul>
+<li><a href="#environment-1warehouse-management">Environment 1：倉庫管理（Warehouse Management）</a></li>
+<li><a href="#environment-2software-repository">Environment 2：ソフトウェアリポジトリ（Software Repository）</a></li>
+</ul>
+</li>
+<li><a href="#b2-task-generation_1">B.2 タスク生成（Task Generation）</a></li>
+<li><a href="#b3-example-episode-trajectory_1">B.3 エピソード軌跡の例（Example Episode Trajectory）</a></li>
+</ul>
+</li>
+<li><a href="#_2">章まとめ</a></li>
+<li><a href="#_3">確認メモ</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="appendix-b-skillexecbench-implementation-detailsbskillexecbench">Appendix B. SkillExecBench Implementation Details（付録B：SkillExecBench の実装詳細）</h1>
+<h2 id="english">原文（English）</h2>
+<p>To maintain focus on the core experimental findings in Section 5, we provide the full implementation details of the SkillExecBench environments, task generation logic, and episode trajectories in this appendix.</p>
+<h3 id="b1-environment-design">B.1 Environment Design</h3>
+<h4 id="environment-1-warehouse-management">Environment 1: Warehouse Management</h4>
+<ul>
+<li><strong>State Representation:</strong> A discrete inventory mapping of 500 independent shelves (e.g., shelf_0 through shelf_499), where each shelf holds exactly one item string identifier or is null.</li>
+<li><strong>Action Space:</strong></li>
+<li>Store <item_id> <empty_shelf_id></li>
+<li>Ship <item_id> <shelf_id></li>
+<li>Move <item_id> <old_shelf_id> <new_shelf_id></li>
+<li>Wait</li>
+<li><strong>Observation Format:</strong> Textual alerts triggered by system events, including: Shipment arrived containing [item], Customer ordered [item], and Maintenance required on [shelf].</li>
+<li><strong>Transition Rules:</strong> If an agent calls Store, the environment validates the shelf is empty before placing the item. If Ship is called, the item is destroyed. Invalid actions (e.g., storing an item on an occupied shelf) return a local error observation and reject the state transition.</li>
+<li><strong>Success Criterion:</strong> The ratio of successfully executed valid actions matching the ground-truth deterministic simulation (Score = Successful Actions / Total Actionable Events).</li>
+</ul>
+<h4 id="environment-2-software-repository">Environment 2: Software Repository</h4>
+<ul>
+<li><strong>State Representation:</strong> A simulated Git repository tracking branch histories, file contents, active Pull Requests (PRs), and Continuous Integration (CI) test statuses.</li>
+<li><strong>Action Space:</strong> Commit(branch, file), CreatePR(branch), Merge(pr_id), FixCI(branch), Wait.</li>
+<li><strong>Observation Format:</strong> CI/CD webhook notifications (e.g., CI Pipeline Failed for PR #3), code review comments, and issue assignments.</li>
+<li><strong>Transition Rules:</strong> Pushing a commit triggers a background CI evaluation transition. Merging a PR successfully transitions the master branch state and deletes the feature branch.</li>
+<li><strong>Success Criterion:</strong> The percentage of correctly resolved feature requests merged into master without breaking CI checks.</li>
+</ul>
+<h3 id="b2-task-generation">B.2 Task Generation</h3>
+<p>Tasks are procedurally generated using a deterministic random number generator. By seeding the generator, we guarantee that all evaluated baseline runtimes experience the exact same sequence of events, ensuring fair comparisons. The horizon length dictates the number of sequential events the agent must handle.</p>
+<p><strong>Algorithm 2: Warehouse Task Generation Pseudo-code</strong></p>
+<pre><code>1:  seed ← 42
+2:  rng ← Random(seed)
+3:  gt_shelves ← {shelf_0: Null, ..., shelf_499: Null}
+4:  events ← []
+5:  for i = 1 to Horizon do
+6:    available ← FindEmptyShelves(gt_shelves)
+7:    occupied ← FindOccupiedShelves(gt_shelves)
+8:    possible_events ← [Receive]
+9:    if occupied is not empty then
+10:     possible_events.append(Order, Maintenance)
+11:   end if
+12:   event_type ← rng.choice(possible_events)
+13:   events.append(ConstructObservation(event_type))
+14:   UpdateGroundTruth(gt_shelves, event_type)
+15: end for
+16: return events
+</code></pre>
+<h3 id="b3-example-episode-trajectory">B.3 Example Episode Trajectory</h3>
+<p>To illustrate the execution flow, below is a concrete, single-turn trajectory for the SKILL.state runtime operating in the Warehouse environment.</p>
+<p><strong>1. Observation Received (Environment → LLM)</strong></p>
+<pre><code>Latest Observation: Customer ordered item_12.
+</code></pre>
+<p><strong>2. LLM Processing (LLM Internal)</strong></p>
+<pre><code>Reasoning:
+The customer ordered item_12. I need to ship it.
+I will check my Skill Execution State to locate it.
+Looking at the state schema, item_12 is located on shelf_42.
+I must generate a Ship action and update my state to remove it from shelf_42.
+</code></pre>
+<p><strong>3. State Update and Action Generation (LLM → Runtime)</strong></p>
+<pre><code class="language-json">{
+  &quot;state_patch&quot;: {
+    &quot;inventory&quot;: {
+      &quot;shelf_42&quot;: null
+    }
+  },
+  &quot;action&quot;: &quot;Ship item_12 shelf_42&quot;
+}
+</code></pre>
+<p><strong>4. Next Observation (Environment → LLM)</strong></p>
+<pre><code>Latest Observation:
+Success: Shipped item_12 from shelf_42.
+</code></pre>
+<h2 id="_1">直訳</h2>
+<p>Section 5 の中核的な実験的知見に焦点を維持するために、我々は SkillExecBench の環境、タスク生成ロジック、エピソード軌跡（episode trajectories）の完全な実装詳細をこの付録に提供する。</p>
+<h3 id="b1-environment-design_1">B.1 環境設計（Environment Design）</h3>
+<h4 id="environment-1warehouse-management">Environment 1：倉庫管理（Warehouse Management）</h4>
+<ul>
+<li><strong>状態表現（State Representation）：</strong> 500個の独立した棚（例：shelf_0 から shelf_499）の離散的な在庫マッピング。各棚は正確に1つのアイテム文字列識別子を保持するか、null である。</li>
+<li><strong>行動空間（Action Space）：</strong></li>
+<li>Store <item_id> <empty_shelf_id>（空の棚へ格納）</li>
+<li>Ship <item_id> <shelf_id>（棚から出荷）</li>
+<li>Move <item_id> <old_shelf_id> <new_shelf_id>（棚間を移動）</li>
+<li>Wait（待機）</li>
+<li><strong>観測形式（Observation Format）：</strong> システムイベントによってトリガーされるテキストのアラート。「Shipment arrived containing [item]（[item] を含む出荷が到着した）」「Customer ordered [item]（顧客が [item] を注文した）」「Maintenance required on [shelf]（[shelf] にメンテナンスが必要）」を含む。</li>
+<li><strong>遷移ルール（Transition Rules）：</strong> エージェントが Store を呼ぶと、環境はアイテムを置く前に棚が空であることを検証する。Ship が呼ばれると、アイテムは破棄（destroyed）される。無効な行動（例：占有された棚への格納）は、ローカルなエラー観測を返し、状態遷移を拒否する。</li>
+<li><strong>成功基準（Success Criterion）：</strong> 正解の決定論的シミュレーションに一致する、成功裏に実行された有効な行動の比率（Score = Successful Actions / Total Actionable Events）。</li>
+</ul>
+<h4 id="environment-2software-repository">Environment 2：ソフトウェアリポジトリ（Software Repository）</h4>
+<ul>
+<li><strong>状態表現：</strong> ブランチの履歴、ファイルの内容、アクティブな Pull Requests（PRs）、継続的インテグレーション（CI: Continuous Integration）のテストステータスを追跡する、シミュレートされた Git リポジトリ。</li>
+<li><strong>行動空間：</strong> Commit(branch, file)、CreatePR(branch)、Merge(pr_id)、FixCI(branch)、Wait。</li>
+<li><strong>観測形式：</strong> CI/CD ウェブフック通知（例：CI Pipeline Failed for PR #3）、コードレビューコメント、Issue の割り当て。</li>
+<li><strong>遷移ルール：</strong> コミットのプッシュは、バックグラウンドの CI 評価遷移をトリガーする。PR を正常にマージすると、master ブランチの状態が遷移し、フィーチャーブランチ（feature branch）は削除される。</li>
+<li><strong>成功基準：</strong> CI チェックを壊すことなく master へマージされた、正しく解決された機能リクエスト（feature requests）の割合。</li>
+</ul>
+<h3 id="b2-task-generation_1">B.2 タスク生成（Task Generation）</h3>
+<p>タスクは、決定論的な乱数生成器（deterministic random number generator）を用いて手続き的に生成される。生成器にシード（seeding）を与えることで、評価されるすべてのベースラインランタイムが正確に同じイベント列を経験することを保証し、公正な比較（fair comparisons）を確保する。ホライズンの長さが、エージェントが処理しなければならない逐次イベントの数を決定する。</p>
+<p><strong>Algorithm 2：倉庫タスク生成の疑似コード</strong></p>
+<pre><code>1:  seed ← 42
+2:  rng ← Random(seed)（乱数生成器）
+3:  gt_shelves ← {shelf_0: Null, ..., shelf_499: Null}（正解の棚状態）
+4:  events ← []
+5:  for i = 1 to Horizon do
+6:    available ← FindEmptyShelves(gt_shelves)（空の棚を探す）
+7:    occupied ← FindOccupiedShelves(gt_shelves)（占有された棚を探す）
+8:    possible_events ← [Receive]（受入）
+9:    if occupied is not empty then
+10:     possible_events.append(Order, Maintenance)（注文、メンテナンス）
+11:   end if
+12:   event_type ← rng.choice(possible_events)
+13:   events.append(ConstructObservation(event_type))（観測を構成）
+14:   UpdateGroundTruth(gt_shelves, event_type)（正解を更新）
+15: end for
+16: return events
+</code></pre>
+<h3 id="b3-example-episode-trajectory_1">B.3 エピソード軌跡の例（Example Episode Trajectory）</h3>
+<p>実行フローを説明するために、以下に、Warehouse 環境で動作する SKILL.state ランタイムの具体的な1ターンの軌跡を示す。</p>
+<p><strong>1. 観測の受信（環境 → LLM）</strong></p>
+<pre><code>Latest Observation: Customer ordered item_12.（最新の観測：顧客が item_12 を注文した）
+</code></pre>
+<p><strong>2. LLM の処理（LLM 内部）</strong></p>
+<pre><code>Reasoning:（推論）
+The customer ordered item_12. I need to ship it.（顧客が item_12 を注文した。出荷しなければならない）
+I will check my Skill Execution State to locate it.（Skill Execution State を確認して場所を特定する）
+Looking at the state schema, item_12 is located on shelf_42.（状態スキーマを見ると、item_12 は shelf_42 にある）
+I must generate a Ship action and update my state to remove it from shelf_42.（Ship 行動を生成し、状態を更新して shelf_42 から取り除かなければならない）
+</code></pre>
+<p><strong>3. 状態更新と行動生成（LLM → ランタイム）</strong></p>
+<pre><code class="language-json">{
+  &quot;state_patch&quot;: {
+    &quot;inventory&quot;: {
+      &quot;shelf_42&quot;: null
+    }
+  },
+  &quot;action&quot;: &quot;Ship item_12 shelf_42&quot;
+}
+</code></pre>
+<p><strong>4. 次の観測（環境 → LLM）</strong></p>
+<pre><code>Latest Observation:
+Success: Shipped item_12 from shelf_42.（成功：item_12 を shelf_42 から出荷した）
+</code></pre>
+<h2 id="_2">章まとめ</h2>
+<ul>
+<li>Warehouse 環境：500棚の離散在庫。各棚は1アイテムか null。Store は空棚検証つき、Ship でアイテムは破棄され、無効な行動はエラー観測を返して遷移が拒否される。</li>
+<li>Software Repository 環境：ブランチ履歴・ファイル内容・PR・CIステータスを持つ模擬 Git。コミットで CI 評価が走り、PR マージで master が遷移しフィーチャーブランチは削除される。</li>
+<li>タスクはシードつき決定論的乱数で手続き生成され、全ランタイムが同一のイベント列を経験する（Algorithm 2、seed=42）。</li>
+<li>B.3 の具体例では、「Customer ordered item_12」という観測から、状態で shelf_42 を特定し、<code>shelf_42: null</code> の state_patch と <code>Ship item_12 shelf_42</code> を返す1ターンの流れが示される。</li>
+</ul>
+<h2 id="_3">確認メモ</h2>
+<ul>
+<li>Algorithm 2 の疑似コードは、arXiv HTML のテキスト抽出では行が圧縮されて取得されたため、原文の行構成（16行）に復元して再現した。行単位の厳密な一致が必要な場合は arXiv HTML 版（Appendix B.2）を確認すること。</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="09-appendix-b-skillexecbench-implementation.md">09-appendix-b-skillexecbench-implementation.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

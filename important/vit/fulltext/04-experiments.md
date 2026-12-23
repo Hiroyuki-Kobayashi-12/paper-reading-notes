@@ -41,7 +41,7 @@ We first compare our largest models – ViT-H/14 and ViT-L/16 – to state-of-th
 
 **Figure 2: Breakdown of VTAB performance in Natural, Specialized, and Structured task groups.**
 
-![Figure 2 切り抜き](../images/fig2.png)
+![Figure 2 切り抜き](../images/fig2.svg)
 
 Table 2 shows the results. The smaller ViT-L/16 model pre-trained on JFT-300M outperforms BiT-L (which is pre-trained on the same dataset) on all tasks, while requiring substantially less computational resources to train. The larger model, ViT-H/14, further improves the performance, especially on the more challenging datasets – ImageNet, CIFAR-100, and the VTAB suite. Interestingly, this model still took substantially less compute to pre-train than prior state of the art. However, we note that pre-training efficiency may be affected not only by the architecture choice, but also other parameters, such as training schedule, optimizer, weight decay, etc. We provide a controlled study of performance vs. compute for different architectures in Section 4.4. Finally, the ViT-L/16 model pre-trained on the public ImageNet-21k dataset performs well on most datasets too, while taking fewer resources to pre-train: it could be trained using a standard cloud TPUv3 with 8 cores in approximately 30 days.
 
@@ -51,11 +51,11 @@ Figure 2 decomposes the VTAB tasks into their respective groups, and compares to
 
 **Figure 3: Transfer to ImageNet. While large ViT models perform worse than BiT ResNets (shaded area) when pre-trained on small datasets, they shine when pre-trained on larger datasets. Similarly, larger ViT variants overtake smaller ones as the dataset grows.**
 
-![Figure 3 切り抜き](../images/fig3.png)
+![Figure 3 切り抜き](../images/fig3.svg)
 
 **Figure 4: Linear few-shot evaluation on ImageNet versus pre-training size. ResNets perform better with smaller pre-training datasets but plateau sooner than ViT, which performs better with larger pre-training. ViT-b is ViT-B with all hidden dimensions halved.**
 
-![Figure 4 切り抜き](../images/fig4.png)
+![Figure 4 切り抜き](../images/fig4.svg)
 
 The Vision Transformer performs well when pre-trained on a large JFT-300M dataset. With fewer inductive biases for vision than ResNets, how crucial is the dataset size? We perform two series of experiments. First, we pre-train ViT models on datasets of increasing size: ImageNet, ImageNet-21k, and JFT-300M. To boost the performance on the smaller datasets, we optimize three basic regularization parameters – weight decay, dropout, and label smoothing. Figure 3 shows the results after fine-tuning to ImageNet (results on other datasets are shown in Table 5)². When pre-trained on the smallest dataset, ImageNet, ViT-Large models underperform compared to ViT-Base models, despite (moderate) regularization. With ImageNet-21k pre-training, their performances are similar. Only with JFT-300M, do we see the full benefit of larger models. Figure 3 also shows the performance region spanned by BiT models of different sizes. The BiT CNNs outperform ViT on ImageNet, but with the larger datasets, ViT overtakes.
 
@@ -65,7 +65,7 @@ Second, we train our models on random subsets of 9M, 30M, and 90M as well as the
 
 **Figure 5: Performance versus pre-training compute for different architectures: Vision Transformers, ResNets, and hybrids. Vision Transformers generally outperform ResNets with the same computational budget. Hybrids improve upon pure Transformers for smaller model sizes, but the gap vanishes for larger models.**
 
-![Figure 5 切り抜き](../images/fig5.png)
+![Figure 5 切り抜き](../images/fig5.svg)
 
 ### 4.4 Scaling Study
 
@@ -75,13 +75,13 @@ We perform a controlled scaling study of different models by evaluating transfer
 
 **Figure 6: Representative examples of attention from the output token to the input space. See Appendix D.7 for details.**
 
-![Figure 6 切り抜き](../images/fig6.png)
+![Figure 6 切り抜き](../images/fig6.svg)
 
 To begin to understand how the Vision Transformer processes image data, we analyze its internal representations. The first layer of the Vision Transformer linearly projects the flattened patches into a lower-dimensional space (Eq. 1). Figure 7 (left) shows the top principal components of the the learned embedding filters. The components resemble plausible basis functions for a low-dimensional representation of the fine structure within each patch. After the projection, a learned position embedding is added to the patch representations. Figure 7 (center) shows that the model learns to encode distance within the image in the similarity of position embeddings, i.e. closer patches tend to have more similar position embeddings. Further, the row-column structure appears; patches in the same row/column have similar embeddings. Finally, a sinusoidal structure is sometimes apparent for larger grids (Appendix D). That the position embeddings learn to represent 2D image topology explains why hand-crafted 2D-aware embedding variants do not yield improvements (Appendix D.4).
 
 **Figure 7: Left: Filters of the initial linear embedding of RGB values of ViT-L/32. Center: Similarity of position embeddings of ViT-L/32. Tiles show the cosine similarity between the position embedding of the patch with the indicated row and column and the position embeddings of all other patches. Right: Size of attended area by head and network depth. Each dot shows the mean attention distance across images for one of 16 heads at one layer. See Appendix D.7 for details.**
 
-![Figure 7 切り抜き](../images/fig7.png)
+![Figure 7 切り抜き](../images/fig7.svg)
 
 Self-attention allows ViT to integrate information across the entire image even in the lowest layers. We investigate to what degree the network makes use of this capability. Specifically, we compute the average distance in image space across which information is integrated, based on the attention weights (Figure 7, right). This “attention distance” is analogous to receptive field size in CNNs. We find that some heads attend to most of the image already in the lowest layers, showing that the ability to integrate information globally is indeed used by the model. Other attention heads have consistently small attention distances in the low layers. This highly localized attention is less pronounced in hybrid models that apply a ResNet before the Transformer (Figure 7, right), suggesting that it may serve a similar function as early convolutional layers in CNNs. Further, the attention distance increases with network depth. Globally, we find that the model attends to image regions that are semantically relevant for classification (Figure 6).
 
@@ -101,7 +101,7 @@ ResNet、Vision Transformer（ViT）、およびハイブリッドの表現学�
 
 **表1：Vision Transformerのモデルバリアントの詳細。**（数値は原文の表を参照：ViT-Baseは12層・隠れ次元768・MLP 3072・12ヘッド・86Mパラメータ、ViT-Largeは24層・1024・4096・16ヘッド・307M、ViT-Hugeは32層・1280・5120・16ヘッド・632M）
 
-![Table 1 切り抜き](../images/table1.png)
+![Table 1 切り抜き](../images/table1.svg)
 
 **学習とファインチューニング。** ResNetを含むすべてのモデルを、$\beta_{1}=0.9$、$\beta_{2}=0.999$のAdam（Kingma & Ba, 2015）、バッチサイズ4096で学習し、高いweight decay $0.1$を適用する。これはすべてのモデルの転移に有用であることを見いだした（Appendix D.1は、一般的な慣行とは対照的に、我々の設定ではAdamがResNetに対してSGDよりわずかに優れていることを示す）。線形の学習率ウォームアップと減衰を用いる。詳細はAppendix B.1を参照。ファインチューニングには、すべてのモデルについて、モーメンタム付きSGD、バッチサイズ512を用いる。Appendix B.1.1を参照。Table 2のImageNetの結果については、より高い解像度でファインチューニングした：ViT-L/16は$512$、ViT-H/14は$518$であり、係数$0.9999$のPolyak & Juditsky (1992)平均化も用いた（Ramachandran et al., 2019; Wang et al., 2020b）。
 
@@ -113,11 +113,11 @@ ResNet、Vision Transformer（ViT）、およびハイブリッドの表現学�
 
 **表2：人気のある画像分類ベンチマークにおける最先端手法との比較。精度の平均と標準偏差を、3回のファインチューニング実行で平均して報告する。JFT-300Mデータセットで事前学習されたVision Transformerモデルは、事前学習に実質的により少ない計算リソースしか要しない一方で、すべてのデータセットでResNetベースのベースラインを上回る。より小さい公開データセットImageNet-21kで事前学習されたViTも良い性能を示す。∗Touvron et al. (2020)で報告された、わずかに改善された$88.5\%$の結果。**（数値は原文の表を参照：JFT事前学習ViT-H/14はImageNet 88.55±0.04、ImageNet ReaL 90.72±0.05、CIFAR-10 99.50±0.06、CIFAR-100 94.55±0.04、Oxford-IIIT Pets 97.56±0.03、Oxford Flowers-102 99.68±0.02、VTAB 77.63±0.23、2.5k TPUv3-core-days。JFT事前学習ViT-L/16はImageNet 87.76±0.03、VTAB 76.28±0.46、0.68k。ImageNet-21k事前学習ViT-L/16はImageNet 85.30±0.02、VTAB 72.72±0.21、0.23k。BiT-L（ResNet152x4）はImageNet 87.54±0.02、VTAB 76.29±1.70、9.9k。Noisy Student（EfficientNet-L2）はImageNet 88.4/88.5*、ImageNet ReaL 90.55、12.3k）
 
-![Table 2 切り抜き](../images/table2.png)
+![Table 2 切り抜き](../images/table2.svg)
 
 **図2：Natural、Specialized、StructuredのタスクグループにおけるVTAB性能の内訳。**
 
-![Figure 2 切り抜き](../images/fig2.png)
+![Figure 2 切り抜き](../images/fig2.svg)
 
 Table 2が結果を示す。JFT-300Mで事前学習されたより小さいViT-L/16モデルは、（同じデータセットで事前学習された）BiT-Lをすべてのタスクで上回り、一方で学習には実質的により少ない計算リソースしか要しない。より大きなモデルViT-H/14は性能をさらに改善し、特により困難なデータセット（ImageNet、CIFAR-100、VTABスイート）でそうである。興味深いことに、このモデルでさえ、従来の最先端手法より実質的に少ない計算量で事前学習できた。しかし、事前学習の効率はアーキテクチャの選択だけでなく、学習スケジュール、オプティマイザ、weight decayなど他のパラメータにも影響され得ることに注意する。異なるアーキテクチャについての性能対計算量の統制された研究をSection 4.4で提供する。最後に、公開データセットImageNet-21kで事前学習されたViT-L/16モデルも、事前学習により少ないリソースしか要しない一方で、ほとんどのデータセットで良い性能を示す：8コアの標準的なクラウドTPUv3を用いて約30日で学習できる。
 
@@ -127,11 +127,11 @@ Figure 2はVTABタスクをそれぞれのグループに分解し、このベ�
 
 **図3：ImageNetへの転移。大きなViTモデルは小さいデータセットで事前学習されるとBiT ResNet（網掛け領域）より劣るが、より大きなデータセットで事前学習されると輝きを放つ。同様に、より大きなViTバリアントは、データセットが大きくなるにつれてより小さいものを追い越す。**
 
-![Figure 3 切り抜き](../images/fig3.png)
+![Figure 3 切り抜き](../images/fig3.svg)
 
 **図4：事前学習サイズに対するImageNetにおける線形few-shot評価。ResNetはより小さい事前学習データセットでより良い性能を示すが、ViTより早く頭打ちになる。ViTはより大きな事前学習でより良い性能を示す。ViT-bは、すべての隠れ次元を半分にしたViT-Bである。**
 
-![Figure 4 切り抜き](../images/fig4.png)
+![Figure 4 切り抜き](../images/fig4.svg)
 
 Vision Transformerは、大きなJFT-300Mデータセットで事前学習されると良い性能を示す。ResNetより視覚に対する帰納バイアスが少ない中で、データセットサイズはどれほど決定的なのか？我々は2系列の実験を行う。第一に、大きさが増していくデータセット（ImageNet、ImageNet-21k、JFT-300M）でViTモデルを事前学習する。より小さいデータセットでの性能を高めるため、3つの基本的な正則化パラメータ（weight decay、dropout、label smoothing）を最適化する。Figure 3はImageNetへファインチューニングした後の結果を示す（他のデータセットの結果はTable 5に示す）²。最も小さいデータセットImageNetで事前学習されると、ViT-Largeモデルは、（適度な）正則化にもかかわらず、ViT-Baseモデルと比較して劣る。ImageNet-21k事前学習では、それらの性能は同程度である。JFT-300Mでのみ、より大きなモデルの完全な恩恵が見られる。Figure 3は、異なるサイズのBiTモデルが張る性能領域も示す。BiT CNNはImageNetでViTを上回るが、より大きなデータセットではViTが追い越す。
 
@@ -141,7 +141,7 @@ Vision Transformerは、大きなJFT-300Mデータセットで事前学習され
 
 **図5：異なるアーキテクチャ（Vision Transformer、ResNet、ハイブリッド）についての、事前学習計算量に対する性能。Vision Transformerは一般に、同じ計算予算でResNetを上回る。ハイブリッドはより小さいモデルサイズでは純粋なTransformerを改善するが、より大きなモデルではその差は消える。**
 
-![Figure 5 切り抜き](../images/fig5.png)
+![Figure 5 切り抜き](../images/fig5.svg)
 
 ### 4.4 スケーリング研究
 
@@ -151,13 +151,13 @@ JFT-300Mからの転移性能を評価することで、異なるモデルの統
 
 **図6：出力トークンから入力空間への注意（attention）の代表例。詳細はAppendix D.7を参照。**
 
-![Figure 6 切り抜き](../images/fig6.png)
+![Figure 6 切り抜き](../images/fig6.svg)
 
 Vision Transformerが画像データをどのように処理するかを理解し始めるため、その内部表現を分析する。Vision Transformerの最初の層は、平坦化されたパッチをより低次元の空間へ線形射影する（式1）。Figure 7（左）は、学習された埋め込みフィルタの上位主成分を示す。これらの成分は、各パッチ内の微細構造の低次元表現のための、もっともらしい基底関数に似ている。射影の後、学習された位置埋め込みがパッチ表現に加えられる。Figure 7（中央）は、モデルが位置埋め込みの類似度の中に画像内の距離を符号化することを学習することを示す。すなわち、より近いパッチほどより類似した位置埋め込みを持つ傾向がある。さらに、行・列構造が現れる；同じ行／列のパッチは類似した埋め込みを持つ。最後に、より大きなグリッドでは、ときに正弦波構造が明らかになる（Appendix D）。位置埋め込みが2D画像トポロジーを表現することを学習することが、手作りの2D対応埋め込みバリアントが改善をもたらさない理由を説明する（Appendix D.4）。
 
 **図7：左：ViT-L/32のRGB値の初期線形埋め込みのフィルタ。中央：ViT-L/32の位置埋め込みの類似度。タイルは、示された行と列のパッチの位置埋め込みと、他のすべてのパッチの位置埋め込みとの間のコサイン類似度を示す。右：ヘッドとネットワーク深さごとの、注意を向けた領域の大きさ。各点は、1つの層における16ヘッドのうち1つについて、画像全体で平均した注意距離を示す。詳細はAppendix D.7を参照。**
 
-![Figure 7 切り抜き](../images/fig7.png)
+![Figure 7 切り抜き](../images/fig7.svg)
 
 自己注意（self-attention）により、ViTは最も低い層においてさえ画像全体にわたって情報を統合できる。ネットワークがこの能力をどの程度利用しているかを調べる。具体的には、注意重みに基づいて、情報が統合される画像空間における平均距離を計算する（Figure 7、右）。この「注意距離（attention distance）」は、CNNにおける受容野サイズに類似している。いくつかのヘッドは最も低い層ですでに画像の大部分に注意を向けており、情報を大域的に統合する能力が実際にモデルに使われていることを示すことを見いだす。他の注意ヘッドは、低い層では一貫して小さい注意距離を持つ。この高度に局所化された注意は、Transformerの前にResNetを適用するハイブリッドモデルではあまり顕著ではなく（Figure 7、右）、CNNにおける初期の畳み込み層と同様の機能を果たしている可能性を示唆する。さらに、注意距離はネットワーク深さとともに増加する。大域的には、モデルが分類にとって意味的に関連する画像領域に注意を向けることを見いだす（Figure 6）。
 

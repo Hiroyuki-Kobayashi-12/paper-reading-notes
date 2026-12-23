@@ -4,7 +4,7 @@
 
 > **Figure 1:** The Transformer - model architecture.
 
-![Figure 1 切り抜き](../images/fig1.png)
+![Figure 1 切り抜き](../images/fig1.svg)
 
 Most competitive neural sequence transduction models have an encoder-decoder structure [5, 2, 35]. Here, the encoder maps an input sequence of symbol representations $(x_{1},...,x_{n})$ to a sequence of continuous representations $\mathbf{z}=(z_{1},...,z_{n})$. Given $\mathbf{z}$, the decoder then generates an output sequence $(y_{1},...,y_{m})$ of symbols one element at a time. At each step the model is auto-regressive [10], consuming the previously generated symbols as additional input when generating the next.
 
@@ -38,7 +38,7 @@ While for small values of $d_{k}$ the two mechanisms perform similarly, additive
 
 > **Figure 2:** (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of several attention layers running in parallel.
 
-![Figure 2 切り抜き](../images/fig2.png)
+![Figure 2 切り抜き](../images/fig2.svg)
 
 #### 3.2.2 Multi-Head Attention
 
@@ -98,7 +98,7 @@ We also experimented with using learned positional embeddings [9] instead, and f
 
 > **図1（Figure 1）：** Transformer — モデルアーキテクチャ。
 
-![Figure 1 切り抜き](../images/fig1.png)
+![Figure 1 切り抜き](../images/fig1.svg)
 
 最も競争力のあるニューラル系列変換モデルのほとんどは、エンコーダ・デコーダ構造を持つ[5, 2, 35]。ここでエンコーダは、シンボル表現の入力系列 $(x_{1},...,x_{n})$ を連続表現の系列 $\mathbf{z}=(z_{1},...,z_{n})$ に写像する。$\mathbf{z}$ が与えられると、デコーダは次にシンボルの出力系列 $(y_{1},...,y_{m})$ を一度に1要素ずつ生成する。各ステップにおいてモデルは自己回帰的（auto-regressive）であり[10]、次を生成する際に、既に生成されたシンボルを追加の入力として消費する。
 
@@ -132,7 +132,7 @@ $d_{k}$ が小さい値の場合、2つの機構の性能は似ているが、$d
 
 > **図2（Figure 2）：**（左）スケール付きドット積注意。（右）マルチヘッド注意は、並列に動作する複数の注意層からなる。
 
-![Figure 2 切り抜き](../images/fig2.png)
+![Figure 2 切り抜き](../images/fig2.svg)
 
 #### 3.2.2 マルチヘッド注意（Multi-Head Attention）
 

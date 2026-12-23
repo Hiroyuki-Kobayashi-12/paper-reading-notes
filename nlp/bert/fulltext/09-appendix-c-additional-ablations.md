@@ -59,7 +59,7 @@ From the table it can be seen that fine-tuning is surprisingly robust to differe
 
 **表8（Table 8）：異なるマスキング戦略に関するアブレーション。**
 
-![Table 8 切り抜き](../images/table8.png)
+![Table 8 切り抜き](../images/table8.svg)
 
 （数値は原文の Table 8 を参照。BERTの 80% / 10% / 10% は MNLI 84.2、NER Fine-tune 95.4、NER Feature-based 94.9。Mask 100% は Feature-based が94.0へ低下する。）
 

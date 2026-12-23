@@ -5,7 +5,7 @@ arXiv:2010.11929（v2）
 位置づけ：本流（重要カテゴリー）・5日構成の1日目
 公式リポジトリ：https://github.com/google-research/vision_transformer
 
-![説明画像](../images/day1-overview.png)
+![説明画像](../images/day1-overview.svg)
 
 ## 今日の問い
 

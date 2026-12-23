@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Appendix G: Single-Turn Tasks with SeedCoder（SeedCoderでの単一ターン課題） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ generative-ai / swe-pruner / fulltext</nav>
+<h1>Appendix G: Single-Turn Tasks with SeedCoder（SeedCoderでの単一ターン課題）</h1>
+<p>14-appendix-g-single-turn-tasks-with-seedcoder.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#appendix-g-single-turn-tasks-with-seedcoderseedcoder">Appendix G: Single-Turn Tasks with SeedCoder（SeedCoderでの単一ターン課題）</a><ul>
+<li><a href="#english">原文（English）</a></li>
+<li><a href="#_1">直訳</a></li>
+<li><a href="#_2">章まとめ</a></li>
+<li><a href="#_3">確認メモ</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="appendix-g-single-turn-tasks-with-seedcoderseedcoder">Appendix G: Single-Turn Tasks with SeedCoder（SeedCoderでの単一ターン課題）</h1>
+<h2 id="english">原文（English）</h2>
+<p>To validate the generalizability of our approach across different model architectures, we conduct additional evaluations using Seed-Coder-8B-Instruct on the Long Code Completion and Long Code QA benchmarks. Results are presented in Table 7.</p>
+<table>
+<thead>
+<tr>
+<th>Methods</th>
+<th>Long Code Completion (4x constraint) $1/\tau$</th>
+<th>ES</th>
+<th>EM</th>
+<th>Long Code Completion (8x constraint) $1/\tau$</th>
+<th>ES</th>
+<th>EM</th>
+<th>Long Code QA (4x constraint) $1/\tau$</th>
+<th>Acc</th>
+<th>Long Code QA (8x constraint) $1/\tau$</th>
+<th>Acc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full</td>
+<td>1.0</td>
+<td>65.03</td>
+<td>40.5</td>
+<td>1.0</td>
+<td>65.03</td>
+<td>40.5</td>
+<td>1.0</td>
+<td>49.11</td>
+<td>1.0</td>
+<td>49.11</td>
+</tr>
+<tr>
+<td>No Context</td>
+<td>$\infty$</td>
+<td>43.85</td>
+<td>14.0</td>
+<td>$\infty$</td>
+<td>43.85</td>
+<td>14.0</td>
+<td>$\infty$</td>
+<td>37.50</td>
+<td>$\infty$</td>
+<td>37.50</td>
+</tr>
+<tr>
+<td>Selective-Context</td>
+<td>3.27</td>
+<td>53.68</td>
+<td>24.5</td>
+<td>7.49</td>
+<td>49.89</td>
+<td>17.5</td>
+<td>2.71</td>
+<td>51.33</td>
+<td>6.69</td>
+<td>46.43</td>
+</tr>
+<tr>
+<td>LLMLingua2</td>
+<td>3.95</td>
+<td>48.09</td>
+<td>15.0</td>
+<td>7.89</td>
+<td>45.53</td>
+<td>13.5</td>
+<td>3.70</td>
+<td>43.36</td>
+<td>5.46</td>
+<td>39.82</td>
+</tr>
+<tr>
+<td>RAG</td>
+<td>3.32</td>
+<td>58.21</td>
+<td>31.0</td>
+<td>6.78</td>
+<td>56.97</td>
+<td>28.5</td>
+<td>3.44</td>
+<td>53.98</td>
+<td>6.65</td>
+<td>53.57</td>
+</tr>
+<tr>
+<td>LongCodeZip</td>
+<td>3.96</td>
+<td>56.72</td>
+<td>25.5</td>
+<td>6.53</td>
+<td>54.91</td>
+<td>23.0</td>
+<td>3.29</td>
+<td>51.33</td>
+<td>7.49</td>
+<td>50.91</td>
+</tr>
+<tr>
+<td>SWE-Pruner</td>
+<td>4.22</td>
+<td>57.71</td>
+<td>31.0</td>
+<td>8.13</td>
+<td>56.73</td>
+<td>28.5</td>
+<td>9.98</td>
+<td>56.25</td>
+<td>14.68</td>
+<td>55.75</td>
+</tr>
+</tbody>
+</table>
+<p>Table 7: Results on Long Code Completion and Long Code QA with Seed-Coder-8B-Instruct. SWE-Pruner demonstrates consistent effectiveness across different model architectures, achieving superior compression while maintaining competitive task performance.</p>
+<p><img alt="Table 7 切り抜き" src="../images/table7.svg" /></p>
+<p>The results with Seed-Coder-8B-Instruct exhibit similar patterns to those observed with Qwen2.5-Coder-7B-Instruct. On Long Code Completion, SWE-Pruner achieves 8.13x compression under 8x constraint with 56.73 ES and 28.5 EM, outperforming Selective-Context (7.49x/49.89 ES/17.5 EM) and LongCodeZip (6.53x/54.91 ES/23.0 EM). On Long Code QA, the advantages are particularly pronounced: under 8x constraint, our method achieves 14.68x compression with 55.75% accuracy, substantially exceeding all baselines including RAG (6.65x/53.57%) and LongCodeZip (7.49x/50.91%). This cross-model consistency validates that the effectiveness of task-aware, line-level pruning is not specific to a particular model architecture but represents a generalizable approach to context compression for code understanding tasks.</p>
+<h2 id="_1">直訳</h2>
+<p>異なるモデルアーキテクチャにわたる我々のアプローチの汎化可能性を検証するため、Long Code CompletionとLong Code QAのベンチマークでSeed-Coder-8B-Instructを用いた追加評価を実施する。結果は表7に提示される。</p>
+<table>
+<thead>
+<tr>
+<th>手法</th>
+<th>Long Code Completion（4倍制約）$1/\tau$</th>
+<th>ES</th>
+<th>EM</th>
+<th>Long Code Completion（8倍制約）$1/\tau$</th>
+<th>ES</th>
+<th>EM</th>
+<th>Long Code QA（4倍制約）$1/\tau$</th>
+<th>Acc</th>
+<th>Long Code QA（8倍制約）$1/\tau$</th>
+<th>Acc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full</td>
+<td>1.0</td>
+<td>65.03</td>
+<td>40.5</td>
+<td>1.0</td>
+<td>65.03</td>
+<td>40.5</td>
+<td>1.0</td>
+<td>49.11</td>
+<td>1.0</td>
+<td>49.11</td>
+</tr>
+<tr>
+<td>No Context</td>
+<td>$\infty$</td>
+<td>43.85</td>
+<td>14.0</td>
+<td>$\infty$</td>
+<td>43.85</td>
+<td>14.0</td>
+<td>$\infty$</td>
+<td>37.50</td>
+<td>$\infty$</td>
+<td>37.50</td>
+</tr>
+<tr>
+<td>Selective-Context</td>
+<td>3.27</td>
+<td>53.68</td>
+<td>24.5</td>
+<td>7.49</td>
+<td>49.89</td>
+<td>17.5</td>
+<td>2.71</td>
+<td>51.33</td>
+<td>6.69</td>
+<td>46.43</td>
+</tr>
+<tr>
+<td>LLMLingua2</td>
+<td>3.95</td>
+<td>48.09</td>
+<td>15.0</td>
+<td>7.89</td>
+<td>45.53</td>
+<td>13.5</td>
+<td>3.70</td>
+<td>43.36</td>
+<td>5.46</td>
+<td>39.82</td>
+</tr>
+<tr>
+<td>RAG</td>
+<td>3.32</td>
+<td>58.21</td>
+<td>31.0</td>
+<td>6.78</td>
+<td>56.97</td>
+<td>28.5</td>
+<td>3.44</td>
+<td>53.98</td>
+<td>6.65</td>
+<td>53.57</td>
+</tr>
+<tr>
+<td>LongCodeZip</td>
+<td>3.96</td>
+<td>56.72</td>
+<td>25.5</td>
+<td>6.53</td>
+<td>54.91</td>
+<td>23.0</td>
+<td>3.29</td>
+<td>51.33</td>
+<td>7.49</td>
+<td>50.91</td>
+</tr>
+<tr>
+<td>SWE-Pruner</td>
+<td>4.22</td>
+<td>57.71</td>
+<td>31.0</td>
+<td>8.13</td>
+<td>56.73</td>
+<td>28.5</td>
+<td>9.98</td>
+<td>56.25</td>
+<td>14.68</td>
+<td>55.75</td>
+</tr>
+</tbody>
+</table>
+<p>表7：Seed-Coder-8B-Instructを用いたLong Code CompletionとLong Code QAの結果。SWE-Prunerは異なるモデルアーキテクチャにわたって一貫した有効性を示し、競争力のある課題性能を維持しながら優れた圧縮を達成する。</p>
+<p><img alt="Table 7 切り抜き" src="../images/table7.svg" /></p>
+<p>Seed-Coder-8B-Instructでの結果は、Qwen2.5-Coder-7B-Instructで観察されたものと同様のパターンを示す。Long Code Completionでは、SWE-Prunerは8倍制約の下で8.13倍の圧縮を56.73 ESと28.5 EMで達成し、Selective-Context（7.49倍／49.89 ES／17.5 EM）とLongCodeZip（6.53倍／54.91 ES／23.0 EM）を上回る。Long Code QAでは優位性が特に顕著である。8倍制約の下で、我々の手法は14.68倍の圧縮を55.75%の精度で達成し、RAG（6.65倍／53.57%）やLongCodeZip（7.49倍／50.91%）を含むすべてのベースラインを大幅に上回る。このモデル横断的な一貫性は、課題を意識した行レベルのプルーニングの有効性が特定のモデルアーキテクチャに固有のものではなく、コード理解課題に対する文脈圧縮の汎化可能なアプローチを表すことを検証する。</p>
+<h2 id="_2">章まとめ</h2>
+<ul>
+<li>Seed-Coder-8B-InstructでもLong Code Completion／Long Code QAで追加評価し、Qwen2.5-Coder-7B-Instructと同様のパターンを確認した。</li>
+<li>Long Code Completionの8倍制約では、SWE-Prunerが8.13倍圧縮・56.73 ES・28.5 EMでSelective-ContextとLongCodeZipを上回る。</li>
+<li>Long Code QAの8倍制約では14.68倍圧縮・55.75%精度と、RAG（6.65倍／53.57%）など全ベースラインを大幅に上回る。</li>
+<li>4倍制約でもLong Code QAで9.98倍圧縮・56.25%精度と、制約を超える圧縮と最高精度を両立している。</li>
+<li>課題を意識した行レベルプルーニングは特定アーキテクチャ固有でなく汎化可能だと結論づけられる。</li>
+</ul>
+<h2 id="_3">確認メモ</h2>
+<ul>
+<li>表7は3段の見出し（ベンチマーク／制約／指標）を持つため、Markdown表では1行の見出しに平坦化して再現した。数値は原文通り。</li>
+<li>SWE-PrunerのLong Code QAにおける圧縮率（4倍制約で9.98、8倍制約で14.68）は制約値を大きく超えているが、原文通り収録した。</li>
+<li>章タイトルの「SeedCoder」は指示の表記に従い、本文中のモデル名は原文通り「Seed-Coder-8B-Instruct」とした。</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="14-appendix-g-single-turn-tasks-with-seedcoder.md">14-appendix-g-single-turn-tasks-with-seedcoder.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

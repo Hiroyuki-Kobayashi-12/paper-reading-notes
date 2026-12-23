@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SWE-Pruner 全文対訳 — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ generative-ai / swe-pruner / fulltext</nav>
+<h1>SWE-Pruner 全文対訳</h1>
+<p>README.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#swe-pruner">SWE-Pruner 全文対訳</a><ul>
+<li><a href="#_1">章ファイル一覧</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="swe-pruner">SWE-Pruner 全文対訳</h1>
+<p>論文: SWE-Pruner: Self-Adaptive Context Pruning for Coding Agents（Wang et al.）
+- arXiv: 2601.16746（v4）
+- 正本: arXiv HTML — 数値・数式・表は HTML 原文と照合。図表切り抜きは HTML 画像と PDF 切り抜きを併用
+- プロジェクトページ: https://github.com/Ayanami1314/swe-pruner
+- 各ファイルの構成: 章タイトル → 原文（English）→ 直訳 → 章まとめ</p>
+<h2 id="_1">章ファイル一覧</h2>
+<ul>
+<li><a href="00-abstract.html">00-abstract.md</a> — Abstract（Goal Hintと0.6Bスキマー、23〜54%削減、14.84倍圧縮）</li>
+<li><a href="01-introduction.html">01-introduction.md</a> — §1 Introduction（文脈の壁、既存圧縮のずれ、貢献3点）</li>
+<li><a href="02-motivation.html">02-motivation.md</a> — §2 Motivation（read操作76.1%の実測、Figure 2・3）</li>
+<li><a href="03-approach.html">03-approach.md</a> — §3 Approach（Goal Hint、スキマーの定式化・訓練・データ合成、統合）</li>
+<li><a href="04-experiments.html">04-experiments.md</a> — §4 Experiments（4ベンチマーク、比較相手、評価指標）</li>
+<li><a href="05-results.html">05-results.md</a> — §5 Results（Table 1〜4、ラウンド減少、遅延、Figure 4）</li>
+<li><a href="06-related-works.html">06-related-works.md</a> — §6 Related Works（プロンプト圧縮と履歴管理との位置づけ）</li>
+<li><a href="07-conclusion.html">07-conclusion.md</a> — §7 Conclusion＋Limitations＋Acknowledgments</li>
+<li><a href="08-appendix-a-empirical-results-on-glm-model.html">08-appendix-a-empirical-results-on-glm-model.md</a> — Appendix A（GLM-4.6でもread 67.5%、Figure 5）</li>
+<li><a href="09-appendix-b-model-architecture-and-inference-details.html">09-appendix-b-model-architecture-and-inference-details.md</a> — Appendix B（多層特徴融合、CRFヘッド、Algorithm 1、Figure 6）</li>
+<li><a href="10-appendix-c-training-dataset.html">10-appendix-c-training-dataset.md</a> — Appendix C（9タスク分類 Table 5、61,184件の合成・濾過）</li>
+<li><a href="11-appendix-d-experimental-details.html">11-appendix-d-experimental-details.md</a> — Appendix D（訓練・推論設定、ベンチマークとベースライン詳細、Figure 7）</li>
+<li><a href="12-appendix-e-agent-rounds-and-token-consumption.html">12-appendix-e-agent-rounds-and-token-consumption.md</a> — Appendix E（ラウンドとトークンの内訳分析）</li>
+<li><a href="13-appendix-f-detailed-efficiency-analysis.html">13-appendix-f-detailed-efficiency-analysis.md</a> — Appendix F（遅延測定 Table 6）</li>
+<li><a href="14-appendix-g-single-turn-tasks-with-seedcoder.html">14-appendix-g-single-turn-tasks-with-seedcoder.md</a> — Appendix G（Seed-Coder-8Bでの再現、Table 7）</li>
+<li><a href="15-appendix-h-syntactic-structure-preservation.html">15-appendix-h-syntactic-structure-preservation.md</a> — Appendix H（AST正確性 Table 8）</li>
+<li><a href="16-appendix-i-case-study-on-swe-bench.html">16-appendix-i-case-study-on-swe-bench.md</a> — Appendix I（django事例2件、Table 9・10）</li>
+<li><a href="17-appendix-j-prompt-templates.html">17-appendix-j-prompt-templates.md</a> — Appendix J（プロンプトテンプレート4種）</li>
+<li><a href="99-references.html">99-references.md</a> — References（全79件）</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="README.md">README.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

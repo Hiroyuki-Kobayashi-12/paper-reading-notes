@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 2（2026-12-04）問題設定と背景 — SKILL.state — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ generative-ai / skill-state / days</nav>
+<h1>Day 2（2026-12-04）問題設定と背景 — SKILL.state</h1>
+<p>day2-problem-setting.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#day-22026-12-04-skillstate">Day 2（2026-12-04）問題設定と背景 — SKILL.state</a><ul>
+<li><a href="#_1">要点</a></li>
+<li><a href="#_2">今日の問い</a></li>
+<li><a href="#1">1. 問題設定：実行は「システムの問題」</a></li>
+<li><a href="#2-31">2. 会話履歴方式の3つの根本的限界（§1）</a></li>
+<li><a href="#3-ot2-vs-ot33">3. 形式化：O(T²) vs O(T)（§3.3）</a></li>
+<li><a href="#4-2">4. 先行研究との差分（§2）</a></li>
+<li><a href="#5-table-1">5. 問題の深刻さを数字で見る（論文 Table 1）</a></li>
+<li><a href="#_3">今日のまとめ</a></li>
+<li><a href="#_4">理解度チェック</a><ul>
+<li><a href="#_5">解答・解説</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="day-22026-12-04-skillstate">Day 2（2026-12-04）問題設定と背景 — SKILL.state</h1>
+<p>出典：Badhe et al., "SKILL.state: Scalable Long-Horizon Agent Skills", arXiv:2608.26263v2, §1–§2, §3.3, §4, Table 1
+<img alt="説明画像" src="../images/day2-problem-setting.svg" /></p>
+<h2 id="_1">要点</h2>
+<ul>
+<li>問題の本質はモデルではなく、append-only の会話履歴という実行アーキテクチャにある</li>
+<li>3つの限界：プロンプト肥大化／context poisoning／状態復元への依存</li>
+<li>累積コストは履歴方式 O(T²) に対し、状態中心の実行は O(T)</li>
+<li>先行研究はいずれも会話を土台に残す。SKILL.state は履歴そのものを捨て、状態を十分統計量にする</li>
+<li>T=200：ReAct は精度0.74・累計2,608,755トークン、SKILL.state は精度0.94・累計122,384トークン</li>
+</ul>
+<h2 id="_2">今日の問い</h2>
+<p>1日目は全体像を見ました。今日は出発点に立ち返り、<strong>そもそも何が問題で、なぜ「履歴を捨てる」という発想に至ったのか</strong>を、論文の §1 Introduction と §2 Related Work を中心に掘り下げます。</p>
+<h2 id="1">1. 問題設定：実行は「システムの問題」</h2>
+<p>論文の立場は明確です。エージェントが長時間の手続きを実行するようになると、実行そのものは純粋な推論の問題ではなく、<strong>システムの問題</strong>になります。問われているのは「モデルは賢いか」ではなく「実行の仕組み（ランタイム）が長時間の実行に耐える設計か」です。</p>
+<p>現代のランタイムはほぼ例外なく会話型の実行モデルを採用し、各ステップで、これまでの推論・行動・観測・ツール出力をすべて append した会話履歴をモデルに渡します（ReAct 型）。この方式では<strong>実行状態がどこにも明示的に存在せず</strong>、モデルは毎回、履歴テキストを読み解いて現在の状況を再構成しなければなりません。</p>
+<h2 id="2-31">2. 会話履歴方式の3つの根本的限界（§1）</h2>
+<ul>
+<li><strong>プロンプトサイズが実行長とともに成長する</strong>：履歴が伸びればプロンプトが伸び、長いタスクほど1ステップあたりが高くつきます。</li>
+<li><strong>時代遅れの情報が文脈に残り続ける（context poisoning）</strong>：関係のなくなった過去の観測や、すでに覆された推論が文脈に残り続け、新しい判断を汚染します。</li>
+<li><strong>正しさが「履歴からの状態復元」に依存する</strong>：履歴が長くなるほど再構成は難しくなり、誤りが蓄積します。</li>
+</ul>
+<p>この3つは「モデルを賢くすれば解決する」類の問題ではありません。履歴を append し続けるというアーキテクチャそのものが生む問題だからです。</p>
+<h2 id="3-ot2-vs-ot33">3. 形式化：O(T²) vs O(T)（§3.3）</h2>
+<p>ステップ数を T、ステップ t における会話履歴のプロンプト長を |C_t| とすると、履歴方式では |C_t| = O(t) で伸び、累積トークン数は O(T²) と<strong>二次関数的</strong>に増大します。T を2倍にすれば総コストは4倍です。</p>
+<p>対して SKILL.state では、各ステップのプロンプトは |P_t| = O(|P| + |Σ| + |O|)、すなわち不変のスキル仕様 P、構造化状態 Σ、最新の観測 O の3つだけで、ステップ数 t に依存しません。累積コストは O(T) と<strong>線形</strong>にしか伸びません。「少し安くなる」ではなく、スケールの質が違うということです。</p>
+<h2 id="4-2">4. 先行研究との差分（§2）</h2>
+<ul>
+<li><strong>手続きスキル研究</strong>：スキルの発見・表現・合成・セキュリティが中心で、スキルが選ばれた後の「実行の仕組み」はほとんど未開拓でした。SKILL.state はこの空白を埋めます。</li>
+<li><strong>メモリ機構</strong>：エピソード検索や永続ストレージを使っても、実行状態は蓄積されたログの中に暗黙に分散したままで、推論の土台は依然として会話トランスクリプトです。SKILL.state はこの土台そのものを置き換えます。</li>
+<li><strong>対話状態追跡（DST）</strong>：構造化表現を維持する点は似ますが、DST は会話全文と並行して補助的な状態を追跡し、対象はほぼ静的な対話です。SKILL.state は構造化状態を十分統計量として扱い、会話履歴を捨てます。「会話＋状態」ではなく「状態のみ」です。</li>
+<li><strong>文脈管理・長文脈推論</strong>：ストリーミングアテンションやプロンプト圧縮は「伸びてしまった履歴をどう処理するか」の工夫です。SKILL.state は履歴の蓄積そのものを防ぎます。圧縮ではなく、そもそも作らない、という発想です。</li>
+</ul>
+<p>まとめると、SKILL.state の新規性は「状態を持つこと」自体ではなく、<strong>状態を唯一の実行基盤にし、会話履歴を捨てる</strong>点にあります。</p>
+<h2 id="5-table-1">5. 問題の深刻さを数字で見る（論文 Table 1）</h2>
+<p>Warehouse 環境、Gemini-3-Flash、5シード平均、T=200 の場合です。</p>
+<ul>
+<li>ReAct（Prompt方式）：精度 0.74 ± 0.14、平均プロンプト 48,007 トークン、累計 2,608,755 トークン</li>
+<li>SKILL.state：精度 0.94 ± 0.02、平均プロンプト 1,811 トークン、累計 122,384 トークン</li>
+</ul>
+<p>T=100 でも、Stateful（LangGraph型）ベースラインの累計 1,062,387 トークンに対し、SKILL.state は 65,408 トークンで、16.2倍の削減でした。履歴の肥大化はコストの問題だけでなく、正しさそのものを蝕みます。</p>
+<p>なお評価の舞台は3つあります。制御された診断用の SkillExecBench（倉庫管理／ソフトウェアリポジトリ）、公開ベンチマークの InterCode CTF（100のLinux CTF課題）と Sierra τ-Bench（小売・航空のカスタマーサービス）です。詳細な読み解きは実験の深掘りの回で行います。</p>
+<h2 id="_3">今日のまとめ</h2>
+<ul>
+<li>問題の本質は「モデルが賢くないこと」ではなく、append-only の会話履歴という実行アーキテクチャにある。</li>
+<li>履歴方式は3つの限界を抱える：プロンプト肥大化、古い情報による汚染（context poisoning）、状態復元への依存。</li>
+<li>形式化すると、履歴方式の累積コストは O(T²)、状態中心の実行は O(T)。長時間実行では質的に違うスケールになる。</li>
+<li>実測（T=200）では ReAct が累計約260万トークン・精度0.74に対し、SKILL.state は約12万トークン・精度0.94。</li>
+</ul>
+<h2 id="_4">理解度チェック</h2>
+<p>Q1. 累積トークンコストの形式化として正しい組み合わせはどれですか？
+- (a) 履歴方式は O(T)、状態中心の実行は O(T²)
+- (b) 履歴方式は O(T²)、状態中心の実行は O(T)
+- (c) どちらも O(T)
+- (d) どちらも O(T²)</p>
+<p>Q2. 論文が挙げる会話履歴方式の3つの限界に含まれないものはどれですか？
+- (a) プロンプトサイズが実行長とともに成長する
+- (b) 時代遅れの情報が文脈に残る（context poisoning）
+- (c) 正しさが履歴からの状態復元に依存する
+- (d) モデルのパラメータ数が多すぎる</p>
+<p>Q3. Table 1（T=200）のReActとSKILL.stateの比較として正しいものはどれですか？
+- (a) ReActは精度0.74・累計2,608,755トークン、SKILL.stateは精度0.94・累計122,384トークン
+- (b) ReActは精度0.94・累計122,384トークン、SKILL.stateは精度0.74・累計2,608,755トークン
+- (c) どちらも精度0.94でトークン数も同じ
+- (d) ReActの方がトークン数が少ない</p>
+<h3 id="_5">解答・解説</h3>
+<ul>
+<li>Q1: (b)。履歴方式では履歴長がステップごとに伸びるため累積は O(T²)。SKILL.stateでは各ステップの入力が P・Σ・O に限られるため累積は O(T) です（§3.3）。</li>
+<li>Q2: (d)。3つの限界はプロンプト肥大化、context poisoning、状態復元への依存です。パラメータ数はこの回の限界としては挙げられていません。</li>
+<li>Q3: (a)。Warehouse環境・T=200の値です。履歴方式はコストだけでなく精度も落ちることが示されています。</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="day2-problem-setting.md">day2-problem-setting.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ViT Day 1：全体説明 — 画像を16×16の「単語」として読む — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ important / vit / days</nav>
+<h1>ViT Day 1：全体説明 — 画像を16×16の「単語」として読む</h1>
+<p>day1-overview.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#vit-day-1-1616">ViT Day 1：全体説明 — 画像を16×16の「単語」として読む</a><ul>
+<li><a href="#_1">今日の問い</a></li>
+<li><a href="#1-abstract">1. 論文の全体像：何を提案したのか（Abstract）</a></li>
+<li><a href="#2-nlp-cnn-12">2. 問題設定：NLP の成功と、視覚での CNN 支配（§1・§2）</a></li>
+<li><a href="#3-transformer-3">3. 手法の全体像：パッチ列＋標準 Transformer エンコーダ（§3）</a><ul>
+<li><a href="#31-vision-transformervit31">3.1 Vision Transformer（ViT）（§3.1）</a></li>
+<li><a href="#32-31">3.2 帰納バイアスの少なさ（§3.1）</a></li>
+<li><a href="#33-31">3.3 ハイブリッド構成（§3.1）</a></li>
+<li><a href="#34-32">3.4 ファインチューニングと高解像度（§3.2）</a></li>
+</ul>
+</li>
+<li><a href="#4-4">4. 実験の概観（§4）</a><ul>
+<li><a href="#41-41">4.1 設定（§4.1）</a></li>
+<li><a href="#42-42">4.2 最先端との比較（§4.2）</a></li>
+<li><a href="#43-43">4.3 事前学習データの要件（§4.3）</a></li>
+<li><a href="#44-44">4.4 スケーリング研究（§4.4）</a></li>
+<li><a href="#45-vit-45">4.5 ViT の内部の検査（§4.5）</a></li>
+<li><a href="#46-46">4.6 自己教師あり（§4.6）</a></li>
+</ul>
+</li>
+<li><a href="#5-5">5. 結論と残された課題（§5）</a></li>
+<li><a href="#6-5">6. 5日間の読み方</a></li>
+<li><a href="#_2">今日のまとめ</a></li>
+<li><a href="#_3">理解度チェック</a><ul>
+<li><a href="#_4">解答・解説</a></li>
+</ul>
+</li>
+<li><a href="#_5">根拠にした章</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="vit-day-1-1616">ViT Day 1：全体説明 — 画像を16×16の「単語」として読む</h1>
+<p>論文：An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale（Alexey Dosovitskiy, Lucas Beyer, Alexander Kolesnikov, Dirk Weissenborn, Xiaohua Zhai, Thomas Unterthiner, Mostafa Dehghani, Matthias Minderer, Georg Heigold, Sylvain Gelly, Jakob Uszkoreit, Neil Houlsby）
+arXiv:2010.11929（v2）
+位置づけ：本流（重要カテゴリー）・5日構成の1日目
+公式リポジトリ：https://github.com/google-research/vision_transformer</p>
+<p><img alt="説明画像" src="../images/day1-overview.svg" /></p>
+<h2 id="_1">今日の問い</h2>
+<p>昨日まで読んだ Mamba は、Transformer の注意を「選択する状態空間モデル」で置き換える試みでした。今日から読む ViT は、逆方向の問いを投げます。<strong>CNN の帰納バイアスなしに、標準 Transformer をそのまま画像に適用できるか。</strong>結論を先に言えば、鍵は新しい部品ではなく、画像を16×16ピクセルのパッチ列として「単語列」に見立て、大規模データで事前学習することです。今日は論文全体を一望し、この一点がなぜ効くのか、代償は何で、どの条件で成り立つのかを掴みます。</p>
+<h2 id="1-abstract">1. 論文の全体像：何を提案したのか（Abstract）</h2>
+<p>Abstract の要点は3点です（Abstract）。</p>
+<p><strong>問題：</strong>Transformer は自然言語処理の事実上の標準になりましたが、コンピュータビジョンへの応用は限定的でした。視覚では、注意は畳み込みネットワークと組み合わせて使うか、CNN の全体構造を保ったまま一部の部品を置き換える形で使われていました（Abstract）。</p>
+<p><strong>提案：</strong>著者らは、この CNN への依存は不要であり、画像パッチの列に直接適用した純粋な Transformer（pure transformer）でも画像分類で非常に良い性能が出ることを示します（Abstract）。</p>
+<p><strong>成果：</strong>大量のデータで事前学習し、中規模・小規模の画像認識ベンチマーク（ImageNet、CIFAR-100、VTAB など）に転移すると、Vision Transformer（ViT）は最先端の畳み込みネットワークと比べて優れた結果を出しつつ、訓練に必要な計算資源は大幅に少なくて済みます（Abstract）。ファインチューニング用コードと事前学習済みモデルは公式リポジトリで公開されています（Abstract 脚注）。</p>
+<p>著者は12名で、所属は Google Research, Brain Team です。公式リポジトリ https://github.com/google-research/vision_transformer は Abstract 脚注に明記され、本日実在を確認しました。</p>
+<p>この論文が「重要」カテゴリーに置かれた理由は、画像認識の主役を CNN から Transformer へ移す転換点となった、最も影響力の大きい提案の一つだからです。タグはコンピュータビジョン・画像分類・事前学習で横断します。Attention（Transformer の原典）と BERT（[class] トークンと事前学習→ファインチューニングの型）を読んだ後なので、その型を画像へ持ち込む設計として位置づけられます。</p>
+<h2 id="2-nlp-cnn-12">2. 問題設定：NLP の成功と、視覚での CNN 支配（§1・§2）</h2>
+<p>§1 は対比から始まります。自己注意ベースのアーキテクチャ、特に Transformer は NLP のモデルとして定着し、大規模テキストコーパスで事前学習して小さいタスク固有データセットでファインチューニングするのが支配的な進め方です。計算効率とスケーラビリティのおかげで、100B（1000億）を超えるパラメータのモデルまで訓練できるようになり、モデルとデータセットが大きくなっても性能の飽和の兆しはありません（§1）。</p>
+<p>一方、コンピュータビジョンでは畳み込みアーキテクチャが依然として支配的です。NLP の成功に触発されて CNN 的アーキテクチャと自己注意を組み合わせる研究や、畳み込みを完全に置き換える研究もありましたが、後者は特殊な注意パターンを使うため、現代のハードウェアアクセラレータで効率的にスケールできていませんでした。そのため大規模画像認識では、古典的な ResNet 系アーキテクチャが依然として最先端でした（§1）。</p>
+<p>著者らの実験は、NLP での Transformer のスケーリング成功に触発され、<strong>可能な限り少ない変更で標準 Transformer を直接画像に適用する</strong>ことです。画像をパッチに分割し、その線形埋め込みの列を Transformer の入力とします。画像パッチは NLP のトークン（単語）とまったく同じ扱いです。訓練は画像分類の教師あり学習です（§1）。</p>
+<p>ここで重要な留保が入ります。ImageNet のような中規模データセットで強い正則化なしに訓練すると、このモデルは同程度の大きさの ResNet より数パーセントポイント低い、控えめな精度しか出ません。理由は予想通りで、Transformer には平行移動等変性（translation equivariance）や局所性（locality）といった CNN 固有の帰納バイアスが欠けており、データが不足するとうまく汎化しないからです（§1）。</p>
+<p>しかし、より大きなデータセット（14M〜300M枚）で訓練すると構図が変わります。著者らの言い方では、<strong>「大規模訓練が帰納バイアスに勝つ（large scale training trumps inductive bias）」</strong>。ViT は十分な規模で事前学習し、より少ないデータ点のタスクへ転移すると優れた結果を出します。公開データセット ImageNet-21k、あるいは社内データセット JFT-300M で事前学習すると、複数の画像認識ベンチマークで最先端に近づくか上回ります。最良モデルは ImageNet で <strong>88.55%</strong>、ImageNet-ReaL で <strong>90.72%</strong>、CIFAR-100 で <strong>94.55%</strong>、19タスクの VTAB スイートで <strong>77.63%</strong> の精度に達します（§1）。</p>
+<p>§2（関連研究）は、この提案の位置づけを固めます。画像に自己注意を素朴に適用すると各ピクセルが他の全ピクセルに注意することになり、ピクセル数に対する2乗コストで現実的な入力サイズにスケールしません。そこで局所近傍だけに注意する、疎な近似を使う、ブロックや軸方向に分ける、といった近似が試されてきましたが、多くはハードウェアアクセラレータで効率的に実装するのに複雑な工夫を要しました（§2）。最も近い先行研究は Cordonnier et al. (2020) で、2×2パッチを切り出して完全な自己注意を適用する、ViT と非常によく似たモデルです。ただし本研究は、大規模事前学習により素の Transformer が最先端 CNN と競合（あるいは凌駕）することを示す点で一歩先へ進み、2×2という小さいパッチでは小解像度画像にしか使えないのに対し、中解像度画像も扱えます（§2）。</p>
+<h2 id="3-transformer-3">3. 手法の全体像：パッチ列＋標準 Transformer エンコーダ（§3）</h2>
+<h3 id="31-vision-transformervit31">3.1 Vision Transformer（ViT）（§3.1）</h3>
+<p>設計方針は、元の Transformer に可能な限り忠実に従うことです。この意図的に単純な構成の利点は、スケーラブルな NLP Transformer アーキテクチャとその効率的な実装を、ほぼそのまま使えることです（§3）。</p>
+<p>標準 Transformer は1次元のトークン埋め込み列を入力とします。2次元画像を扱うため、画像 $\mathbf{x}\in\mathbb{R}^{H\times W\times C}$ を平坦化した2次元パッチの列 $\mathbf{x}_{p}\in\mathbb{R}^{N\times(P^{2}\cdot C)}$ に変形します。ここで $(H,W)$ は元画像の解像度、$C$ はチャネル数、$(P,P)$ は各画像パッチの解像度、$N=HW/P^{2}$ は得られるパッチ数で、Transformer の実効的な入力系列長にもなります（§3.1）。</p>
+<p>Transformer は全層を通じて一定の潜在ベクトルサイズ $D$ を使うため、パッチを平坦化し、学習可能な線形射影で $D$ 次元に写像します（式1）。この射影の出力をパッチ埋め込み（patch embeddings）と呼びます（§3.1）。</p>
+<p>BERT の <code>[class]</code> トークンと同様に、埋め込まれたパッチの列の先頭に学習可能な埋め込みを付け（$\mathbf{z}<em>{0}^{0}=\mathbf{x}</em>{\text{class}}$）、Transformer エンコーダの出力におけるその状態（$\mathbf{z}^{0}<em>{L}$）が画像表現 $\mathbf{y}$ として働きます（式4）。事前学習でもファインチューニングでも、$\mathbf{z}^{0}</em>{L}$ に分類ヘッドを付けます。分類ヘッドは事前学習時は隠れ層1つの MLP、ファインチューニング時は単一の線形層です（§3.1）。</p>
+<p>位置情報を保持するため、パッチ埋め込みに位置埋め込みを加えます。使うのは標準的な学習可能1次元位置埋め込みで、より高度な2次元を意識した位置埋め込みから有意な性能向上は観測されなかったためです（付録 D.4）（§3.1）。</p>
+<p>得られた埋め込みベクトル列がエンコーダへの入力となります。Transformer エンコーダはマルチヘッド自己注意（MSA、付録 A）と MLP ブロックを交互に重ねたもので（式2、3）、各ブロックの前に LayerNorm（LN）、後に残差接続を置きます。MLP は GELU 非線形性を持つ2層です（§3.1）。</p>
+<p>$$\mathbf{z}<em>{0}=[\mathbf{x}</em>{\text{class}};\,\mathbf{x}^{1}<em>{p}\mathbf{E};\,\mathbf{x}^{2}</em>{p}\mathbf{E};\cdots;\,\mathbf{x}^{N}<em>{p}\mathbf{E}]+\mathbf{E}</em>{pos},\quad \mathbf{E}\in\mathbb{R}^{(P^{2}\cdot C)\times D},\ \mathbf{E}<em>{pos}\in\mathbb{R}^{(N+1)\times D} \tag{1}$$
+$$\mathbf{z'}</em>{\ell}=\operatorname{MSA}(\operatorname{LN}(\mathbf{z}<em>{\ell-1}))+\mathbf{z}</em>{\ell-1},\quad \ell=1\ldots L \tag{2}$$
+$$\mathbf{z}<em>{\ell}=\operatorname{MLP}(\operatorname{LN}(\mathbf{z'}</em>{\ell}))+\mathbf{z'}<em>{\ell} \tag{3}$$
+$$\mathbf{y}=\operatorname{LN}(\mathbf{z}</em>{L}^{0}) \tag{4}$$</p>
+<h3 id="32-31">3.2 帰納バイアスの少なさ（§3.1）</h3>
+<p>ViT は CNN より画像固有の帰納バイアスがずっと少ない、と著者らは明言します。CNN では局所性、2次元近傍構造、平行移動等変性がモデル全体の各層に組み込まれています。ViT では、局所的で平行移動等変なのは MLP 層だけで、自己注意層は大域的です。2次元近傍構造が使われるのは控えめで、モデルの冒頭で画像をパッチに切るときと、ファインチューニング時に異なる解像度の画像へ位置埋め込みを調整するときだけです。それ以外では、初期化時の位置埋め込みはパッチの2次元位置について何の情報も持たず、パッチ間の空間関係はすべてゼロから学習しなければなりません（§3.1）。</p>
+<p><strong>つまり ViT は「画像らしさ」をほぼ教えられず、データから学ぶ設計です。</strong>これが §1 の「データ不足では ResNet に負ける」と表裏一体であり、§4.3 の事前学習データ量の実験で検証されます。</p>
+<h3 id="33-31">3.3 ハイブリッド構成（§3.1）</h3>
+<p>生の画像パッチの代替として、CNN の特徴マップから入力列を作ることもできます。このハイブリッドモデルでは、CNN 特徴マップから抽出したパッチにパッチ埋め込み射影 $\mathbf{E}$（式1）を適用します。特殊な場合としてパッチの空間サイズを1×1にでき、その場合は特徴マップの空間次元を平坦化して Transformer 次元へ射影するだけです。分類入力埋め込みと位置埋め込みは上記と同様に加えます（§3.1）。ハイブリッドが純粋な ViT に対してどこで効くかは、§4.4 のスケーリング研究で比較されます。</p>
+<h3 id="34-32">3.4 ファインチューニングと高解像度（§3.2）</h3>
+<p>通常、ViT を大規模データセットで事前学習し、（より小さい）下流タスクへファインチューニングします。その際、事前学習済み予測ヘッドを取り除き、ゼロ初期化した $D\times K$ のフィードフォワード層を付けます。$K$ は下流クラスの数です（§3.2）。</p>
+<p>事前学習より高い解像度でファインチューニングすると有益なことがよくあります。高解像度画像を入力するときはパッチサイズを同じに保つため、実効系列長が大きくなります。ViT は（メモリ制約の範囲で）任意の系列長を扱えますが、事前学習済み位置埋め込みはもはや意味を持たないかもしれません。そこで、元画像における位置に応じて、事前学習済み位置埋め込みの2次元補間を行います（§3.2）。</p>
+<p>著者らは、この解像度調整とパッチ抽出が、画像の2次元構造に関する帰納バイアスが手作業で ViT に注入される唯一の箇所だと注記しています（§3.2）。</p>
+<h2 id="4-4">4. 実験の概観（§4）</h2>
+<p>§4 は ResNet、ViT、ハイブリッドの表現学習能力を評価します。各モデルのデータ要件を理解するため、さまざまなサイズのデータセットで事前学習し、多くのベンチマークタスクで評価します。事前学習の計算コストを考えると ViT は非常に有利で、ほとんどの認識ベンチマークで最先端を、より低い事前学習コストで達成します。最後に自己教師ありの小実験を行い、自己教師あり ViT の将来性を示します（§4）。</p>
+<h3 id="41-41">4.1 設定（§4.1）</h3>
+<p><strong>データセット：</strong>モデルのスケーラビリティを探るため、1kクラス・1.3M枚の ILSVRC-2012 ImageNet、その上位集合である21kクラス・14M枚の ImageNet-21k、18kクラス・303M枚の高解像度画像を持つ JFT を使います。事前学習データセットは、下流タスクのテストセットに対して重複除去します。転移先は ImageNet（元の検証ラベルと、クリーニング済み ReaL ラベル）、CIFAR-10/100、Oxford-IIIT Pets、Oxford Flowers-102、そして19タスクの VTAB 分類スイートです。VTAB はタスクあたり訓練例1,000件で、多様なタスクへの低データ転移を評価します。タスクは Natural（Pets、CIFAR など）、Specialized（医療・衛星画像）、Structured（位置特定のような幾何学的理解を要するタスク）の3グループに分かれます（§4.1）。</p>
+<p><strong>モデル変種（Table 1）：</strong>ViT の構成は BERT で使われたものに基づきます。「Base」と「Large」は BERT から直接採用し、より大きな「Huge」を追加します。表記はモデルサイズと入力パッチサイズで示し、例えば ViT-L/16 は「Large」変種で16×16入力パッチを意味します。Transformer の系列長はパッチサイズの2乗に反比例するため、パッチが小さいモデルほど計算コストが高くなります（§4.1）。</p>
+<table>
+<thead>
+<tr>
+<th>モデル</th>
+<th>層数</th>
+<th>隠れサイズ $D$</th>
+<th>MLPサイズ</th>
+<th>ヘッド数</th>
+<th>パラメータ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ViT-Base</td>
+<td>12</td>
+<td>768</td>
+<td>3072</td>
+<td>12</td>
+<td>86M</td>
+</tr>
+<tr>
+<td>ViT-Large</td>
+<td>24</td>
+<td>1024</td>
+<td>4096</td>
+<td>16</td>
+<td>307M</td>
+</tr>
+<tr>
+<td>ViT-Huge</td>
+<td>32</td>
+<td>1280</td>
+<td>5120</td>
+<td>16</td>
+<td>632M</td>
+</tr>
+</tbody>
+</table>
+<p>ベースライン CNN には ResNet を使いますが、Batch Normalization を Group Normalization に置き換え、標準化畳み込みを使います。これらの変更は転移を改善し、変更後のモデルを「ResNet (BiT)」と呼びます。ハイブリッドでは中間特徴マップをパッチサイズ1「ピクセル」の ViT に入力します（§4.1）。</p>
+<p><strong>訓練とファインチューニング：</strong>ResNet を含め全モデルを Adam（$\beta_{1}=0.9$、$\beta_{2}=0.999$）、バッチサイズ4096、高い重み減衰0.1で訓練します。学習率は線形ウォームアップと減衰を使います。ファインチューニングは全モデルでモメンタム付き SGD、バッチサイズ512です。Table 2 の ImageNet 結果では高解像度（ViT-L/16 は512、ViT-H/14 は518）でファインチューニングし、係数0.9999の Polyak 平均も使いました（§4.1）。</p>
+<p><strong>指標：</strong>下流データセットの結果は few-shot 精度かファインチューニング精度で報告します。few-shot 精度は、（凍結した）表現から ${-1,1}^{K}$ の目標ベクトルへの写像を、正則化最小二乗回帰で解いて得ます。主にファインチューニング性能に焦点を当てますが、ファインチューニングが高コストな場面では線形 few-shot 精度を高速な評価に使うこともあります（§4.1）。</p>
+<h3 id="42-42">4.2 最先端との比較（§4.2）</h3>
+<p>最大のモデル ViT-H/14 と ViT-L/16 を、文献の最先端 CNN と比較します。比較対象は、大規模 ResNet で教師あり転移学習を行う Big Transfer（BiT）と、ラベルを除いた ImageNet と JFT-300M で半教師あり学習した大規模 EfficientNet である Noisy Student です。当時、ImageNet の最先端は Noisy Student、その他のデータセットでは BiT-L でした。全モデルは TPUv3 ハードウェアで訓練され、事前学習にかかった TPUv3-core-days（TPU v3 コア数×訓練日数）を報告します（§4.2）。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Ours-JFT (ViT-H/14)</th>
+<th>Ours-JFT (ViT-L/16)</th>
+<th>Ours-I21k (ViT-L/16)</th>
+<th>BiT-L (ResNet152x4)</th>
+<th>Noisy Student (EfficientNet-L2)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ImageNet</td>
+<td><strong>88.55</strong>±0.04</td>
+<td>87.76±0.03</td>
+<td>85.30±0.02</td>
+<td>87.54±0.02</td>
+<td>88.4/88.5*</td>
+</tr>
+<tr>
+<td>ImageNet ReaL</td>
+<td><strong>90.72</strong>±0.05</td>
+<td>90.54±0.03</td>
+<td>88.62±0.05</td>
+<td>90.54</td>
+<td>90.55</td>
+</tr>
+<tr>
+<td>CIFAR-10</td>
+<td><strong>99.50</strong>±0.06</td>
+<td>99.42±0.03</td>
+<td>99.15±0.03</td>
+<td>99.37±0.06</td>
+<td>-</td>
+</tr>
+<tr>
+<td>CIFAR-100</td>
+<td><strong>94.55</strong>±0.04</td>
+<td>93.90±0.05</td>
+<td>93.25±0.05</td>
+<td>93.51±0.08</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Oxford-IIIT Pets</td>
+<td><strong>97.56</strong>±0.03</td>
+<td>97.32±0.11</td>
+<td>94.67±0.15</td>
+<td>96.62±0.23</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Oxford Flowers-102</td>
+<td>99.68±0.02</td>
+<td><strong>99.74</strong>±0.00</td>
+<td>99.61±0.02</td>
+<td>99.63±0.03</td>
+<td>-</td>
+</tr>
+<tr>
+<td>VTAB (19 tasks)</td>
+<td><strong>77.63</strong>±0.23</td>
+<td>76.28±0.46</td>
+<td>72.72±0.21</td>
+<td>76.29±1.70</td>
+<td>-</td>
+</tr>
+<tr>
+<td>TPUv3-core-days</td>
+<td>2.5k</td>
+<td>0.68k</td>
+<td>0.23k</td>
+<td>9.9k</td>
+<td>12.3k</td>
+</tr>
+</tbody>
+</table>
+<p>（Table 2。精度は3回のファインチューニングの平均±標準偏差。*は Touvron et al. (2020) で報告されたわずかに改善した88.5%の結果。）（§4.2）</p>
+<p>JFT-300M で事前学習した ViT-L/16 は、同じデータセットで事前学習した BiT-L を全タスクで上回りつつ、訓練の計算資源は大幅に少なくて済みます。より大きな ViT-H/14 はさらに性能を改善し、特に難しいデータセット（ImageNet、CIFAR-100、VTAB）で顕著です。それでも事前学習の計算量は従来の最先端より大幅に少なく済みました。ただし著者らは、事前学習効率はアーキテクチャだけでなく訓練スケジュール、最適化手法、重み減衰などのパラメータにも影響されうると留保し、§4.4 で制御された比較を行います（§4.2）。</p>
+<p>公開データセット ImageNet-21k で事前学習した ViT-L/16 も、ほとんどのデータセットで良い性能を出し、事前学習の資源はさらに少なく済みます。標準的なクラウド TPUv3（8コア）でおよそ30日で訓練できる規模です（§4.2）。</p>
+<p>VTAB をグループ別に分解すると（Figure 2）、ViT-H/14 は Natural と Structured のタスクで BiT-R152x4 や他の手法を上回り、Specialized では上位2モデルの性能は同程度です（§4.2）。</p>
+<h3 id="43-43">4.3 事前学習データの要件（§4.3）</h3>
+<p>「大規模訓練が帰納バイアスに勝つ」という主張の検証です。2系列の実験を行います。</p>
+<p>第一に、サイズの増えるデータセット（ImageNet、ImageNet-21k、JFT-300M）で ViT を事前学習します。小さいデータセットでの性能を上げるため、重み減衰、ドロップアウト、ラベル平滑化の3つの基本的な正則化パラメータを最適化します。Figure 3 は ImageNet へファインチューニングした結果です。最小の ImageNet で事前学習すると、（中程度の）正則化にもかかわらず ViT-Large は ViT-Base を下回ります。ImageNet-21k 事前学習では性能は同程度で、JFT-300M で初めて大きなモデルの利点が完全に見えます。BiT CNN は ImageNet では ViT を上回りますが、より大きなデータセットでは ViT が追い越します（§4.3）。</p>
+<p>第二に、JFT のランダムな部分集合（9M、30M、90M）と全 JFT-300M で訓練します。小さい部分集合に追加の正則化は行わず、全設定で同じハイパーパラメータを使い、正則化の効果ではなくモデル固有の性質を評価します。ただし早期停止を使い、訓練中に達成した最良の検証精度を報告します。計算を節約するため、完全なファインチューニング精度ではなく few-shot 線形精度を報告します（Figure 4）。ViT は同程度の計算コストの ResNet より、小さいデータセットで過学習します。例えば ViT-B/32 は ResNet50 よりわずかに高速ですが、9M 部分集合ではずっと悪く、90M以上の部分集合では良くなります。ResNet152x2 と ViT-L/16 でも同じです（§4.3）。</p>
+<p>結論として、畳み込みの帰納バイアスは小さいデータセットでは有用ですが、大きいデータセットでは関連パターンをデータから直接学ぶことで十分であり、むしろ有益だ、という直観が裏づけられます（§4.3）。</p>
+<h3 id="44-44">4.4 スケーリング研究（§4.4）</h3>
+<p>JFT-300M からの転移性能を評価する、制御されたスケーリング研究です。この設定ではデータサイズがモデルの性能のボトルネックにならず、事前学習コストに対する性能を評価できます。モデル集合は ResNet 7種、ViT 6種、ハイブリッド5種です（Figure 5、詳細は付録 Table 6）（§4.4）。</p>
+<p>観測されたパターンは3つです。第一に、ViT は性能／計算量のトレードオフで ResNet を支配し、同じ性能（5データセットの平均）に到達するのに約 <strong>2〜4倍少ない計算量</strong>で済みます。第二に、ハイブリッドは小さい計算予算では ViT をわずかに上回りますが、大きなモデルでは差が消えます。畳み込みの局所特徴処理があらゆるサイズで ViT を助けると予想されそうなだけに、これはやや意外な結果です。第三に、ViT は試した範囲では飽和していないように見え、さらなるスケーリング努力を動機づけます（§4.4）。</p>
+<h3 id="45-vit-45">4.5 ViT の内部の検査（§4.5）</h3>
+<p>ViT が画像データをどう処理するかを理解するため、内部表現を分析します。第一層は平坦化パッチを低次元空間へ線形射影します（式1）。学習された埋め込みフィルタの上位主成分は、各パッチ内の細かい構造の低次元表現のための、もっともらしい基底関数に似ています（Figure 7 左）（§4.5）。</p>
+<p>射影の後、学習された位置埋め込みがパッチ表現に加わります。モデルは画像内の距離を位置埋め込みの類似度に符号化することを学び、近いパッチほど位置埋め込みが似ます。行・列の構造も現れ、同じ行／列のパッチは似た埋め込みを持ちます。大きなグリッドでは正弦波状の構造が見えることもあります。位置埋め込みが2次元画像の位相を表すことを学ぶことが、手作りの2次元を意識した埋め込み変種が改善をもたらさない理由を説明します（付録 D.4）（§4.5）。</p>
+<p>自己注意により ViT は最下層でも画像全体の情報を統合できます。その能力をどの程度使っているかを、注意重みに基づく「注意距離」（CNN の受容野サイズに相当）で調べます。一部のヘッドは最下層ですでに画像の大部分に注意しており、大域的に統合する能力が実際に使われています。他のヘッドは下層で一貫して小さい注意距離を持ちます。この高度に局所的な注意は、Transformer の前に ResNet を適用するハイブリッドモデルでは目立たず、CNN の初期畳み込み層と似た機能を果たしている可能性が示唆されます。注意距離はネットワークの深さとともに増えます。大域的には、モデルは分類に意味的に関連する画像領域に注意します（Figure 6）（§4.5）。</p>
+<h3 id="46-46">4.6 自己教師あり（§4.6）</h3>
+<p>Transformer の NLP での成功の多くは、優れたスケーラビリティだけでなく大規模な自己教師あり事前学習にも由来します。著者らは BERT のマスク言語モデリングを模したマスクパッチ予測による自己教師ありの予備的探索も行いました。自己教師あり事前学習により、小さい ViT-B/16 モデルは ImageNet で <strong>79.9%</strong> の精度を達成し、ゼロから訓練する場合より2%の有意な改善ですが、教師あり事前学習にはまだ4%届きません。対照学習による事前学習の探索は今後の課題として残されています（§4.6）。</p>
+<h2 id="5-5">5. 結論と残された課題（§5）</h2>
+<p>§5 の結論は簡潔です。初期のパッチ抽出ステップを除き、画像固有の帰納バイアスをアーキテクチャに導入せず、画像をパッチの列として解釈し、NLP で使われる標準 Transformer エンコーダで処理する。この単純だがスケーラブルな戦略は、大規模データセットでの事前学習と組み合わせると驚くほどよく機能します。ViT は多くの画像分類データセットで最先端に匹敵するか上回りつつ、事前学習は比較的安価です（§5）。</p>
+<p>残された課題は3点です。(1) 検出やセグメンテーションなど他のコンピュータビジョンタスクへの ViT の適用。(2) 自己教師あり事前学習手法のさらなる探索。初期実験では改善が見られたものの、自己教師ありと大規模教師あり事前学習の間にはまだ大きな隔たりがあります。(3) ViT のさらなるスケーリングは、性能改善につながる可能性が高いとされています（§5）。</p>
+<h2 id="6-5">6. 5日間の読み方</h2>
+<p>この論文は5章＋付録A〜Dです。5日間の配分は次の通りです。</p>
+<table>
+<thead>
+<tr>
+<th>日</th>
+<th>範囲</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Day 1（今日）</td>
+<td>全体</td>
+<td>全体説明＋全文対訳＋解説スライド</td>
+</tr>
+<tr>
+<td>Day 2（12-19）</td>
+<td>§1・§2</td>
+<td>問題設定と背景（NLP の成功、CNN 支配、関連研究の近似と限界）</td>
+</tr>
+<tr>
+<td>Day 3（12-20）</td>
+<td>§3・付録A</td>
+<td>手法の詳細（パッチ埋め込み、帰納バイアス、ハイブリッド、高解像度ファインチューニング、MSA の定式化）＋ implementation.md 初版</td>
+</tr>
+<tr>
+<td>Day 4（12-21）</td>
+<td>§4・付録B・C</td>
+<td>実験の深掘り（設定、Table 2、データ要件、スケーリング、内部検査、自己教師あり）</td>
+</tr>
+<tr>
+<td>Day 5（12-22）</td>
+<td>§5・付録D</td>
+<td>限界・総括（付録Dの追加分析、残された課題）＋ implementation.md 完成</td>
+</tr>
+</tbody>
+</table>
+<p>なお、ViT の次の1本（ストック）は、この5日間のうちに候補をそろえてアンケートで決めます。</p>
+<h2 id="_2">今日のまとめ</h2>
+<ul>
+<li>ViT は、画像を固定サイズパッチに分割し、各パッチを線形埋め込みして位置埋め込みを加え、標準 Transformer エンコーダに入力する。分類には学習可能な「分類トークン」を列に加える（Abstract、§3.1、Figure 1）</li>
+<li>問題の構図は、NLP で支配的な Transformer と、視覚で支配的な CNN の対比であり、既存の注意の近似は特殊パターンのため効率的にスケールできていなかった（§1・§2）</li>
+<li>中規模データ（ImageNet）では帰納バイアスの欠如により ResNet より数ポイント劣るが、大規模データ（14M〜300M枚）では「大規模訓練が帰納バイアスに勝つ」（§1）</li>
+<li>最良モデルは ImageNet 88.55%、ImageNet-ReaL 90.72%、CIFAR-100 94.55%、VTAB（19タスク）77.63%（§1、Table 2）</li>
+<li>手法は式(1)〜(4)で尽くされる。$N=HW/P^{2}$ 個のパッチ、[class] トークン、学習可能1次元位置埋め込み、MSA と MLP の交互積み重ね（LN は各ブロック前、残差は各ブロック後、MLP は GELU 付き2層）（§3.1）</li>
+<li>帰納バイアスはパッチ抽出と位置埋め込みの2次元補間の2箇所だけ。空間関係はゼロから学習する（§3.1・§3.2）</li>
+<li>モデル変種は BERT 準拠の Base（86M）／Large（307M）と追加の Huge（632M）。表記 ViT-L/16 は Large＋16×16パッチ（§4.1、Table 1）</li>
+<li>JFT-300M 事前学習の ViT-L/16 は BiT-L を全タスクで上回り、事前学習計算は 0.68k 対 9.9k TPUv3-core-days。ViT-H/14 は 2.5k でさらに上回る（§4.2、Table 2）</li>
+<li>データ要件の実験では、小さいデータで ViT は過学習し ResNet に負け、大きいデータで追い越す。大きなモデルの利点は JFT-300M で初めて完全に見える（§4.3）</li>
+<li>スケーリング研究では ViT が同じ性能に約2〜4倍少ない計算量で到達し、ハイブリッドの優位は小さい計算予算だけ、ViT は試した範囲で飽和していない（§4.4）</li>
+<li>内部検査では、位置埋め込みが2次元位相を学び、一部のヘッドは最下層から大域的に注意し、注意距離は深さとともに増える（§4.5）</li>
+<li>自己教師あり（マスクパッチ予測）は ViT-B/16 で79.9%、ゼロからより+2%だが教師あり事前学習に4%届かない（§4.6）</li>
+<li>残された課題は、検出・セグメンテーションへの適用、自己教師ありの探索、さらなるスケーリングである（§5）</li>
+</ul>
+<p>明日（Day 2）は §1・§2 を精読し、なぜ「標準 Transformer をそのまま」なのか、既存の注意近似が何に躓いていたのかを、ViT の設計判断への伏線として読み解きます。</p>
+<h2 id="_3">理解度チェック</h2>
+<p>Q1. ViT の入力の作り方として、§3.1 の記述と一致するものはどれですか？
+- (a) 各ピクセルをトークンとし、CNN の特徴マップを位置埋め込みとして加える
+- (b) 画像を $P\times P$ パッチに分割して平坦化し、学習可能な線形射影で $D$ 次元に写像し、先頭に学習可能な [class] トークンを付け、学習可能1次元位置埋め込みを加える
+- (c) 画像を畳み込みでダウンサンプリングし、最終特徴マップだけを Transformer に入れる
+- (d) パッチごとに別々の Transformer を適用し、出力を平均する</p>
+<p>Q2. 帰納バイアスとデータ量の関係として、§1・§4.3 の記述と一致するものはどれですか？
+- (a) ViT は小さいデータでも常に ResNet を上回る
+- (b) ImageNet 規模では ViT-Large は ViT-Base を下回り、BiT CNN が ViT を上回るが、より大きなデータセットでは ViT が追い越し、大きなモデルの利点は JFT-300M で初めて完全に見える
+- (c) データ量を増やすと ViT と ResNet の差は縮まり、最終的に同点になる
+- (d) 帰納バイアスはデータ量によらず常に有害である</p>
+<p>Q3. Table 2 と §4.4 の結果として、正しいものはどれですか？
+- (a) ViT-H/14 は ImageNet 88.55% で、事前学習は 2.5k TPUv3-core-days。スケーリング研究では ViT は同じ性能に約2〜4倍少ない計算量で到達する
+- (b) ViT-H/14 の事前学習コストは BiT-L より大きい
+- (c) ハイブリッドはあらゆる計算予算で ViT を上回る
+- (d) ViT は試した範囲で性能が飽和した</p>
+<h3 id="_4">解答・解説</h3>
+<ul>
+<li>Q1: (b)。§3.1 の通り、$N=HW/P^{2}$ 個のパッチを平坦化して線形射影し（式1）、[class] トークンと学習可能1次元位置埋め込みを加えます。CNN 特徴マップを使うのはハイブリッド構成で、純粋な ViT ではありません。</li>
+<li>Q2: (b)。§4.3 の通り、最小の ImageNet 事前学習では ViT-Large が ViT-Base を下回り、BiT CNN が ViT を上回ります。ImageNet-21k で同程度、JFT-300M で大きなモデルの利点が完全に見えます。これが §1 の「大規模訓練が帰納バイアスに勝つ」の根拠です。</li>
+<li>Q3: (a)。Table 2 の通り ViT-H/14 は ImageNet 88.55±0.04%、2.5k TPUv3-core-days で、BiT-L の 9.9k より大幅に少なく済みます。§4.4 では ViT が同じ性能に約2〜4倍少ない計算量で到達し、ハイブリッドの優位は小さい計算予算だけで大きなモデルでは消え、ViT は試した範囲で飽和していません。</li>
+</ul>
+<h2 id="_5">根拠にした章</h2>
+<ul>
+<li><a href="../fulltext/00-abstract.html">Abstract</a> — CNN 依存は不要、パッチ列への純粋な Transformer、転移結果と計算資源、公式リポジトリ</li>
+<li><a href="../fulltext/01-introduction.html">§1 Introduction</a> — NLP の成功と CNN 支配、パッチ＝トークン、帰納バイアスの欠如と大規模訓練、最良モデルの精度</li>
+<li><a href="../fulltext/02-related-work.html">§2 Related Work</a> — ピクセル注意の2乗コスト、近似の系譜、Cordonnier et al. との違い、iGPT</li>
+<li><a href="../fulltext/03-method.html">§3 Method</a> — パッチ埋め込みと式(1)〜(4)、[class] トークン、位置埋め込み、帰納バイアス、ハイブリッド、高解像度ファインチューニング</li>
+<li><a href="../fulltext/04-experiments.html">§4 Experiments</a> — 設定と Table 1、Table 2 の最先端比較、データ要件、スケーリング、内部検査、自己教師あり</li>
+<li><a href="../fulltext/05-conclusion.html">§5 Conclusion</a> — 結論と残された課題（検出・セグメンテーション、自己教師あり、スケーリング）</li>
+<li><a href="../fulltext/06-appendix-a-multihead-self-attention.html">Appendix A</a> — マルチヘッド自己注意の定式化</li>
+<li><a href="../fulltext/07-appendix-b-experiment-details.html">Appendix B</a> — 実験詳細（訓練・ファインチューニング・自己教師ありのハイパーパラメータ）</li>
+<li><a href="../fulltext/08-appendix-c-additional-results.html">Appendix C</a> — 追加結果（Table 5・6）</li>
+<li><a href="../fulltext/09-appendix-d-additional-analyses.html">Appendix D</a> — 追加分析（位置埋め込み、計算コスト、注意距離など）</li>
+<li><a href="../fulltext/99-references.html">References</a> — 引用文献</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="day1-overview.md">day1-overview.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

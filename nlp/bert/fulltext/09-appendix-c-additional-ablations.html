@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Appendix C Additional Ablation Studies（付録C：追加のアブレーション研究） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ nlp / bert / fulltext</nav>
+<h1>Appendix C Additional Ablation Studies（付録C：追加のアブレーション研究）</h1>
+<p>09-appendix-c-additional-ablations.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#appendix-c-additional-ablation-studiesc">Appendix C Additional Ablation Studies（付録C：追加のアブレーション研究）</a><ul>
+<li><a href="#english">原文（English）</a><ul>
+<li><a href="#c1-effect-of-number-of-training-steps">C.1 Effect of Number of Training Steps</a></li>
+<li><a href="#c2-ablation-for-different-masking-procedures">C.2 Ablation for Different Masking Procedures</a></li>
+</ul>
+</li>
+<li><a href="#_1">直訳</a><ul>
+<li><a href="#c1-effect-of-number-of-training-steps_1">C.1 訓練ステップ数の効果（Effect of Number of Training Steps）</a></li>
+<li><a href="#c2-ablation-for-different-masking-procedures_1">C.2 異なるマスキング手続きに関するアブレーション（Ablation for Different Masking Procedures）</a></li>
+</ul>
+</li>
+<li><a href="#_2">章まとめ</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="appendix-c-additional-ablation-studiesc">Appendix C Additional Ablation Studies（付録C：追加のアブレーション研究）</h1>
+<h2 id="english">原文（English）</h2>
+<h3 id="c1-effect-of-number-of-training-steps">C.1 Effect of Number of Training Steps</h3>
+<p>Figure 5 presents MNLI Dev accuracy after fine-tuning from a checkpoint that has been pre-trained for $k$ steps. This allows us to answer the following questions:</p>
+<blockquote>
+<p><strong>Figure 5:</strong> Ablation over number of training steps. This shows the MNLI accuracy after fine-tuning, starting from model parameters that have been pre-trained for $k$ steps. The x-axis is the value of $k$. (Figure axes, as extracted: Pre-training Steps (Thousands) 200 / 400 / 600 / 800 / 1,000; MNLI Dev Accuracy 75–85; series: BERT${}<em>{\textsc{BASE}}$ (Masked LM) and BERT${}</em>{\textsc{BASE}}$ (Left-to-Right).)</p>
+</blockquote>
+<ol>
+<li>
+<p><strong>Question:</strong> Does BERT really need such a large amount of pre-training (128,000 words/batch * 1,000,000 steps) to achieve high fine-tuning accuracy?
+   <strong>Answer:</strong> Yes, BERT${}_{\textsc{BASE}}$ achieves almost 1.0% additional accuracy on MNLI when trained on 1M steps compared to 500k steps.</p>
+</li>
+<li>
+<p><strong>Question:</strong> Does MLM pre-training converge slower than LTR pre-training, since only 15% of words are predicted in each batch rather than every word?
+   <strong>Answer:</strong> The MLM model does converge slightly slower than the LTR model. However, in terms of absolute accuracy the MLM model begins to outperform the LTR model almost immediately.</p>
+</li>
+</ol>
+<h3 id="c2-ablation-for-different-masking-procedures">C.2 Ablation for Different Masking Procedures</h3>
+<p>In Section 3.1, we mention that BERT uses a mixed strategy for masking the target tokens when pre-training with the masked language model (MLM) objective. The following is an ablation study to evaluate the effect of different masking strategies.</p>
+<p>Note that the purpose of the masking strategies is to reduce the mismatch between pre-training and fine-tuning, as the [MASK] symbol never appears during the fine-tuning stage. We report the Dev results for both MNLI and NER. For NER, we report both fine-tuning and feature-based approaches, as we expect the mismatch will be amplified for the feature-based approach as the model will not have the chance to adjust the representations.</p>
+<p><strong>Table 8: Ablation over different masking strategies.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Masking Rates: Mask</th>
+<th>Same</th>
+<th>Rnd</th>
+<th>MNLI (Fine-tune)</th>
+<th>NER (Fine-tune)</th>
+<th>NER (Feature-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>80%</td>
+<td>10%</td>
+<td>10%</td>
+<td>84.2</td>
+<td>95.4</td>
+<td>94.9</td>
+</tr>
+<tr>
+<td>100%</td>
+<td>0%</td>
+<td>0%</td>
+<td>84.3</td>
+<td>94.9</td>
+<td>94.0</td>
+</tr>
+<tr>
+<td>80%</td>
+<td>0%</td>
+<td>20%</td>
+<td>84.1</td>
+<td>95.2</td>
+<td>94.6</td>
+</tr>
+<tr>
+<td>80%</td>
+<td>20%</td>
+<td>0%</td>
+<td>84.4</td>
+<td>95.2</td>
+<td>94.7</td>
+</tr>
+<tr>
+<td>0%</td>
+<td>20%</td>
+<td>80%</td>
+<td>83.7</td>
+<td>94.8</td>
+<td>94.6</td>
+</tr>
+<tr>
+<td>0%</td>
+<td>0%</td>
+<td>100%</td>
+<td>83.6</td>
+<td>94.9</td>
+<td>94.6</td>
+</tr>
+</tbody>
+</table>
+<p>The results are presented in Table 8. In the table, Mask means that we replace the target token with the [MASK] symbol for MLM; Same means that we keep the target token as is; Rnd means that we replace the target token with another random token.</p>
+<p>The numbers in the left part of the table represent the probabilities of the specific strategies used during MLM pre-training (BERT uses 80%, 10%, 10%). The right part of the paper represents the Dev set results. For the feature-based approach, we concatenate the last 4 layers of BERT as the features, which was shown to be the best approach in Section 5.3.</p>
+<p>From the table it can be seen that fine-tuning is surprisingly robust to different masking strategies. However, as expected, using only the Mask strategy was problematic when applying the feature-based approach to NER. Interestingly, using only the Rnd strategy performs much worse than our strategy as well.</p>
+<h2 id="_1">直訳</h2>
+<h3 id="c1-effect-of-number-of-training-steps_1">C.1 訓練ステップ数の効果（Effect of Number of Training Steps）</h3>
+<p>図5（Figure 5）は、$k$ ステップ事前学習されたチェックポイントからファインチューニングした後のMNLI Dev精度を提示する。これにより、以下の質問に答えることができる：</p>
+<blockquote>
+<p><strong>図5（Figure 5）：</strong> 訓練ステップ数に関するアブレーション。これは、$k$ ステップ事前学習されたモデルパラメータから出発してファインチューニングした後のMNLI精度を示す。x軸は $k$ の値である。（図の軸は抽出された通り：事前学習ステップ数（千）200 / 400 / 600 / 800 / 1,000；MNLI Dev精度 75–85；系列は BERT${}<em>{\textsc{BASE}}$（Masked LM）と BERT${}</em>{\textsc{BASE}}$（Left-to-Right）。）</p>
+</blockquote>
+<ol>
+<li>
+<p><strong>質問（Question）：</strong> BERTは本当に、高いファインチューニング精度を達成するために、これほど大量の事前学習（128,000単語/バッチ * 1,000,000ステップ）を必要とするのか？
+   <strong>答え（Answer）：</strong> はい。BERT${}_{\textsc{BASE}}$ は、500kステップで訓練された場合と比べて、1Mステップで訓練されるとMNLIでほぼ1.0%の追加の精度を達成する。</p>
+</li>
+<li>
+<p><strong>質問（Question）：</strong> MLMの事前学習は、各バッチですべての単語ではなく15%の単語しか予測しないため、LTRの事前学習より収束が遅いのか？
+   <strong>答え（Answer）：</strong> MLMモデルはLTRモデルよりわずかに遅く収束する。しかし、絶対精度の点では、MLMモデルはほぼ即座にLTRモデルを上回り始める。</p>
+</li>
+</ol>
+<h3 id="c2-ablation-for-different-masking-procedures_1">C.2 異なるマスキング手続きに関するアブレーション（Ablation for Different Masking Procedures）</h3>
+<p>第3.1節では、BERTがマスク化言語モデル（MLM）の目的で事前学習する際、目標トークンのマスキングに混合戦略を用いることを述べた。以下は、異なるマスキング戦略の効果を評価するためのアブレーション研究である。</p>
+<p>マスキング戦略の目的は、[MASK]記号がファインチューニング段階では決して現れないため、事前学習とファインチューニングの間のミスマッチを減らすことであることに注意されたい。我々は、MNLIとNERの両方についてDev結果を報告する。NERについては、ファインチューニングと特徴量ベースの両方のアプローチを報告する。なぜなら、モデルが表現を調整する機会を持たないため、ミスマッチは特徴量ベースのアプローチで増幅されると予想されるからである。</p>
+<p><strong>表8（Table 8）：異なるマスキング戦略に関するアブレーション。</strong></p>
+<p><img alt="Table 8 切り抜き" src="../images/table8.svg" /></p>
+<p>（数値は原文の Table 8 を参照。BERTの 80% / 10% / 10% は MNLI 84.2、NER Fine-tune 95.4、NER Feature-based 94.9。Mask 100% は Feature-based が94.0へ低下する。）</p>
+<p>結果は Table 8 に提示される。表において、Maskは、MLMのために目標トークンを[MASK]記号で置き換えることを意味し；Sameは、目標トークンをそのまま保持することを意味し；Rndは、目標トークンを別のランダムなトークンで置き換えることを意味する。</p>
+<p>表の左側の数字は、MLMの事前学習中に用いられる特定の戦略の確率を表す（BERTは80%、10%、10%を用いる）。論文の右側はDevセットの結果を表す。特徴量ベースのアプローチについては、第5.3節で最良のアプローチであることが示されたように、BERTの最後の4層を特徴量として連結する。</p>
+<p>表から、ファインチューニングは異なるマスキング戦略に対して驚くほど頑健（robust）であることが分かる。しかし、予想通り、Mask戦略のみを用いることは、特徴量ベースのアプローチをNERに適用する際に問題があった。興味深いことに、Rnd戦略のみを用いることも、我々の戦略よりはるかに悪い性能を示す。</p>
+<h2 id="_2">章まとめ</h2>
+<ul>
+<li>C.1：事前学習ステップ数を増やすとMNLI精度は上がり続け、1Mステップは500kステップ比でほぼ+1.0%。MLMの収束はLTRよりわずかに遅いが、絶対精度ではほぼ最初からLTRを上回る（Figure 5）。</li>
+<li>C.2：マスキング配分（Mask／Same／Rnd）のアブレーション（Table 8）。ファインチューニングは配分の違いに驚くほど頑健で、BERTの80%／10%／10%は MNLI 84.2。</li>
+<li>Mask 100%はファインチューニングでは問題が小さいが、特徴量ベースのNERでは94.9→94.0へ低下し、ミスマッチの影響が表れる。</li>
+<li>Rndのみ（0%／0%／100%）も MNLI 83.6 と悪化する。混合戦略に意味があることが示される。</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="09-appendix-c-additional-ablations.md">09-appendix-c-additional-ablations.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

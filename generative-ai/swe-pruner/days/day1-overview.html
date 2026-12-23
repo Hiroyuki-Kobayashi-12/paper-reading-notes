@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SWE-Pruner Day 1：全体説明 — エージェントの「読みすぎ」を、目標に合わせて間引く — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ generative-ai / swe-pruner / days</nav>
+<h1>SWE-Pruner Day 1：全体説明 — エージェントの「読みすぎ」を、目標に合わせて間引く</h1>
+<p>day1-overview.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#swe-pruner-day-1">SWE-Pruner Day 1：全体説明 — エージェントの「読みすぎ」を、目標に合わせて間引く</a><ul>
+<li><a href="#_1">今日の問い</a></li>
+<li><a href="#1-abstract">1. 論文の全体像：何を提案したのか（Abstract）</a></li>
+<li><a href="#2-12">2. 問題設定：文脈の壁と、既存圧縮のずれ（§1・§2）</a></li>
+<li><a href="#3-goal-hint-3">3. 手法の全体像：Goal Hint とニューラルスキマー（§3）</a><ul>
+<li><a href="#31-31">3.1 ミドルウェアとしての位置づけ（§3.1）</a></li>
+<li><a href="#32-goal-hint-32">3.2 Goal Hint の生成（§3.2）</a></li>
+<li><a href="#33-33">3.3 軽量ニューラルスキマー（§3.3）</a></li>
+<li><a href="#34-34">3.4 エージェントワークフローへの統合（§3.4）</a></li>
+</ul>
+</li>
+<li><a href="#4-445">4. 実験の全体像：4ベンチマークと主要結果（§4・§5）</a></li>
+<li><a href="#5-67limitations">5. 位置づけと限界の予告（§6・§7・Limitations）</a></li>
+<li><a href="#_2">理解度チェック</a><ul>
+<li><a href="#_3">解答・解説</a></li>
+</ul>
+</li>
+<li><a href="#_4">根拠にした章</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="swe-pruner-day-1">SWE-Pruner Day 1：全体説明 — エージェントの「読みすぎ」を、目標に合わせて間引く</h1>
+<p>論文：SWE-Pruner: Self-Adaptive Context Pruning for Coding Agents（Yuhang Wang, Yuling Shi, Mo Yang, Rongrui Zhang, Shilin He, Heng Lian, Yuting Chen, Siyu Ye, Kai Cai, Xiaodong Gu）
+arXiv:2601.16746（v4）
+位置づけ：本流（生成AIカテゴリー）・5日構成の1日目
+プロジェクトページ：https://github.com/Ayanami1314/swe-pruner</p>
+<p><img alt="説明画像" src="../images/day1-overview.svg" /></p>
+<h2 id="_1">今日の問い</h2>
+<p>GitHub Copilot やコーディングエージェントを使い込むほど、文脈（コンテキスト）が膨らんでコストと待ち時間が増えます。今日から読む SWE-Pruner は、その膨らみの正体を測り、<strong>「今の目標に関係する行だけを残す」軽量な間引き役を、エージェントと環境の間に挟む</strong>ことで解決を狙う論文です。結論を先に言えば、鍵は大きなモデルによる要約ではなく、エージェント自身が言語化する目標（Goal Hint）と、それに条件づけられた0.6Bの小さな行選択モデルです。今日は論文全体を一望し、この一点がなぜ効くのか、代償は何で、どの条件で成り立つのかを掴みます。</p>
+<h2 id="1-abstract">1. 論文の全体像：何を提案したのか（Abstract）</h2>
+<p>Abstract の要点は3点です（Abstract）。</p>
+<p><strong>問題：</strong>LLMエージェントはソフトウェア開発で目覚ましい能力を示す一方、長い対話文脈が性能を妨げ、高いAPIコストと遅延を招きます。LongLLMLingua のような文脈圧縮手法は出てきましたが、通常はパープレキシティ（PPL）のような固定指標に頼り、コード理解の課題固有性を無視します。その結果、構文・論理構造を壊し、重要な実装詳細を残せないことが頻繁に起きます（Abstract）。</p>
+<p><strong>提案：</strong>SWE-Pruner は、コーディングエージェント向けに調整された自己適応型の文脈間引き（context pruning）フレームワークです。人間のプログラマが開発・デバッグ中にソースコードを「選択的に拾い読み（selectively skim）」する様子に着想を得て、課題を意識した適応的な間引きを行います。現在の課題に対してエージェントが明示的な目標（例：「エラー処理に注目」）を定式化し、それをヒントとして間引き対象を誘導します。軽量なニューラルスキマー（0.6Bパラメータ）が、目標を与えられた条件で周囲の文脈から関連行を動的に選ぶよう訓練されます（Abstract）。</p>
+<p><strong>成果：</strong>4つのベンチマークと複数モデルでの評価が有効性を裏づけ、SWE-Bench Verified のようなエージェント課題で23〜54%のトークン削減を達成しつつ成功率まで改善し、LongCodeQA のような単一ターン課題では性能への影響を最小限に最大14.84倍の圧縮を達成します（Abstract）。</p>
+<p>著者は10名で、プロジェクトページ https://github.com/Ayanami1314/swe-pruner は arXiv HTML 冒頭に明記され、本日確認しました。対応著者の連絡先は xiaodong.gu@sjtu.edu.cn と脚注にあります（Abstract 脚注）。</p>
+<p>この論文が「生成AI」カテゴリーに置かれた理由は、SKILL.state（状態を構造化して文脈を有界に保つ）と対になる形で、「文脈をどう減らすか」をエージェントの実務課題として正面から扱い、Copilot のような実ツールへの持ち帰りが直接効くからです。タグはコーディングエージェント・文脈圧縮・Copilot効率化で横断します。</p>
+<h2 id="2-12">2. 問題設定：文脈の壁と、既存圧縮のずれ（§1・§2）</h2>
+<p>§1 は、LLMが単純なコード理解から、リポジトリを探索しテストを実行してパッチを提出する対話型エージェントへ進んだことを確認したうえで、ボトルネックを名指しします。実世界のリポジトリ探索はエージェントを巨大な「文脈の壁（Context Wall）」に直面させます。長文脈モデルは登場したものの、大量のコードを盲目的に取り込むと法外な推論コストがかかり、注意の希釈や幻覚を招く深刻なノイズも入ります（§1）。</p>
+<p>既存の文脈圧縮がコードでつまずく理由は2層あります。第一に構造の問題で、トークン単位の間引きは構文の妥当性を損ない、抽象的な要約はデバッグに不可欠な文字レベルの情報を捨てます。第二に、もっと根本的なずれとして、これらの手法は静的な圧縮率と課題に無関係な基準（例：パープレキシティ）で動き、多ターンのエージェント対話で進化する目標に応じて文脈を動的に優先づけできません（§1）。</p>
+<p>§2（Motivation）は、この問題を実測で裏づけます。Mini SWE Agent（Claude Sonnet 4.5、SWE-Bench Verified）の軌跡を read（cat、grep、head などのファイル・ディレクトリ検査）／execute（テスト実行）／edit（その場の修正）の3種に分類すると、<strong>read 操作が全トークンの76.1%</strong>を占め、execute 12.1%と edit 11.8%の合計を大きく上回ります（§2、Figure 2）。しかも早いラウンドで取得したコードは文脈に残り続け、対話が進むほど蓄積します。GLM-4.6 でも同様のパターンが確認されています（付録Aでは read が67.5%）。</p>
+<p>つまり、エージェントは「考える・書く」より「読む」ことに圧倒的にトークンを使っている。ここが間引きの狙い目であり、要件は「エージェントの現在の目標に対して関連性を判定できること」と「追加の遅延を招かない軽さ」の2点に絞られます（§2）。</p>
+<h2 id="3-goal-hint-3">3. 手法の全体像：Goal Hint とニューラルスキマー（§3）</h2>
+<h3 id="31-31">3.1 ミドルウェアとしての位置づけ（§3.1）</h3>
+<p>SWE-Pruner は、コーディングエージェントとその環境の間に立つミドルウェアとして動きます。エージェントがファイル読み取りコマンド（grep、cat など）を発行すると、生の取得文脈（しばしば数千行）がエージェントに届く前に捕捉され、濾過されます。間引きを誘導するために、エージェントは現在の情報ニーズを表す Goal Hint（例：「MRO解決のロジックに注目」）を生成します。軽量なニューラルスキマーが、コード構造を保ちながら生文脈から関連行を適応的に選び、間引かれた文脈（関連性が高くノイズが少ない）だけがエージェントに戻ります（§3.1、Figure 3）。</p>
+<p>構成要素は3つです。対象エージェントに目標ヒントを出させる仕組み（§3.2）、文脈トークンをスコアリングして関連行を集約する軽量ニューラルスキマー（§3.3）、そして最小限の変更で実エージェントシステムへ組み込む方法（§3.4）です。</p>
+<h3 id="32-goal-hint-32">3.2 Goal Hint の生成（§3.2）</h3>
+<p>核となるのは Goal Hint、すなわちエージェントの現在の情報ニーズを表す自然言語の記述です。キーワード式の濾過ではなく、エージェントに「認証はどう処理されているか？」のような、完結した自己完結型の質問として目標ヒントを生成させます。これを伝えるため、標準のファイル操作ツール（cat、grep など）に任意パラメータ <code>context_focus_question</code> を追加します。指定されればヒントがスキマーに渡り、大きな出力が質問に関連する内容へ濾過されます。省略されればスキマーは迂回され、完全な出力が返るため後方互換性が保たれます（§3.2）。</p>
+<p>この設計が効くのは、間引きの基準が「一般に重要そうな行」ではなく「今知りたいことへの答えを含む行」になるからです。Copilot のような実ツールへ持ち帰る場合も、文脈ファイルを常時読ませるのではなく、問いに応じて引く形と相性がよい、という読みができます（この含意は Day 5 で改めて検討します）。</p>
+<h3 id="33-33">3.3 軽量ニューラルスキマー（§3.3）</h3>
+<p>文脈間引きは再ランキング問題として定式化されます。文脈 $C={x_1,\dots,x_n}$ と目標を表すクエリ $q$ に対して、各トークンの関連度スコア $s_i=\mathcal{F}(q,x_i\mid C;\theta)$ を計算し（式1）、行ごとにトークンスコアを平均して行スコア $\bar{s}<em>j=\frac{1}{|T_j|}\sum</em>{t\in T_j}s_t$ を得ます（式2）。平均化により、少数の高スコアトークンに支配されず、行全体の関連性で評価され、コード理解に必要な意味のまとまりが保たれます（§3.3）。</p>
+<p>バックボーンには効率とコード構造の事前知識を理由に Qwen3-Reranker-0.6B を採用し、行スコアが閾値 $\tau$ を超えた行を残します（付録Bでは $\tau=0.5$）。訓練は条件付き確率場の負の対数尤度（CRF-NLL）を最小化し、保持／間引き状態間の遷移確率を明示的にモデル化することで、行単位の保持判断と逐次依存を同時に学びます（式3）。元の再ランキングヘッドも保持され、文書レベルの関連度スコアとの平均二乗誤差を最小化し、最終目的は重み $\lambda$ で両ヘッドを組み合わせます（式4、付録Dでは $\lambda=0.05$）。</p>
+<p>訓練データは教師・生徒方式で合成されます。GitHub のコードスニペットをサンプリングし、教師LLM（Qwen3-Coder-30B-A3B-Instruct）が各スニペットの特定の機能部分を狙う課題指向クエリを合成し、四つ組 $(q,C,M,S)$（$M$ は保持行の二値マスク、$S$ は文書レベルの関連度）を作ります。クエリは Code Debugging、Feature Addition、Code Refactoring など9種のエージェント課題分類に基づいて設計され、LLM-as-a-Judge（Qwen3-Next-80B-A3B-Thinking）の濾過を経て、検証済み行ラベルを持つ61,184件の高品質サンプルが得られます（§3.3、付録C）。</p>
+<h3 id="34-34">3.4 エージェントワークフローへの統合（§3.4）</h3>
+<p>多ターン課題（SWE-Bench など）では、エージェントが進化する推論の軌跡に基づいてラウンドごとに Goal Hint を動的に生成し、高レベルの探索から詳細なデバッグへ焦点を移せます。単一ターン課題（コードQAなど）では課題記述自体が初期の Goal Hint となり、後続の取得ラウンドで洗練もできます。これにより、広い探索（間引きなし）と焦点を絞った調査（間引きあり）の間を、情報ニーズの進化に応じて継ぎ目なく移行できます（§3.4）。</p>
+<h2 id="4-445">4. 実験の全体像：4ベンチマークと主要結果（§4・§5）</h2>
+<p>評価は単一ターンと多ターンの4ベンチマークにまたがります。単一ターンは Long Code Completion（5Kトークン超の文脈を持つPython例500件）と Long Code QA（最大100万トークンの長文脈QA）で、4倍・8倍の圧縮制約下で評価します。多ターンは SWE-Bench Verified（パッチ生成を要する実GitHubイシュー500件）と SWE-QA（3リポジトリに対するリポジトリ固有QA）で、Mini SWE Agent と OpenHands にそれぞれ統合し、Claude Sonnet 4.5 と GLM-4.6 の両バックボーンで評価します（§4.1）。</p>
+<p>比較相手は、Full Context／No Context（上下限）、LLMLingua-2 と Selective-Context（パープレキシティ／自己情報量によるトークン単位間引き）、UniXCoder 埋め込みによる RAG、プログラム構造を使う LongCodeZip、そして多ターン課題ではバックボーン自身による LLM Summarize です。エージェント履歴圧縮手法とは比較していません。あちらは過去の対話軌跡を圧縮するのに対し、本手法はリポジトリ内容のような観測を圧縮するため、比較可能ではないという整理です（§4.2）。この線引きは SKILL.state のような履歴管理と直交し、組み合わせ可能だという §6 の主張につながります。</p>
+<p>主要結果は次の通りです。</p>
+<ul>
+<li><strong>SWE-Bench Verified（Table 1）：</strong>Claude Sonnet 4.5 で成功率70.6%→<strong>72.0%</strong>（+1.4ポイント）、トークン0.911M→0.701M（<strong>23.1%削減</strong>）、コスト0.504→0.369ドル（26.8%削減）、ラウンド51.0→41.7。GLM 4.6 で成功率55.4%→<strong>56.6%</strong>（+1.2ポイント）、トークン0.791M→0.488M（<strong>38.3%削減</strong>）、ラウンド49.3→36.6。対話ラウンドは18〜26%減少します（§5.1）。</li>
+<li><strong>SWE-QA（Table 2）：</strong>3リポジトリで29〜54%のトークン削減、課題性能への影響は最小限。ただし GLM-4.6 ではラウンドが29〜41%増える一方、Claude Sonnet 4.5 はほぼ同数（3%以内の変動）というモデル差も報告されています（§5.1）。</li>
+<li><strong>代替戦略との比較（Table 3）：</strong>SWE-Bench Verified の無作為50件サブセットで、SWE-Pruner は成功率<strong>64.0%</strong>（素のエージェント62.0%）を31%少ないトークンで達成し、LLMLingua2（54.0%）や RAG（50.0%）を大きく上回ります。トークン単位間引きは構文を壊し、粗い取得は細部の実装詳細を見落とす、という解釈です（§5.1）。</li>
+<li><strong>単一ターン（Table 4）：</strong>Long Code Completion の8倍制約下で実効10.92倍圧縮、Edit Similarity 57.58、Exact Match 31.0。Long Code QA では8倍制約下で<strong>14.84倍圧縮</strong>しつつ精度58.71%（Full Context は54.05%）を達成します（§5.2）。</li>
+<li><strong>効率（§5.3、Figure 4）：</strong>スキマー自体の初トークン遅延は8Kトークンでも100ms未満に保たれ（付録Fの Table 6 では8192トークンで102.00ms）、Qwen3-32B の1200ms超と対照的です。0.6Bエンコーダのため計算コストは無視でき、文脈圧縮による復号コスト削減で容易に償却されます。</li>
+</ul>
+<h2 id="5-67limitations">5. 位置づけと限界の予告（§6・§7・Limitations）</h2>
+<p>§6 は関連研究をプロンプト圧縮とエージェント文脈管理の2系統で整理します。トークン単位手法やコード特化手法は主に単一ラウンドの代理課題で評価され、静的で内容のみに基づく圧縮にとどまります。対して SWE-Pruner は、エージェントの現在の課題段階に適応する、クエリ条件づけの動的閾値による行単位間引きを行い、リポジトリ固有の再訓練なしに SWE-Bench のようなエンドツーエンド課題で検証されています。履歴管理手法（要約、切り捨て、観測マスキング、強化学習による履歴管理など）とは直交し、組み合わせ可能だと位置づけられます（§6）。</p>
+<p>結論（§7）は、23〜38%のトークン削減と成功率1.2〜1.4ポイント向上（SWE-Bench）、29〜54%削減（SWE-QA）、最大14.84倍圧縮（単一ターン）を再掲し、行単位で文脈を意識した間引きが、エージェントワークフローと一般のコード理解課題の両方で文脈ウィンドウ制約に対処するとまとめます。</p>
+<p>限界も著者ら自身が明記しています。第一に実装は Python リポジトリ中心で、包括的な多言語対応は今後の課題です。第二に、データ漏洩は訓練データより新しい SWE-QA のリポジトリ選択で緩和していますが、新規リポジトリでの継続評価が重要です。第三に、軽量スキマーは限界的な遅延オーバーヘッドを導入し、蒸留や早期終了でさらに最適化し得ます（Limitations）。Day 4・Day 5 では、これらの留保と実験条件（50件サブセット比較、LLM-as-a-Judge 評価、閾値 $\tau$ の調整など）を掘り下げます。</p>
+<h2 id="_2">理解度チェック</h2>
+<p>Q1. SWE-Pruner の間引きの基準として、§3.2・§3.3 の記述と一致するものはどれですか？
+- (a) パープレキシティの低いトークンから順に、固定の圧縮率まで削る
+- (b) エージェントが生成する Goal Hint（現在の情報ニーズの自然言語記述）に条件づけて、0.6Bのスキマーが行単位で関連度を判定し、閾値を超えた行を残す
+- (c) ファイルの更新時刻が古い順に、文脈ウィンドウに収まるまで切り捨てる
+- (d) バックボーンLLM自身が文脈全体を要約し、要約だけを次ラウンドへ渡す</p>
+<p>Q2. §2 の実測として、正しいものはどれですか？
+- (a) Mini SWE Agent（Claude Sonnet 4.5）のトークン消費は edit 操作が76.1%を占める
+- (b) read 操作が76.1%、execute が12.1%、edit が11.8%で、読む操作が圧倒的に多い
+- (c) read／execute／edit はほぼ均等で、間引きの余地は小さい
+- (d) GLM-4.6 では read 操作の割合が10%未満まで下がる</p>
+<p>Q3. Table 1 と Table 4 の結果として、正しいものはどれですか？
+- (a) SWE-Bench Verified ではトークンが23〜38%減る代わりに、成功率は1.2〜1.4ポイント下がる
+- (b) SWE-Bench Verified ではトークン23〜38%削減と同時に成功率が1.2〜1.4ポイント上がり、Long Code QA では8倍制約下で14.84倍圧縮・精度58.71%を達成する
+- (c) Long Code QA の圧縮率は最大でも4倍程度で、精度は Full Context を下回る
+- (d) 圧縮の効果は Claude Sonnet 4.5 でのみ確認され、GLM 4.6 では逆効果だった</p>
+<h3 id="_3">解答・解説</h3>
+<ul>
+<li>Q1: (b)。§3.2 の通り、ファイル操作ツールに任意パラメータ <code>context_focus_question</code> を追加し、エージェントの Goal Hint をスキマーへ渡します。§3.3 の通り、Qwen3-Reranker-0.6B バックボーンのスキマーがトークンスコアを行平均し、閾値 $\tau$（付録Bでは0.5）を超えた行を残します。固定指標・固定圧縮率は、論文が批判する既存手法の側です。</li>
+<li>Q2: (b)。§2・Figure 2 の通り、read 76.1%、execute 12.1%、edit 11.8%です。GLM-4.6 でも read 67.5%と同様のパターンが付録Aで確認されています。</li>
+<li>Q3: (b)。Table 1 の通り、Claude Sonnet 4.5 で70.6%→72.0%・トークン23.1%削減、GLM 4.6 で55.4%→56.6%・38.3%削減です。Table 4 の通り、Long Code QA の8倍制約下で14.84倍圧縮・精度58.71%（Full Context 54.05%）を達成します。</li>
+</ul>
+<h2 id="_4">根拠にした章</h2>
+<ul>
+<li><a href="../fulltext/00-abstract.html">Abstract</a> — 問題、Goal Hint と0.6Bスキマー、23〜54%削減と14.84倍圧縮</li>
+<li><a href="../fulltext/01-introduction.html">§1 Introduction</a> — 文脈の壁、既存圧縮の構造・課題整合のずれ、貢献3点</li>
+<li><a href="../fulltext/02-motivation.html">§2 Motivation</a> — read操作76.1%の実測、間引きの要件</li>
+<li><a href="../fulltext/03-approach.html">§3 Approach</a> — ミドルウェア構成、Goal Hint、スキマーの定式化・訓練・データ合成、統合方法</li>
+<li><a href="../fulltext/04-experiments.html">§4 Experiments</a> — 4ベンチマーク、比較相手と履歴圧縮との線引き、評価指標</li>
+<li><a href="../fulltext/05-results.html">§5 Results</a> — Table 1〜4、ラウンド減少、遅延100ms未満</li>
+<li><a href="../fulltext/06-related-works.html">§6 Related Works</a> — プロンプト圧縮と履歴管理との位置づけ、直交性</li>
+<li><a href="../fulltext/07-conclusion.html">§7 Conclusion</a> — 結論、Limitations（Python中心・漏洩・遅延）、謝辞</li>
+<li><a href="../fulltext/08-appendix-a-empirical-results-on-glm-model.html">Appendix A</a> — GLM-4.6 でも read 67.5%</li>
+<li><a href="../fulltext/09-appendix-b-model-architecture-and-inference-details.html">Appendix B</a> — 多層特徴融合、CRFヘッド、Algorithm 1、閾値0.5</li>
+<li><a href="../fulltext/10-appendix-c-training-dataset.html">Appendix C</a> — 9タスク分類、61,184件の合成・濾過</li>
+<li><a href="../fulltext/11-appendix-d-experimental-details.html">Appendix D</a> — 訓練・推論設定、ベンチマークとベースラインの詳細</li>
+<li><a href="../fulltext/12-appendix-e-agent-rounds-and-token-consumption.html">Appendix E</a> — ラウンドとトークンの内訳分析</li>
+<li><a href="../fulltext/13-appendix-f-detailed-efficiency-analysis.html">Appendix F</a> — Table 6 の遅延測定</li>
+<li><a href="../fulltext/14-appendix-g-single-turn-tasks-with-seedcoder.html">Appendix G</a> — Seed-Coder-8B での再現</li>
+<li><a href="../fulltext/15-appendix-h-syntactic-structure-preservation.html">Appendix H</a> — AST正確性87.3%対トークン単位0.29%</li>
+<li><a href="../fulltext/16-appendix-i-case-study-on-swe-bench.html">Appendix I</a> — django事例2件（83.3%削減で失敗→成功、ピーク文脈30.2%削減）</li>
+<li><a href="../fulltext/17-appendix-j-prompt-templates.html">Appendix J</a> — プロンプトテンプレート4種</li>
+<li><a href="../fulltext/99-references.html">References</a> — 引用文献全79件</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="day1-overview.md">day1-overview.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

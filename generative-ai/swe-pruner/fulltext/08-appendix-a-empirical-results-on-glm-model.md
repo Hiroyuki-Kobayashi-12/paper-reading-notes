@@ -6,7 +6,7 @@ In our main experiments, we demonstrated that Claude Sonnet 4.5 dedicates 76.1% 
 
 Figure 5: Token cost distribution over different tool calls for Mini-SWE-Agent with GLM-4.6 on SWE-Bench Verified. Read operations dominate token consumption at 67.5%, further validating the necessity of context pruning mechanisms across different backbone models.
 
-![Figure 5 切り抜き](../images/fig5.png)
+![Figure 5 切り抜き](../images/fig5.svg)
 
 As illustrated in Figure 5, GLM-4.6 exhibits remarkably similar token consumption patterns to Claude Sonnet 4.5. Read-type operations account for 67.5% of total tokens (2.89M), demonstrating that the dominance of codebase exploration remains consistent across different model architectures. Edit and execute operations consume 18.5% (0.79M) and 14.0% (0.60M) respectively, with their relative proportions slightly different from Claude Sonnet 4.5 but still maintaining read operations as the overwhelming majority. This cross-model consistency strongly reinforces our motivation for context pruning: regardless of the underlying model architecture, training methodology, or parameter scale, coding agents universally spend the majority of their token budget on codebase exploration rather than reasoning or editing. These findings establish that SWE-Pruner addresses a fundamental inefficiency inherent to the agentic workflow itself, rather than model-specific behavior.
 
@@ -16,7 +16,7 @@ As illustrated in Figure 5, GLM-4.6 exhibits remarkably similar token consumptio
 
 図5：SWE-Bench VerifiedにおけるGLM-4.6を用いたMini-SWE-Agentの、異なるツール呼び出しにわたるトークンコストの分布。読み取り操作が67.5%でトークン消費を支配しており、異なるバックボーンモデルにわたる文脈刈り込み機構の必要性をさらに裏付ける。
 
-![Figure 5 切り抜き](../images/fig5.png)
+![Figure 5 切り抜き](../images/fig5.svg)
 
 図5に示すように、GLM-4.6はClaude Sonnet 4.5と著しく似たトークン消費パターンを示す。読み取り型の操作は全トークンの67.5%（2.89M）を占め、コードベース探索の支配が異なるモデル構造にわたって一貫していることを示す。編集と実行の操作はそれぞれ18.5%（0.79M）と14.0%（0.60M）を消費し、その相対的な割合はClaude Sonnet 4.5とはわずかに異なるが、それでも読み取り操作が圧倒的多数を保っている。このモデルを横断した一貫性は、文脈刈り込みに対する我々の動機を強く補強する。すなわち、基盤となるモデル構造、訓練方法、パラメータ規模にかかわらず、コーディングエージェントは普遍的に、推論や編集ではなくコードベース探索にトークン予算の大部分を費やす。これらの知見は、SWE-Prunerがモデル固有の振る舞いではなく、エージェント的ワークフロー自体に内在する根本的な非効率に対処することを確立する。
 

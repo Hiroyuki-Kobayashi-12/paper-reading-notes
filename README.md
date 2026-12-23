@@ -11,7 +11,7 @@
   paper.pdf    論文PDF
   fulltext/    章ごとの全文対訳MD（英文全体 → 直訳全体 → 章まとめ）。付録も含む。正本は arXiv HTML
   days/        5日分の解説MD（理解度チェック問題つき。各回の末尾に根拠にした章へのリンク）
-  images/      説明画像（PNG）
+  images/      説明画像・図表切り抜き（SVG。GitHubプレビューでそのまま表示できる）
   implementation.md  実装の観点のまとめ（再現要点・公式実装の参照先など）
 ```
 
@@ -24,8 +24,15 @@
 
 ## 現在の本棚
 
+- `generative-ai/swe-pruner/` — SWE-Pruner（生成AI、2026-12-23〜12-27、本流・進行中）
 - `important/vit/` — ViT（重要、2026-12-18〜12-22、完結）
 - `important/mamba/` — Mamba（重要、2026-12-13〜12-17、完結）
 - `important/attention-is-all-you-need/` — Attention Is All You Need（重要、2026-12-08〜12-12、完結）
 - `generative-ai/skill-state/` — SKILL.state（生成AI、2026-12-03〜12-07、完結）
 - `nlp/bert/` — BERT（自然言語、2026-12-05〜12-09、緊急枠・完結）
+
+## 見返し方
+
+- `open_papers.bat` — 本棚ページ（index.html）を開く
+- `build_pages.bat` — MDから見返し用HTMLを再生成する（MDが正本、HTMLは生成物）
+- 画像はSVG化済みで、GitHubのMarkdownプレビューでも相対パスのまま表示できる

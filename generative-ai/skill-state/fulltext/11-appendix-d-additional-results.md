@@ -119,25 +119,25 @@ Table 11 presents the full multi-horizon scaling results for the budget-matched 
 
 **Table 6：Gemini-3-Flash を用いた Software Repository の長ホライズン実行スケーリング。ベースラインのランタイムは壊滅的な $O(N^{2})$ のコンテキスト崩壊に苦しむのに対し、SKILL.state は $O(1)$ のプロンプトフットプリントを維持する。**（数値は原文の表の通り。上記「原文（English）」の Table 6 を参照）
 
-![Table 6 切り抜き](../images/table6.png)
+![Table 6 切り抜き](../images/table6.svg)
 
 **Table 7：Gemma-4-31b-it の倉庫スケーリング。**（数値は原文の表の通り。上記「原文（English）」の Table 7 を参照）
 
-![Table 7 切り抜き](../images/table7.png)
+![Table 7 切り抜き](../images/table7.svg)
 
 **Table 8：Qwen 3-8b-it の倉庫スケーリング。**（数値は原文の表の通り。上記「原文（English）」の Table 8 を参照）
 
-![Table 8 切り抜き](../images/table8.png)
+![Table 8 切り抜き](../images/table8.svg)
 
 **Table 9：Software Repository の実験2、すなわちノイズ頑健性。Gemini-3-Flash を用いた50ステップホライズンにおける、無関係な syslog テレメトリ（Condition 1）に対するランタイムの回復力の評価。**（数値は原文の表の通り。上記「原文（English）」の Table 9 を参照）
 
-![Table 9 切り抜き](../images/table9.png)
+![Table 9 切り抜き](../images/table9.svg)
 
 ### D.1 Gemini-3-Flash を用いた Software Repository の状態回復（実験3）
 
 **Table 10：Software Repository の状態回復（Env 2、Exp 3）。リポジトリの状態が非構造化アラートによって変更された際の、幻覚ラグ（hallucination lag）（回復ステップ数）の比較。**（数値は原文の表の通り。上記「原文（English）」の Table 10 を参照）
 
-![Table 10 切り抜き](../images/table10.png)
+![Table 10 切り抜き](../images/table10.svg)
 
 ### D.2 ホライズンにわたる拡張予算一致スケーリング（Extended Budget-Matched Scaling across Horizons）
 
@@ -145,7 +145,7 @@ Table 11 は、Warehouse 環境における予算一致対照条件構成の完�
 
 **Table 11：ホライズンにわたる倉庫での拡張予算一致スケーリング（Gemini-3-Flash、目標予算 $\sim$1,800 トークン、5シードにわたるスコア ± SD）。**（数値は原文の表の通り。上記「原文（English）」の Table 11 を参照）
 
-![Table 11 切り抜き](../images/table11.png)
+![Table 11 切り抜き](../images/table11.svg)
 
 ## 章まとめ
 

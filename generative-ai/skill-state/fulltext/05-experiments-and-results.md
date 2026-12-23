@@ -140,7 +140,7 @@ This error distribution shows that small-model degradation stems from structured
 
 **Table 2：倉庫のノイズ頑健性（$T=50$、Gemini-3-Flash）。**（数値は原文の表の通り。上記「原文（English）」の Table 2 を参照）
 
-![Table 2 切り抜き](../images/table2.png)
+![Table 2 切り抜き](../images/table2.svg)
 
 ### 5.3 実験2：コンテキスト汚染（ノイズ頑健性）（Experiment 2: Context Corruption (Noise Robustness)）
 
@@ -150,7 +150,7 @@ This error distribution shows that small-model degradation stems from structured
 
 **Table 3：倉庫の状態回復（Gemini-3-Flash）。**（数値は原文の表の通り。上記「原文（English）」の Table 3 を参照）
 
-![Table 3 切り抜き](../images/table3.png)
+![Table 3 切り抜き](../images/table3.svg)
 
 ### 5.4 実験3：状態回復（Experiment 3: State Recovery）
 
@@ -160,7 +160,7 @@ This error distribution shows that small-model degradation stems from structured
 
 **Table 4：Gemini-3-Flash を用いた公開インタラクティブベンチマークでの評価。SKILL.state はプロンプトサイズと累積トークン消費を大幅に削減しながら最高のタスク成功率を達成する。**（数値は原文の表の通り。上記「原文（English）」の Table 4 を参照）
 
-![Table 4 切り抜き](../images/table4.png)
+![Table 4 切り抜き](../images/table4.svg)
 
 ### 5.5 実験4：公開インタラクティブベンチマーク（Experiment 4: Public Interactive Benchmarks）
 
@@ -170,7 +170,7 @@ This error distribution shows that small-model degradation stems from structured
 
 **Table 5：倉庫における予算一致対照条件（$T=100$、Gemini-3-Flash、予算 $\sim$1,800 トークン）。**（数値は原文の表の通り。上記「原文（English）」の Table 5 を参照）
 
-![Table 5 切り抜き](../images/table5.png)
+![Table 5 切り抜き](../images/table5.svg)
 
 ### 5.6 実験5：予算一致対照条件と統計的圧縮（Experiment 5: Budget-Matched Controls and Statistical Compression）
 

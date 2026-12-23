@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mamba Day 3：手法の詳細 — 選択機構と selective scan — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ important / mamba / days</nav>
+<h1>Mamba Day 3：手法の詳細 — 選択機構と selective scan</h1>
+<p>day3-method.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#mamba-day-3-selective-scan">Mamba Day 3：手法の詳細 — 選択機構と selective scan</a><ul>
+<li><a href="#_1">今日の問い</a></li>
+<li><a href="#1">1. 前日からのつながり</a></li>
+<li><a href="#2-31">2. §3.1：動機付け——圧縮の手段としての選択</a><ul>
+<li><a href="#21">2.1 系列モデリングの根本問題は「圧縮」</a></li>
+<li><a href="#22-2lti">2.2 合成タスク2例：LTI の失敗モード</a></li>
+</ul>
+</li>
+<li><a href="#3-32-ssm-s4-s6">3. §3.2：選択による SSM の改善（S4 → S6）</a><ul>
+<li><a href="#31">3.1 変更点は驚くほど単純</a></li>
+<li><a href="#32-s_b-s_c-s_delta-tau_delta">3.2 具体的な選択：$s_B, s_C, s_\Delta, \tau_\Delta$</a></li>
+</ul>
+</li>
+<li><a href="#4-33-ssm-selective-scan">4. §3.3：選択的 SSM の効率的な実装（selective scan）</a><ul>
+<li><a href="#41">4.1 なぜ今まで誰もやらなかったのか</a></li>
+<li><a href="#42-2">4.2 2つの観察</a></li>
+<li><a href="#43">4.3 ハードウェア対応の状態拡張</a></li>
+</ul>
+</li>
+<li><a href="#5-34-ssm">5. §3.4：簡略化された SSM アーキテクチャ</a></li>
+<li><a href="#6-35">6. §3.5：選択機構の性質</a><ul>
+<li><a href="#61-1">6.1 定理1：ゲーティングは選択の特殊ケース</a></li>
+<li><a href="#62-3">6.2 機構的効果3つ</a></li>
+<li><a href="#63">6.3 パラメータごとの解釈</a></li>
+</ul>
+</li>
+<li><a href="#7-36">7. §3.6：追加のモデル詳細</a></li>
+<li><a href="#8">8. 今日のまとめと、明日への接続</a></li>
+<li><a href="#_2">理解度チェック</a><ul>
+<li><a href="#_3">解答・解説</a></li>
+</ul>
+</li>
+<li><a href="#_4">根拠にした章</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="mamba-day-3-selective-scan">Mamba Day 3：手法の詳細 — 選択機構と selective scan</h1>
+<p>論文：Mamba: Linear-Time Sequence Modeling with Selective State Spaces（Albert Gu, Tri Dao）
+arXiv:2312.00752（v2）
+位置づけ：本流（重要カテゴリー）・5日構成の3日目
+公式リポジトリ：https://github.com/state-spaces/mamba</p>
+<p><img alt="説明画像" src="../images/day3-method.svg" /></p>
+<h2 id="_1">今日の問い</h2>
+<p>Day 2 では土台を確認しました。従来 SSM はすべて線形時不変（LTI）で、パラメータが全タイムステップで固定されていたため、内容に応じて「覚える／無視する」を選べませんでした（§2）。今日は §3 を精読し、その制約をどう外すのかを読みます。</p>
+<p>結論を先に言えば、手法は3点セットです。<strong>① $\Delta,\bm{B},\bm{C}$ を入力の関数にして SSM を時変にする（選択機構、§3.2）。② 畳み込みとの等価性を失う代償を、カーネル融合・並列スキャン・再計算によるハードウェア対応アルゴリズム（selective scan）で乗り越える（§3.3）。③ 注意も MLP もない単一ブロックを均質に積み重ねるアーキテクチャに統合する（§3.4）。</strong>加えて §3.5 では、選択機構が RNN のゲーティングの一般化であること（定理1）と、各パラメータの解釈が示されます。implementation.md の初版も今日作成しました。</p>
+<h2 id="1">1. 前日からのつながり</h2>
+<p>Day 2 の一行まとめは、「LTI は畳み込みとの等価性と高速訓練の源泉であると同時に、重みが距離だけで決まり内容に応じて選べないという根本的な限界である」でした。今日の §3 は、まさにこの「効率のために必要だと思われていた LTI 制約」を、効率を保ったまま外す方法の詳細です。特に Day 2 で伏線として置いた2点——$\Delta$ の解釈（大きいほど現在の入力の影響が強い）と、状態次元 $DN$・計算 $O(BLDN)$ という効率ボトルネック——が、今日どちらも回収されます。</p>
+<h2 id="2-31">2. §3.1：動機付け——圧縮の手段としての選択</h2>
+<h3 id="21">2.1 系列モデリングの根本問題は「圧縮」</h3>
+<p>§3.1 は、系列モデリングの根本的な問題を「文脈（context）をより小さな状態（state）へ圧縮すること」と定式化します（§3.1）。この観点から、人気のある系列モデルのトレードオフが見通せます。</p>
+<ul>
+<li><strong>注意（attention）：</strong>文脈を明示的にまったく圧縮しないため、効果的であると同時に非効率です。自己回帰推論では文脈全体（KV キャッシュ）を保存する必要があり、それが Transformer の線形時間の推論と2乗時間の訓練を直接引き起こします（§3.1）。</li>
+<li><strong>再帰モデル：</strong>有限の状態を持つため効率的で、定数時間の推論と線形時間の訓練を意味します。しかし効果は、その状態が文脈をどれだけうまく圧縮したかによって制限されます（§3.1）。</li>
+</ul>
+<p>つまり効率と効果のトレードオフは、「状態をどれだけうまく圧縮するか」で特徴づけられます。効率的なモデルは小さな状態を持たなければならず、効果的なモデルは文脈の必要な情報をすべて含む状態を持たなければなりません（§3.1）。ここから論文は、系列モデル構築の根本原理として<strong>選択性（selectivity）</strong>——逐次的な状態への入力に焦点を当てるか除外するかという、文脈を意識した能力——を提案します。選択機構は、情報が系列次元に沿ってどう伝播し、相互作用するかを制御します（§3.1）。</p>
+<p>この定式化の読み方が重要です。Mamba は「状態を大きくする」方向でも「文脈を全部持つ」方向でもなく、<strong>小さな状態のまま、入れる情報を選ぶことで圧縮の質を上げる</strong>方向を取ります。Day 2 の「離散的で情報密度の高いデータで弱い」という診断（§1）は、圧縮の言葉では「無関係なトークンまで状態に入れてしまうため、有限の状態が浪費される」と言い換えられます。</p>
+<h3 id="22-2lti">2.2 合成タスク2例：LTI の失敗モード</h3>
+<p>原理を理解するために、§3.1 は合成タスクの2例を継続的な例として置きます（Figure 2）。</p>
+<ul>
+<li><strong>Selective Copying（選択的コピー）：</strong>人気のある Copying タスクで、覚えるべきトークンの位置を変えたもの。関連するトークン（色付き）を覚え、無関係なもの（白）を除外するために、内容を意識した（content-aware）推論が必要です（§3.1）。</li>
+<li><strong>Induction Heads（帰納ヘッド）：</strong>LLM の文脈内学習能力の大部分を説明すると仮説される機構。適切な文脈において正しい出力をいつ生成すべきかを知るために、文脈を意識した（context-aware）推論が必要です（§3.1）。</li>
+</ul>
+<p>これらが LTI モデルの失敗モードを明らかにします。再帰の観点では、定数ダイナミクス（式（2）の $(\overline{\bm{A}},\overline{\bm{B}})$ の遷移）では、文脈から正しい情報を選択したり、隠れ状態に入力依存の方法で影響を与えたりできません。畳み込みの観点では、大域的畳み込みは時間認識（time-awareness）だけを必要とする通常の Copying は解けても、内容認識（content-awareness）を欠くため Selective Copying では困難を抱えます。入力から出力までの間隔が変動しており、静的な畳み込みカーネルではモデル化できないからです（§3.1）。</p>
+<p>Day 2 で展開した畳み込みカーネル $\overline{\bm{K}}=(\bm{C}\overline{\bm{B}},\bm{C}\overline{\bm{A}}\overline{\bm{B}},\dots)$ の「重みが距離だけで決まる」という性質が、ここで失敗の理由として直接効いています。覚えるトークンの位置が毎回変わるタスクでは、距離で決まる重みでは対応できません。<strong>必要なのは、重みそのものが内容で変わること</strong>です。</p>
+<h2 id="3-32-ssm-s4-s6">3. §3.2：選択による SSM の改善（S4 → S6）</h2>
+<h3 id="31">3.1 変更点は驚くほど単純</h3>
+<p>選択機構を組み込む一つの方法は、系列に沿った相互作用に影響するパラメータ（RNN の再帰ダイナミクスや CNN の畳み込みカーネルなど）を入力依存にすることです（§3.2）。Algorithm 1（S4）と Algorithm 2（S6）を比べると、主差は単に<strong>いくつかのパラメータ $\Delta,\bm{B},\bm{C}$ を入力の関数にすること</strong>であり、それに伴うテンソル形状の変更です（§3.2）。</p>
+<table>
+<thead>
+<tr>
+<th>量</th>
+<th>Algorithm 1：SSM (S4)</th>
+<th>Algorithm 2：SSM + Selection (S6)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$\bm{A}$</td>
+<td>$\mathtt{(D,N)}$ ← Parameter</td>
+<td>$\mathtt{(D,N)}$ ← Parameter（変わらない）</td>
+</tr>
+<tr>
+<td>$\bm{B}$</td>
+<td>$\mathtt{(D,N)}$ ← Parameter</td>
+<td>$\mathtt{(B,L,N)}$ ← $s_B(x)$</td>
+</tr>
+<tr>
+<td>$\bm{C}$</td>
+<td>$\mathtt{(D,N)}$ ← Parameter</td>
+<td>$\mathtt{(B,L,N)}$ ← $s_C(x)$</td>
+</tr>
+<tr>
+<td>$\Delta$</td>
+<td>$\mathtt{(D)}$ ← $\tau_\Delta(\text{Parameter})$</td>
+<td>$\mathtt{(B,L,D)}$ ← $\tau_\Delta(\text{Parameter}+s_\Delta(x))$</td>
+</tr>
+<tr>
+<td>$\overline{\bm{A}},\overline{\bm{B}}$</td>
+<td>$\mathtt{(D,N)}$ ← discretize$(\Delta,\bm{A},\bm{B})$</td>
+<td>$\mathtt{(B,L,D,N)}$ ← discretize$(\Delta,\bm{A},\bm{B})$</td>
+</tr>
+<tr>
+<td>計算</td>
+<td>時不変：再帰または畳み込み</td>
+<td>時変：再帰（スキャン）のみ</td>
+</tr>
+</tbody>
+</table>
+<p>（§3.2、Algorithm 1・2。$B$ はバッチサイズ、$L$ は系列長、$D$ はチャネル数、$N$ は状態次元）</p>
+<p>読み取りのポイントは3つです。</p>
+<ol>
+<li><strong>$\bm{A}$ は選択化しない。</strong>$\bm{A}$ だけが Parameter のまま残ります。理由は §3.5.2 で回収されます（$\bm{A}$ は $\overline{\bm{A}}=\exp(\Delta\bm{A})$ を介してのみ影響するため、$\Delta$ の選択性で十分）。</li>
+<li><strong>パラメータに長さ次元 $L$ が付く。</strong>$\bm{B},\bm{C}$ は $\mathtt{(D,N)}$ から $\mathtt{(B,L,N)}$ へ、$\Delta$ は $\mathtt{(D)}$ から $\mathtt{(B,L,D)}$ へ変わります。モデルが時不変から時変へ変わったことの表れです（§3.2）。</li>
+<li><strong>畳み込みとの等価性（3）を失う。</strong>パラメータが時刻ごとに変わるため、単一のカーネル $\overline{\bm{K}}$ では表せません。これが効率性への含意を持ち、§3.3 の課題になります（§3.2）。</li>
+</ol>
+<p>なお、$\bm{B},\bm{C}$ の形状が $\mathtt{(B,L,N)}$ であって $\mathtt{(B,L,D,N)}$ でない点も見落とせません。$\bm{B},\bm{C}$ はチャネル $D$ 方向には共有され、$\Delta$ は $\mathtt{(B,L,D)}$ でチャネルごとに持ちます。離散化後の $\overline{\bm{A}},\overline{\bm{B}}$ は $\mathtt{(B,L,D,N)}$ まで膨らみます——これが §3.3 で「実体化したくない」量です。</p>
+<h3 id="32-s_b-s_c-s_delta-tau_delta">3.2 具体的な選択：$s_B, s_C, s_\Delta, \tau_\Delta$</h3>
+<p>論文が具体的に選ぶのは次の形です（§3.2）。</p>
+<p>$$s_B(x)=\mathsf{Linear}_N(x),\qquad s_C(x)=\mathsf{Linear}<em>N(x),\qquad s</em>\Delta(x)=\mathsf{Broadcast}_D(\mathsf{Linear}<em>1(x)),\qquad \tau</em>\Delta=\mathsf{softplus}$$</p>
+<p>$\mathsf{Linear}<em>d$ は次元 $d$ へのパラメータ化された射影です。$s</em>\Delta$ と $\tau_\Delta$ の選択は、§3.5 で説明される RNN ゲーティング機構との関連によるものです（§3.2）。</p>
+<p>$s_\Delta$ が「1次元へ射影してから $D$ チャネルへブロードキャスト」する形である点は、§3.5.1 で理由が示されます。入力 $x_t$ を完全に無視すべき場合、全 $D$ チャネルがそれを無視すべきであり、そのため $\Delta$ でブロードキャストする前に1次元へ射影して下げるのです（§3.5.1）。「このトークンは捨てる」という判断はチャネル横断で一貫すべき、という設計です。なお §3.6 では、この1次元をより大きな次元 $\mathtt{R}$（$\mathtt{D}$ の小さな割合）へ一般化でき、学習可能な射影にすれば $s_\Delta(x)=\mathsf{Linear}_D(\mathsf{Linear}_R(x))$ という低ランク射影になることも述べられます（§3.6）。</p>
+<p>$\Delta$ の形が $\tau_\Delta(\text{Parameter}+s_\Delta(x))$ である点も重要です。学習可能な Parameter（バイアス項として見られる、§3.6）に入力依存の調整を加え、softplus で正値にします。つまり選択は「固定パラメータの置き換え」ではなく「固定パラメータへの入力依存の調整」として入ります。</p>
+<h2 id="4-33-ssm-selective-scan">4. §3.3：選択的 SSM の効率的な実装（selective scan）</h2>
+<h3 id="41">4.1 なぜ今まで誰もやらなかったのか</h3>
+<p>選択機構自体はかなり自然で、再帰的 SSM で $\Delta$ を時間とともに変化させるような選択の特殊ケースは先行研究でも試みられていました。しかし SSM 利用の核心的な制限は計算効率であり、それが S4 とその派生が LTI（非選択的）モデルを、最も一般的には大域的畳み込みの形で使った理由でした（§3.3）。</p>
+<p>§3.3.1 はこの動機を再訪します。</p>
+<ul>
+<li>再帰モデルは表現力と速度のトレードオフのバランスを取ります。大きな隠れ状態次元は効果的であるべきだが遅い。速度とメモリのコストを払わずに状態次元を最大化したい（§3.3.1）。</li>
+<li>再帰モードは畳み込みモードより柔軟です（畳み込み（3）は再帰（2）の展開から導出されるため）。しかし再帰は形状 $\mathtt{(B,L,D,N)}$ の潜在状態 $h$ の計算と実体化を必要とし、これは入力・出力 $\mathtt{(B,L,D)}$ より $N$ 倍大きい。畳み込みモードは状態計算を迂回でき、大きさ $\mathtt{(B,L,D)}$ のカーネル（3a）だけを実体化します（§3.3.1）。</li>
+<li>先行 LTI モデルは、再帰と畳み込みの双対形式を活用して、有効な状態次元を $N$ 倍（$\approx 10$〜$100$）に増やし、従来 RNN よりはるかに大きくしながら効率性ペナルティを避けていました（§3.3.1）。</li>
+</ul>
+<p>つまり LTI は「品質のために選ばれた」のではなく、「状態を $N$ 倍に膨らませても効率を保つための計算上の都合」で選ばれていました。選択を入れると畳み込みが使えなくなり、この都合が崩れます。§3.3.2 は計算問題を再訪し、3つの古典的技法——<strong>カーネル融合（kernel fusion）、並列スキャン（parallel scan）、再計算（recomputation）</strong>——で対処します（§3.3.2）。</p>
+<h3 id="42-2">4.2 2つの観察</h3>
+<p>§3.3.2 の出発点は2つの観察です。</p>
+<ol>
+<li><strong>FLOPs では再帰が負けていない。</strong>素朴な再帰計算は $O(BLDN)$ FLOPs、畳み込み計算は $O(BLD\log L)$ FLOPs で、前者は定数係数が小さいため、長い系列と大きすぎない状態次元 $N$ では再帰モードが実際には少ない FLOPs になりえます（§3.3.2）。</li>
+<li><strong>課題は逐次性とメモリ。</strong>2つの課題は再帰の逐次的な性質と大きなメモリ使用量であり、後者については畳み込みモードと同様に、完全な状態 $h$ を実体化しないことを目指せます（§3.3.2）。</li>
+</ol>
+<p>ここが設計の転換点です。ボトルネックは演算量（FLOPs）ではなく、メモリの読み書き（IO）だ、という見立てです。実際、行列乗算を除くほとんどの演算はメモリ帯域幅によって制限され、スキャン演算もその場合に当てはまります（§3.3.2）。</p>
+<h3 id="43">4.3 ハードウェア対応の状態拡張</h3>
+<p>主要なアイデアは、現代のアクセラレータ（GPU）のメモリ階層を活用し、状態 $h$ を効率的なレベルにおいてのみ実体化することです（§3.3.2）。具体的には次の流れです。</p>
+<ul>
+<li>大きさ $\mathtt{(B,L,D,N)}$ のスキャン入力 $(\overline{\bm{A}},\overline{\bm{B}})$ を GPU HBM（高帯域幅メモリ）に準備する代わりに、SSM パラメータ $(\Delta,\bm{A},\bm{B},\bm{C})$ を遅い HBM から高速な SRAM へ直接ロードする。</li>
+<li>SRAM で離散化と再帰を行う。</li>
+<li>大きさ $(\mathtt{B,L,D})$ の最終出力を HBM へ書き戻す。</li>
+</ul>
+<p>（§3.3.2）</p>
+<p>カーネル融合でメモリ IO の量を減らすことで、標準的な実装と比較して大幅な高速化が得られます（§3.3.2）。付録 D では、離散化・スキャン・$\bm{C}$ との乗算を1カーネルに融合することで IO を $O(N)$ 倍削減でき、実際には演算が20〜40倍高速化されること（§4.5 参照）、系列が SRAM に収まらない場合はチャンクに分割して中間状態を引き継ぐことが述べられます（付録 D）。</p>
+<p>逐次性については、再帰が線形でなくても、作業効率の良い並列スキャンアルゴリズムで並列化できることが観察されます（§3.3.2）。再帰 $h_t=\overline{\bm{A}}<em>t h</em>{t-1}+\overline{\bm{B}}_t x_t$ は「アフィン変換の合成」として結合的にまとめられるため、並列スキャン（結合スキャン）が適用できます。</p>
+<p>最後に、逆伝播に必要な中間状態の保存も避けなければなりません。再計算（recomputation）の技法を注意深く適用し、中間状態は保存せず、入力が HBM から SRAM へロードされるときに後方パスで再計算します。その結果、融合された選択的スキャン層は、FlashAttention を用いた最適化 Transformer 実装と同じメモリ要件を持ちます（§3.3.2）。付録 D の目安では、FP16／BF16 混合精度で注意層（FlashAttention）約12バイト／トークン、MLP 層約20バイト／トークン（合計32バイト）に対し、選択的 SSM は約16バイト／トークン、つまり選択的 SSM 2層 ≒ 注意層＋MLP 層です（付録 D）。</p>
+<p>この「状態は SRAM の中だけに存在し、HBM には入出力だけが残る」という絵が、Day 1 の Figure 1 の核心でした。選択的 SSM 層とアルゴリズムの全体は Figure 1 に示されています（§3.3.2）。</p>
+<h2 id="5-34-ssm">5. §3.4：簡略化された SSM アーキテクチャ</h2>
+<p>選択的 SSM は独立した系列変換であり、ニューラルネットワークに柔軟に組み込めます。H3 アーキテクチャが最も知られた SSM アーキテクチャの基礎であり、一般に線形注意に着想を得たブロックと MLP ブロックを交互に配置した構成です。Mamba はこの2要素を1つに組み合わせ、均質に積み重ねることで簡略化します（Figure 3）。これは注意に対して同様のことをしたゲート付き注意ユニット（GAU）に着想を得ています（§3.4）。</p>
+<p>設計の数値は次の通りです（§3.4）。</p>
+<ul>
+<li>モデル次元 $D$ を制御可能な拡張係数 $E$ で拡張する。各ブロックのパラメータのほとんど（$3ED^2$）は線形射影の中にあり（入力射影に $2ED^2$、出力射影に $ED^2$）、内側の SSM の寄与はより小さい。SSM パラメータ（$\Delta,\bm{B},\bm{C}$ の射影と行列 $\bm{A}$）は比較してはるかに小さい。</li>
+<li>標準的な正規化と残差接続を交互に配置しながらブロックを繰り返し、Mamba アーキテクチャを形成する。実験では常に $E=2$ に固定し、ブロックの2つのスタックを使って Transformer の MHA＋MLP ブロックの $12D^2$ パラメータに合わせる。</li>
+<li>活性化は SiLU／Swish。ゲート付き MLP が人気のある「SwiGLU」変種になるように動機付けられている。</li>
+<li>追加で任意の正規化層（LayerNorm を選択）。同様の位置における RetNet の正規化層の使用に動機付けられている。</li>
+</ul>
+<p>Figure 3 のキャプションでは、H3 ブロックと比較して Mamba は最初の乗算ゲートを活性化関数で置き換え、MLP ブロックと比較して主分岐に SSM を追加する、と整理されます。$\sigma$ には SiLU／Swish 活性化を使います（Figure 3）。</p>
+<p>読み方として重要なのは、<strong>パラメータのほとんどは線形射影であり、SSM 本体は小さい</strong>という点です。$E=2$ のとき1ブロックは $3ED^2=6D^2$ で、2スタックで $12D^2$ となり、Transformer の1層（MHA＋MLP）とパラメータ数が揃います。比較実験（Day 4）で「同じパラメータ数」の土俵を作るための設計です。アーキテクチャの単純さ自体が主張の一部であり、「注意も MLP もない」ことがタイトル級の売りになっています。</p>
+<h2 id="6-35">6. §3.5：選択機構の性質</h2>
+<h3 id="61-1">6.1 定理1：ゲーティングは選択の特殊ケース</h3>
+<p>選択機構はより広い概念であり、従来型 RNN／CNN、異なるパラメータ（例：Algorithm 2 の $\bm{A}$）、異なる変換 $s(x)$ にも適用できます（§3.5）。最も重要な関連は、<strong>RNN の古典的なゲーティング機構が SSM に対する選択機構の一例である</strong>ことです（§3.5.1）。RNN ゲーティングと連続時間システムの離散化との関連はよく確立されており、定理1は ZOH 離散化と入力依存ゲートへ一般化した改良です（証明は付録 C）。より広く、SSM における $\Delta$ は RNN ゲーティング機構の一般化された役割を果たすと見ることができ、SSM の離散化がヒューリスティックなゲーティング機構の原理的な基礎である、という見方が採用されます（§3.5.1）。</p>
+<p><strong>定理1（§3.5.1）。</strong>$N=1,\bm{A}=-1,\bm{B}=1,s_\Delta=\mathsf{Linear}(x),\tau_\Delta=\mathsf{softplus}$ のとき、選択的 SSM 再帰（Algorithm 2）は次の形を取ります。</p>
+<p>$$g_t=\sigma(\mathsf{Linear}(x_t)) \tag{5}$$
+$$h_t=(1-g_t)h_{t-1}+g_t x_t$$</p>
+<p>付録 C の証明の骨子は、$\Delta_t=\mathsf{softplus}(\mathsf{Linear}(x_t))$ と置くと ZOH 離散化により $\overline{\bm{A}}_t=1-\sigma(\mathsf{Linear}(x_t))$、$\overline{\bm{B}}_t=\sigma(\mathsf{Linear}(x_t))$ となり、「過去の保持 $(1-g_t)$ と現在入力の取り込み $g_t$」の凸結合が得られる、というものです（付録 C）。</p>
+<p>この定理の意味は大きいです。LSTM／GRU のゲートは長年ヒューリスティックな工夫として使われてきましたが、選択的 SSM の枠組みでは、<strong>ゲートは「離散化ステップ $\Delta$ を入力依存にした」ことの特殊ケースとして原理的に導かれる</strong>。Day 2 で「離散化を迂回して $(\overline{\bm{A}},\overline{\bm{B}})$ を直接パラメータ化する代替形もある」（§2）とあった点への答えがここにあります。離散化を残すからこそ、$\Delta$ という単一の量を通じた選択の解釈と、ゲーティングとの接続が得られます。</p>
+<p>なお付録 A では、選択機構がゲーティング、ハイパーネットワーク、データ依存性と関連しつつ区別されるべき概念であることが議論されます。「選択」は狭くは、入力を選択または無視し、系列長に沿ったデータの相互作用を促進するモデルの機構的な作用を指します（付録 A）。要素ごとの乗算のような「ゲート付きアーキテクチャ」とは異なり、系列次元に沿った相互作用を制御する点が本質です。</p>
+<h3 id="62-3">6.2 機構的効果3つ</h3>
+<p>§3.5.2 は選択の機構的効果を3つ挙げます。</p>
+<ol>
+<li><strong>可変の間隔（Variable Spacing）。</strong>関心のある入力の間に生じうる無関係なノイズトークンを除外できます。Selective Copying で例示され、離散データでは「um」のような言語のフィラーが例です。ゲート付き RNN の場合（定理1）で $g_t\to 0$ とすることで、特定の入力 $x_t$ を機構的に除外できます（§3.5.2）。</li>
+<li><strong>文脈の除外（Filtering Context）。</strong>多くの系列モデルはより長い文脈でも改善しないことが経験的に観察されてきました。無関係な文脈を効果的に無視できないことが一つの説明であり、大域的畳み込み（一般的な LTI モデル）が直観的な例です。選択的モデルは余分な履歴を取り除くためにいつでも状態をリセットでき、性能は原理的には文脈長とともに単調に改善します（例：§4.3.2）（§3.5.2）。</li>
+<li><strong>境界でのリセット（Boundary Resetting）。</strong>複数の独立した系列がつなぎ合わされる設定では、Transformer は注意マスクで分離を保てますが、LTI モデルは系列間で情報を漏らします。選択的 SSM は境界で状態をリセットできます（例：$\Delta_t\to\infty$、定理1で $g_t\to 1$）。文書パッキングのような人工的な設定や、強化学習のエピソード境界のような自然な設定で生じます（§3.5.2）。</li>
+</ol>
+<h3 id="63">6.3 パラメータごとの解釈</h3>
+<ul>
+<li><strong>$\Delta$ の解釈。</strong>現在の入力 $x_t$ にどれだけ焦点を当てるか、あるいは無視するかのバランスを制御し、RNN ゲートを一般化します。機構的には、大きな $\Delta$ は状態 $h$ をリセットして現在の入力 $x$ に焦点を当て、小さな $\Delta$ は状態を存続させて現在の入力を無視します。連続システムの離散化の言葉では、大きな $\Delta\to\infty$ は現在の入力へ長く焦点を当てること（選択して状態を忘れること）、小さな $\Delta\to 0$ は無視される一時的な入力を表します（§3.5.2）。</li>
+<li><strong>$\bm{A}$ の解釈。</strong>$\bm{A}$ も選択的にできますが、$\overline{\bm{A}}=\exp(\Delta\bm{A})$（離散化（4））を介した $\Delta$ との相互作用を通してのみモデルに影響するため、$\Delta$ の選択性で $(\overline{\bm{A}},\overline{\bm{B}})$ の選択性に十分であり、改善の主な源です。$\bm{A}$ も選択的にすれば同様の性能を持つと仮説し、簡潔さのために省略されます（§3.5.2）。</li>
+<li><strong>$\bm{B}$ と $\bm{C}$ の解釈。</strong>$\bm{B},\bm{C}$ を選択的にすることは、入力 $x_t$ を状態 $h_t$ へ入れるか、状態を出力 $y_t$ へ入れるかについて、より細かい粒度の制御を可能にします。内容（入力）と文脈（隠れ状態）に基づいて再帰ダイナミクスを変調することと解釈できます（§3.5.2）。</li>
+</ul>
+<p>$\bm{B}$ と $\bm{C}$ の解釈は、Attention の言葉に引き寄せると理解しやすくなります。$\bm{C}$ が入力依存であることは「今の文脈で状態のどこを読むか」を内容で決めることに対応し、帰納ヘッドのような「文脈に応じて答えを取り出す」能力の土台になります。ただし注意と違い、読む対象は文脈全体ではなく圧縮された状態 $h$ です。</p>
+<h2 id="7-36">7. §3.6：追加のモデル詳細</h2>
+<ul>
+<li><strong>実数対複素数。</strong>先行 SSM の多くは状態 $h$ に複素数を使い、知覚モダリティでは必要ですが、実数値 SSM でもうまく、場合によりより良く機能することが観察されてきました。デフォルトは実数値で、タスクの1つを除くすべてで良好です。トレードオフは連続・離散のスペクトルに関連し、複素数は連続モダリティ（音声、動画）に役立つが離散（テキスト、DNA）には役立たないと仮説されます（§3.6）。</li>
+<li><strong>初期化。</strong>複素数のデフォルト初期化は S4D-Lin、実数のデフォルトは S4D-Real で、HIPPO 理論に基づきます。$\bm{A}$ の $n$ 番目要素はそれぞれ $-1/2+ni$、$-(n+1)$ です。大規模データ・実数値のレジームでは多くの初期化が機能すると期待され、アブレーションは §4.6 で検討されます（§3.6）。</li>
+<li><strong>$\Delta$ のパラメータ化。</strong>$s_\Delta(x)=\mathsf{Broadcast}_D(\mathsf{Linear}<em>1(x))$ は次元 $\mathtt{R}$（$\mathtt{D}$ の小さな割合）へ一般化でき、パラメータ数は主要な Linear 射影と比べて無視できます。$\Delta$ パラメータ（バイアス項）は $\tau</em>\Delta^{-1}(\mathsf{Uniform}([0.001,0.1]))$ に初期化されます（§3.6）。</li>
+<li><strong>Remark 3.1。</strong>実験結果の簡潔さのため、選択的 SSM を S6 モデルと略すことがあります。選択機構を持ち、スキャンで計算される S4 モデルだからです（§3.6）。</li>
+</ul>
+<h2 id="8">8. 今日のまとめと、明日への接続</h2>
+<p>今日の内容を1つの流れにまとめます。</p>
+<ul>
+<li>系列モデリングの根本問題は文脈の小さな状態への圧縮であり、注意は圧縮しないため効果的だが非効率（KV キャッシュ、線形時間推論・2乗時間訓練）、再帰モデルは有限状態で効率的だが効果は圧縮の良さに制限される。根本原理として選択性が提案される（§3.1）</li>
+<li>Selective Copying は内容認識、Induction Heads は文脈認識を必要とし、LTI モデルは定数ダイナミクスと静的カーネルのため失敗する（§3.1、Figure 2）</li>
+<li>選択の組み込みは $\Delta,\bm{B},\bm{C}$ を入力の関数にすることであり、形状は $\bm{B},\bm{C}$ が $\mathtt{(B,L,N)}$、$\Delta$ が $\mathtt{(B,L,D)}$、$\overline{\bm{A}},\overline{\bm{B}}$ が $\mathtt{(B,L,D,N)}$ へ変わり、時不変から時変になって畳み込みとの等価性（3）を失う（§3.2、Algorithm 1・2）</li>
+<li>具体形は $s_B(x)=\mathsf{Linear}_N(x)$、$s_C(x)=\mathsf{Linear}<em>N(x)$、$s</em>\Delta(x)=\mathsf{Broadcast}_D(\mathsf{Linear}<em>1(x))$、$\tau</em>\Delta=\mathsf{softplus}$（§3.2）</li>
+<li>selective scan はカーネル融合・並列スキャン・再計算の3技法で、状態 $h$ を SRAM でのみ実体化し、出力 $\mathtt{(B,L,D)}$ だけを HBM へ書き戻す。融合層のメモリ要件は FlashAttention 付き最適化 Transformer と同じ（§3.3、付録 D）</li>
+<li>Mamba ブロックは H3 と MLP を1つに統合し均質に積み重ねる。$E=2$ 固定、2スタックで $12D^2$ パラメータ、SiLU 活性化、任意の LayerNorm（§3.4、Figure 3）</li>
+<li>定理1により RNN ゲーティングは選択機構の特殊ケースであり、$\Delta$ はゲートの一般化である（§3.5.1、付録 C）</li>
+<li>機構的効果は可変間隔・文脈の除外・境界リセットの3つ。$\Delta$ は焦点／無視のバランス、$\bm{A}$ の選択化は $\Delta$ で代替可能、$\bm{B},\bm{C}$ は状態への入出力の細かい制御を担う（§3.5.2）</li>
+<li>実数値がデフォルト、初期化は S4D-Real（$\bm{A}$ の $n$ 番目要素 $-(n+1)$）、$\Delta$ は $\tau_\Delta^{-1}(\mathsf{Uniform}([0.001,0.1]))$ に初期化、選択的 SSM は S6 と略される（§3.6）</li>
+</ul>
+<p>明日（Day 4）は §4 の実験を深掘りします。合成タスク、音声・ゲノミクス、言語モデリングで、今日の手法が §1 の3性質（高品質・高速・長文脈）をどう裏付けるかを確認します。</p>
+<h2 id="_2">理解度チェック</h2>
+<p>Q1. §3.2 の選択機構（Algorithm 2、S6）の説明として、正しいものはどれですか？
+- (a) $\bm{A},\bm{B},\bm{C},\Delta$ のすべてを入力の関数にし、畳み込みとの等価性を保つ
+- (b) $\Delta,\bm{B},\bm{C}$ を入力の関数にして時変モデルとし、畳み込みとの等価性（3）を失う。$\bm{A}$ は Parameter のままである
+- (c) $\Delta$ だけを入力の関数にし、$\bm{B},\bm{C}$ は $\mathtt{(D,N)}$ の固定パラメータのままである
+- (d) パラメータは固定のまま、カーネル $\overline{\bm{K}}$ の長さだけを入力に応じて変える</p>
+<p>Q2. §3.3 の selective scan の説明として、正しいものはどれですか？
+- (a) 状態 $h$（$\mathtt{(B,L,D,N)}$）を HBM に実体化し、畳み込みで並列に計算する
+- (b) カーネル融合・並列スキャン・再計算を用い、状態を SRAM でのみ実体化して出力 $\mathtt{(B,L,D)}$ だけを HBM へ書き戻す
+- (c) 再帰を逐次実行し、中間状態をすべて保存して逆伝播に使う
+- (d) FLOPs が畳み込みより多いため、短い系列でのみ有効である</p>
+<p>Q3. §3.5 の定理1と $\Delta$ の解釈として、正しいものはどれですか？
+- (a) $N=1,\bm{A}=-1,\bm{B}=1$ のとき選択的 SSM は $h_t=(1-g_t)h_{t-1}+g_t x_t$（$g_t=\sigma(\mathsf{Linear}(x_t))$）となり、RNN ゲーティングは選択機構の特殊ケースである。大きな $\Delta$ は状態をリセットして現在の入力に焦点を当て、小さな $\Delta$ は状態を存続させて入力を無視する
+- (b) 定理1は注意機構が選択機構の特殊ケースであることを示し、大きな $\Delta$ は過去を長く保持する
+- (c) $\bm{A}$ を選択的にすることが改善の主な源であり、$\Delta$ の選択性は補助的である
+- (d) $s_\Delta$ が1次元へ射影するのはパラメータ数を減らすためだけであり、チャネルごとの判断の一貫性とは関係がない</p>
+<h3 id="_3">解答・解説</h3>
+<ul>
+<li>Q1: (b)。§3.2 の通り、主差は $\Delta,\bm{B},\bm{C}$ を入力の関数にすることであり、パラメータに長さ次元 $L$ が付いて時変モデルになり、畳み込みとの等価性（3）を失います。$\bm{A}$ は $\mathtt{(D,N)}$ の Parameter のままです。</li>
+<li>Q2: (b)。§3.3.2 の通り、3技法はカーネル融合・並列スキャン・再計算です。パラメータ $(\Delta,\bm{A},\bm{B},\bm{C})$ を HBM から SRAM へロードし、SRAM で離散化と再帰を行い、出力 $\mathtt{(B,L,D)}$ を HBM へ書き戻します。素朴な再帰は $O(BLDN)$ FLOPs で定数係数が小さく、長い系列では畳み込みより少ない FLOPs になりえます。</li>
+<li>Q3: (a)。§3.5.1 の定理1（式（5））の通りであり、$\Delta$ は RNN ゲーティングの一般化された役割を果たします。§3.5.2 の通り、$\bm{A}$ は $\overline{\bm{A}}=\exp(\Delta\bm{A})$ を介してのみ影響するため $\Delta$ の選択性で十分であり、改善の主な源は $\Delta$ です。$s_\Delta$ の1次元射影は、入力を完全に無視する場合に全 $D$ チャネルが無視すべきであるためです（§3.5.1）。</li>
+</ul>
+<h2 id="_4">根拠にした章</h2>
+<ul>
+<li><a href="../fulltext/03-selective-state-space-models.html">§3 Selective State Space Models</a> — §3.1 圧縮としての選択と合成タスク（Figure 2）、§3.2 $\Delta,\bm{B},\bm{C}$ の入力依存化（Algorithm 1・2、$s_B,s_C,s_\Delta,\tau_\Delta$）、§3.3 selective scan（カーネル融合・並列スキャン・再計算、HBM／SRAM）、§3.4 簡略化アーキテクチャ（$E=2$、$12D^2$、SiLU、LayerNorm、Figure 3）、§3.5 定理1と機構的効果・パラメータ解釈、§3.6 実数／複素数・初期化・$\Delta$ のパラメータ化・S6 の略称</li>
+<li><a href="../fulltext/07-appendix-a-selection-mechanism.html">付録 A Selection Mechanism</a> — ゲーティング、ハイパーネットワーク、データ依存性との区別。「選択」の狭い定義</li>
+<li><a href="../fulltext/09-appendix-c-mechanics.html">付録 C Mechanics</a> — 定理1の証明（ZOH 離散化による $\overline{\bm{A}}_t,\overline{\bm{B}}_t$ の導出）</li>
+<li><a href="../fulltext/10-appendix-d-hardware-aware-algorithm.html">付録 D Hardware-Aware Algorithm</a> — カーネル融合による IO の $O(N)$ 倍削減と20〜40倍高速化、チャンク分割、再計算、活性化メモリの目安（約16バイト／トークン）</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="day3-method.md">day3-method.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

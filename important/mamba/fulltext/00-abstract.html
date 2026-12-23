@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abstract（要旨） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ important / mamba / fulltext</nav>
+<h1>Abstract（要旨）</h1>
+<p>00-abstract.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#abstract">Abstract（要旨）</a><ul>
+<li><a href="#english">原文（English）</a></li>
+<li><a href="#_1">直訳</a></li>
+<li><a href="#_2">章まとめ</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="abstract">Abstract（要旨）</h1>
+<h2 id="english">原文（English）</h2>
+<p>Foundation models, now powering most of the exciting applications in deep learning, are almost universally based on the Transformer architecture and its core attention module. Many subquadratic-time architectures such as linear attention, gated convolution and recurrent models, and structured state space models (SSMs) have been developed to address Transformers' computational inefficiency on long sequences, but they have not performed as well as attention on important modalities such as language. We identify that a key weakness of such models is their inability to perform content-based reasoning, and make several improvements. First, simply letting the SSM parameters be functions of the input addresses their weakness with discrete modalities, allowing the model to selectively propagate or forget information along the sequence length dimension depending on the current token. Second, even though this change prevents the use of efficient convolutions, we design a hardware-aware parallel algorithm in recurrent mode. We integrate these selective SSMs into a simplified end-to-end neural network architecture without attention or even MLP blocks (Mamba). Mamba enjoys fast inference (5$\times$ higher throughput than Transformers) and linear scaling in sequence length, and its performance improves on real data up to million-length sequences. As a general sequence model backbone, Mamba achieves state-of-the-art performance across several modalities such as language, audio, and genomics. On language modeling, our Mamba-3B model outperforms Transformers of the same size and matches Transformers twice its size, both in pretraining and downstream evaluation.</p>
+<h2 id="_1">直訳</h2>
+<p>現在、深層学習における興味深いアプリケーションのほとんどを支えている基盤モデル（Foundation models）は、ほぼ例外なくTransformerアーキテクチャとその中核である注意モジュール（attention module）に基づいている。線形注意（linear attention）、ゲート付き畳み込みモデルと回帰モデル、構造化状態空間モデル（structured state space models, SSMs）など、多くの準二次時間（subquadratic-time）のアーキテクチャが、長い系列に対するTransformerの計算上の非効率性に対処するために開発されてきたが、それらは言語のような重要なモダリティにおいて、注意ほど良い性能を示してこなかった。我々は、そのようなモデルの主要な弱点が、内容に基づく推論（content-based reasoning）を行うことができない点にあることを特定し、いくつかの改良を行う。第一に、単にSSMのパラメータを入力の関数とすることで、離散的なモダリティに対するそれらの弱点に対処し、現在のトークンに応じて、系列長の次元に沿って情報を選択的に伝播させたり忘れたりすることをモデルに可能にする。第二に、この変更により効率的な畳み込みの使用が妨げられるにもかかわらず、我々は回帰モードにおけるハードウェアを意識した並列アルゴリズム（hardware-aware parallel algorithm）を設計する。我々は、これらの選択的SSM（selective SSMs）を、注意も、さらにはMLPブロックさえも持たない、簡素化されたエンドツーエンドのニューラルネットワークアーキテクチャ（Mamba）に統合する。Mambaは高速な推論（Transformerより5$\times$高いスループット）と、系列長に対する線形のスケーリングを享受し、その性能は、100万長までの系列の実データにおいて向上する。一般的な系列モデルのバックボーンとして、Mambaは、言語、音声、ゲノミクスなど、いくつかのモダリティにわたって最先端の性能を達成する。言語モデリングにおいて、我々のMamba-3Bモデルは、事前学習と下流評価の両方において、同じサイズのTransformerを上回り、その2倍のサイズのTransformerに匹敵する。</p>
+<h2 id="_2">章まとめ</h2>
+<ul>
+<li>基盤モデルはほぼ例外なくTransformerと注意モジュールに基づく。線形注意、ゲート付き畳み込み・回帰モデル、構造化SSMなど準二次時間のアーキテクチャは、長い系列に対する計算の非効率性に対処するために開発されたが、言語のような重要なモダリティでは注意に及ばなかった。</li>
+<li>主要な弱点は内容に基づく推論ができないことであり、改良は2点：SSMパラメータを入力の関数として現在のトークンに応じて情報を選択的に伝播・忘却させることと、効率的な畳み込みが使えなくなる代わりに回帰モードのハードウェアを意識した並列アルゴリズムを設計すること。</li>
+<li>選択的SSMを、注意もMLPブロックも持たない簡素化されたエンドツーエンドのアーキテクチャMambaに統合する。</li>
+<li>MambaはTransformerより5$\times$高い推論スループットと系列長に対する線形スケーリングを持ち、100万長までの系列の実データで性能が向上する。</li>
+<li>言語・音声・ゲノミクスなど複数のモダリティで最先端の性能を達成し、言語モデリングではMamba-3Bが同サイズのTransformerを上回り、2倍のサイズのTransformerに匹敵する（事前学習・下流評価の両方）。</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="00-abstract.md">00-abstract.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

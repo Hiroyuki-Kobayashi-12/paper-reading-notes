@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abstract（要旨） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ generative-ai / skill-state / fulltext</nav>
+<h1>Abstract（要旨）</h1>
+<p>00-abstract.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#abstract">Abstract（要旨）</a><ul>
+<li><a href="#english">原文（English）</a></li>
+<li><a href="#_1">直訳</a></li>
+<li><a href="#_2">章まとめ</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="abstract">Abstract（要旨）</h1>
+<h2 id="english">原文（English）</h2>
+<p>Large Language Models (LLMs) increasingly act as autonomous agents executing complex, long-running procedural skills. Existing agent runtimes maintain execution by continually appending observations, actions, and intermediate reasoning traces to an ever-growing conversation history, causing latency degradation and context-poisoning failures over long horizons. We present SKILL.state, a runtime architecture that replaces append-only conversational history with an explicit, mutable execution state. At each execution step, the model receives only the immutable skill specification, the current structured execution state, and the latest observation. Intermediate reasoning is discarded immediately after producing a validated state update, preventing prompt growth with execution history. Across diverse datasets, models, and execution environments, SKILL.state improves task accuracy while substantially reducing cumulative token consumption. Our results demonstrate that explicit execution state is an effective and architecture-agnostic abstraction for scalable long-horizon agent skills.</p>
+<h2 id="_1">直訳</h2>
+<p>大規模言語モデル（LLM: Large Language Models）は、複雑で長時間にわたる手続き型スキル（procedural skills）を実行する自律エージェント（autonomous agents）として振る舞うことが増えている。既存のエージェント実行環境（agent runtimes）は、観測（observations）、行動（actions）、中間の推論トレース（intermediate reasoning traces）を、増え続ける会話履歴（conversation history）へ継続的に追記することで実行を維持しており、長いホライズン（long horizons）において遅延の悪化（latency degradation）とコンテキスト汚染（context-poisoning）による失敗を引き起こしている。我々は、追記専用（append-only）の会話履歴を、明示的で変更可能な実行状態（explicit, mutable execution state）に置き換えるランタイムアーキテクチャ（runtime architecture）である SKILL.state を提案する。各実行ステップにおいて、モデルが受け取るのは、不変のスキル仕様（immutable skill specification）、現在の構造化された実行状態（structured execution state）、そして最新の観測（latest observation）のみである。中間推論（intermediate reasoning）は、検証済みの状態更新（validated state update）を生成した直後に破棄され、実行履歴によるプロンプトの増大（prompt growth）が防がれる。多様なデータセット、モデル、実行環境にわたって、SKILL.state はタスク精度（task accuracy）を改善しつつ、累積トークン消費（cumulative token consumption）を大幅に削減する。我々の結果は、明示的な実行状態（explicit execution state）が、スケーラブルな長ホライズン・エージェントスキル（scalable long-horizon agent skills）に対する効果的でアーキテクチャ非依存（architecture-agnostic）な抽象（abstraction）であることを示している。</p>
+<h2 id="_2">章まとめ</h2>
+<ul>
+<li>既存のエージェント実行環境は会話履歴への追記で実行を維持するため、長ホライズンで遅延悪化とコンテキスト汚染による失敗が起きる。</li>
+<li>SKILL.state は、追記専用の会話履歴を「明示的で変更可能な実行状態」に置き換えるランタイムアーキテクチャである。</li>
+<li>各ステップでモデルが受け取るのは、不変のスキル仕様・現在の構造化実行状態・最新の観測の3点のみ。</li>
+<li>中間推論は検証済みの状態更新を出した直後に破棄され、プロンプトが実行履歴で増大しない。</li>
+<li>多様なデータセット・モデル・環境で、精度改善と累積トークン消費の大幅削減を両立したと主張する。</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="00-abstract.md">00-abstract.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

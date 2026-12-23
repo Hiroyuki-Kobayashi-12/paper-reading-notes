@@ -5,7 +5,7 @@ arXiv:1810.04805（v2）
 公式リポジトリ：https://github.com/google-research/bert
 位置づけ：緊急枠（自然言語カテゴリー）・5日構成の1日目
 
-![説明画像](../images/day1-overview.png)
+![説明画像](../images/day1-overview.svg)
 
 ## 今日の問い
 

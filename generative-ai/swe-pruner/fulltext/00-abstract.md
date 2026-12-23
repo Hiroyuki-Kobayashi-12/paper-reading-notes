@@ -14,7 +14,7 @@ Evaluations across four benchmarks and multiple models validate SWE-Pruner’s e
 
 Figure 1: Efficiency analysis on SWE-Bench Verified. SWE-Pruner (orange) achieves substantial reductions on Token Cost and Agent Rounds for the base Mini SWE Agent (gray) for both Claude Sonnet 4.5 and GLM 4.6.
 
-![Figure 1 切り抜き](../images/fig1.png)
+![Figure 1 切り抜き](../images/fig1.svg)
 
 ## 直訳
 
@@ -30,7 +30,7 @@ LongLLMLinguaのような様々なコンテキスト圧縮（context compression
 
 Figure 1: SWE-Bench Verifiedにおける効率分析。SWE-Pruner（オレンジ）は、Claude Sonnet 4.5とGLM 4.6の両方について、ベースのMini SWE Agent（グレー）に対してToken Cost（トークンコスト）とAgent Rounds（エージェントのラウンド数）の大幅な削減を達成する。
 
-![Figure 1 切り抜き](../images/fig1.png)
+![Figure 1 切り抜き](../images/fig1.svg)
 
 ## 章まとめ
 

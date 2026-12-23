@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>§4 Experiments（実験設定） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ generative-ai / swe-pruner / fulltext</nav>
+<h1>§4 Experiments（実験設定）</h1>
+<p>04-experiments.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#4-experiments">§4 Experiments（実験設定）</a><ul>
+<li><a href="#english">原文（English）</a><ul>
+<li><a href="#41-benchmarks-and-agents">4.1 Benchmarks and Agents</a></li>
+<li><a href="#42-baselines">4.2 Baselines</a></li>
+<li><a href="#43-metrics">4.3 Metrics</a></li>
+</ul>
+</li>
+<li><a href="#_1">直訳</a><ul>
+<li><a href="#41-benchmarks-and-agents_1">4.1 ベンチマークとエージェント（Benchmarks and Agents）</a></li>
+<li><a href="#42-baselines_1">4.2 ベースライン（Baselines）</a></li>
+<li><a href="#43-metrics_1">4.3 指標（Metrics）</a></li>
+</ul>
+</li>
+<li><a href="#_2">章まとめ</a></li>
+<li><a href="#_3">確認メモ</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="4-experiments">§4 Experiments（実験設定）</h1>
+<h2 id="english">原文（English）</h2>
+<h3 id="41-benchmarks-and-agents">4.1 Benchmarks and Agents</h3>
+<p>We evaluate SWE-Pruner on four benchmarks spanning single-turn and multi-turn scenarios. For single-turn tasks, we use Long Code Completion [17] (500 Python examples with 5K+ token contexts) and Long Code QA [45] (question answering on long code contexts up to 1M tokens), evaluating under 4x and 8x compression constraints. For multi-turn agent tasks, we use SWE-Bench Verified [24] (500 real-world GitHub issues requiring patch generation) and SWE-QA [43] (repository-specific question answering across three repositories). Specifically, we integrate SWE-Pruner into Mini SWE Agent [68] for SWE-Bench Verified and OpenHands [53] for SWE-QA, evaluating with Claude Sonnet 4.5 and GLM-4.6 backbone models. Detailed benchmark descriptions, agent configurations, and experimental settings are provided in Appendix D.</p>
+<h3 id="42-baselines">4.2 Baselines</h3>
+<p>We compare SWE-Pruner against representative methods for compressing code context and environment observations. Full Context and No Context establish upper and lower performance bounds. For compression baselines, we evaluate LLMLingua-2 [42] and Selective-Context [34] which perform token-level pruning based on perplexity and self-information respectively, RAG which retrieves code chunks via embedding similarity using UniXCoder [16], and LongCodeZip [46] which leverages program structure for compression. For multi-turn agent tasks, we additionally compare with LLM Summarize that generates abstractive summaries using the backbone model. All baselines are configured to match 4x and 8x compression constraints under identical experimental settings. We did not compare with agent history compression methods [71, 25]. While these methods effectively manage long-horizon agent interactions, they tackle a different problem to ours. They aim at compressing agents’ prior interaction trajectories, while our method compresses agents’ observations like repository content, making them incomparable to our approach.</p>
+<h3 id="43-metrics">4.3 Metrics</h3>
+<p>We evaluate both task performance and compression efficiency. Task performance is measured through Edit Similarity (ES) and Exact Match (EM) for code completion [17], Accuracy for question answering [45], Resolve Rate on SWE-Bench Verified [24], and Average LLM-as-a-Judge Score on SWE-QA [43]. Compression efficiency is quantified via Compression Ratio ($1/\tau=|C_{\text{original}}|/|C_{\text{compressed}}|$), absolute Token Consumption, interaction Rounds, and API Cost (\$).</p>
+<h2 id="_1">直訳</h2>
+<h3 id="41-benchmarks-and-agents_1">4.1 ベンチマークとエージェント（Benchmarks and Agents）</h3>
+<p>我々は、単一ターン（single-turn）と多ターン（multi-turn）のシナリオにまたがる4つのベンチマークでSWE-Prunerを評価する。単一ターンタスクについては、Long Code Completion [17]（5K+トークンのコンテキストを持つ500件のPython例）とLong Code QA [45]（最大1Mトークンの長いコードコンテキストに対する質問応答）を用い、4xと8xの圧縮制約（compression constraints）の下で評価する。多ターンエージェントタスクについては、SWE-Bench Verified [24]（パッチ生成を必要とする500件の実世界GitHub issue）とSWE-QA [43]（3つのリポジトリにわたるリポジトリ固有の質問応答）を用いる。具体的には、SWE-Bench VerifiedについてはMini SWE Agent [68]へ、SWE-QAについてはOpenHands [53]へSWE-Prunerを統合し、Claude Sonnet 4.5とGLM-4.6のバックボーンモデルで評価する。詳細なベンチマーク記述、エージェント設定、実験設定はAppendix Dに提供される。</p>
+<h3 id="42-baselines_1">4.2 ベースライン（Baselines）</h3>
+<p>我々は、コードコンテキストと環境観測（environment observations）を圧縮するための代表的な手法に対してSWE-Prunerを比較する。Full Context（完全コンテキスト）とNo Context（コンテキストなし）が性能の上限と下限を定める。圧縮ベースラインについては、パープレキシティ（perplexity）と自己情報量（self-information）にそれぞれ基づいてトークンレベルの枝刈りを実行するLLMLingua-2 [42]とSelective-Context [34]、UniXCoder [16]を用いた埋め込み類似度（embedding similarity）によってコードチャンクを取得するRAG、そして圧縮のためにプログラム構造（program structure）を活用するLongCodeZip [46]を評価する。多ターンエージェントタスクについては、バックボーンモデルを用いて抽象的要約（abstractive summaries）を生成するLLM Summarizeとも追加で比較する。すべてのベースラインは、同一の実験設定の下で4xと8xの圧縮制約に一致するよう構成される。我々はエージェント履歴圧縮手法（agent history compression methods）[71, 25]とは比較しなかった。これらの手法は長ホライズンのエージェント相互作用を効果的に管理する一方で、我々のものとは異なる問題に取り組んでいる。それらはエージェントの過去の相互作用軌跡（interaction trajectories）を圧縮することを目指すのに対し、我々の手法はリポジトリ内容のようなエージェントの観測を圧縮するため、我々のアプローチとは比較できないものとなっている。</p>
+<h3 id="43-metrics_1">4.3 指標（Metrics）</h3>
+<p>我々はタスク性能（task performance）と圧縮効率（compression efficiency）の両方を評価する。タスク性能は、コード補完についてはEdit Similarity（ES、編集類似度）とExact Match（EM、完全一致）[17]、質問応答についてはAccuracy（正確度）[45]、SWE-Bench VerifiedについてはResolve Rate（解決率）[24]、SWE-QAについてはAverage LLM-as-a-Judge Score（LLM-as-a-Judge平均スコア）[43]を通じて測定される。圧縮効率は、Compression Ratio（圧縮比、$1/\tau=|C_{\text{original}}|/|C_{\text{compressed}}|$）、絶対的なToken Consumption（トークン消費量）、interaction Rounds（相互作用ラウンド数）、API Cost（APIコスト、\$）によって定量化される。</p>
+<h2 id="_2">章まとめ</h2>
+<ul>
+<li>評価は単一ターンと多ターンにまたがる4ベンチマークで行う。単一ターンはLong Code Completion（5K+トークンコンテキストのPython例500件）とLong Code QA（最大1Mトークンの長コードコンテキストへの質問応答）で、4x・8x圧縮制約の下で評価する。</li>
+<li>多ターンはSWE-Bench Verified（パッチ生成を要する実世界GitHub issue 500件）とSWE-QA（3リポジトリにわたるリポジトリ固有の質問応答）で、Mini SWE AgentとOpenHandsへそれぞれ統合し、Claude Sonnet 4.5とGLM-4.6で評価する。</li>
+<li>ベースラインはFull Context／No Context（性能の上限／下限）、LLMLingua-2、Selective-Context、RAG（UniXCoderの埋め込み類似度）、LongCodeZipで、多ターンではLLM Summarizeも追加し、全て同一設定で4x・8x圧縮制約に合わせる。</li>
+<li>エージェント履歴圧縮手法とは比較しない。あちらは過去の相互作用軌跡の圧縮、こちらはリポジトリ内容等の観測の圧縮であり、問題設定が異なり比較できないためである。</li>
+<li>指標はタスク性能（ES、EM、Accuracy、Resolve Rate、Average LLM-as-a-Judge Score）と圧縮効率（Compression Ratio $1/\tau=|C_{\text{original}}|/|C_{\text{compressed}}|$、Token Consumption、Rounds、API Cost）の両面で測る。</li>
+</ul>
+<h2 id="_3">確認メモ</h2>
+<ul>
+<li>「4x」「8x」は抽出テキストの表記通りに写した（組版上は「4×」「8×」の可能性があるが、抽出テキストでは「x」であった）。</li>
+<li>Compression Ratioの数式は抽出テキストのLaTeX断片から復元した。</li>
+<li>本章の抽出テキストには表・図のキャプションは含まれていなかったため、切り抜き画像の埋め込みはない。</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="04-experiments.md">04-experiments.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

@@ -5,7 +5,7 @@ arXiv:2312.00752（v2）
 位置づけ：本流（重要カテゴリー）・5日構成の5日目（最終日）
 公式リポジトリ：https://github.com/state-spaces/mamba
 
-![説明画像](../images/day5-limits-conclusion.png)
+![説明画像](../images/day5-limits-conclusion.svg)
 
 ## 今日の問い
 

@@ -9,11 +9,11 @@
 
 ## 進捗
 
-- Day 1（12-13）全体説明＋全文対訳＋解説スライド（Marp v3・全45枚） — 完了（days/day1-overview.md、画像: images/day1-overview.png、スライド: slides/mamba-marp.md）
-- Day 2（12-14）問題設定と背景 — 完了（days/day2-problem-background.md、画像: images/day2-problem-background.png）
-- Day 3（12-15）手法の詳細 — 完了（days/day3-method.md、画像: images/day3-method.png、implementation.md 初版を作成）
-- Day 4（12-16）実験の深掘り — 完了（days/day4-experiments.md、画像: images/day4-experiments.png）
-- Day 5（12-17）限界・総括 — 完了（days/day5-limits-conclusion.md、画像: images/day5-limits-conclusion.png、implementation.md 完成版）
+- Day 1（12-13）全体説明＋全文対訳＋解説スライド（Marp v3・全45枚） — 完了（days/day1-overview.md、画像: images/day1-overview.svg、スライド: slides/mamba-marp.md）
+- Day 2（12-14）問題設定と背景 — 完了（days/day2-problem-background.md、画像: images/day2-problem-background.svg）
+- Day 3（12-15）手法の詳細 — 完了（days/day3-method.md、画像: images/day3-method.svg、implementation.md 初版を作成）
+- Day 4（12-16）実験の深掘り — 完了（days/day4-experiments.md、画像: images/day4-experiments.svg）
+- Day 5（12-17）限界・総括 — 完了（days/day5-limits-conclusion.md、画像: images/day5-limits-conclusion.svg、implementation.md 完成版）
 
 ## 注意点
 

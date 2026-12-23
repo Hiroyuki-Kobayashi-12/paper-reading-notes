@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今朝の速報（2026-12-18） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../index.html">paper-reading-notes 本棚</a> ／ digest</nav>
+<h1>今朝の速報（2026-12-18）</h1>
+<p>2026-12-18.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#2026-12-18">今朝の速報（2026-12-18）</a><ul>
+<li><a href="#abstract">Abstract（英文そのまま）</a></li>
+<li><a href="#abstract_1">Abstract（日本語の直訳）</a></li>
+<li><a href="#3">3行まとめ</a></li>
+<li><a href="#_1">アブストラクトの解説</a><ul>
+<li><a href="#_2">何が問題なのか</a></li>
+<li><a href="#_3">何を提案したのか</a></li>
+<li><a href="#_4">なぜ効くのか</a></li>
+<li><a href="#_5">結果の読み方</a></li>
+<li><a href="#_6">注意点・限界</a></li>
+</ul>
+</li>
+<li><a href="#_7">深掘り候補</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="2026-12-18">今朝の速報（2026-12-18）</h1>
+<ul>
+<li>分野: コンピュータビジョン</li>
+<li>論文: MapSplat: Feed-Forward Geometry Beyond Visible Surfaces</li>
+<li>著者: Mehar Khurana, Nikhil Keetha, Khiem Vuong, Marcel Schreiber, Tarasha Khurana, Deva Ramanan</li>
+<li>arXiv ID: 2612.25145</li>
+<li>投稿日: 2026-12-15</li>
+<li>arXiv: https://arxiv.org/abs/2612.25145</li>
+</ul>
+<h2 id="abstract">Abstract（英文そのまま）</h2>
+<p>Multi-view feed-forward networks have revolutionized the field of geometric reconstruction, typically by predicting depth (or point) maps and cameras for each of $N$ input views. These methods are inherently 2.5D in that they are trained to predict only visible surfaces in each input view, with no signal to infer occluded geometry. We introduce MapSplat, an approach for extending feed-forward geometry engines to predict partially-occluded surfaces, or "2.6D" reconstructions. Our key insight is that instead of supervising individual 3D point predictions, we can instead predict 3D (Gaussian) primitives that can be differentiably rendered into depth maps and supervised with depth map losses beyond the visible extent. Because our 3D primitives are no longer individually supervised via a 1:1 mapping, they can potentially learn to model occluded geometry. To encourage this behavior, we train our models with rendering losses across $N$ input views and $K$ additional nearby views. From this perspective, differentiable rendering can be seen as a mechanism for "cheaply" scaling multi-view geometry predictions from $N$ views into as if it were $N+K$ inputs. In practice, we train MapSplat by adding a lightweight Gaussian prediction head to an existing $N$-view geometry predictor (MapAnything) and efficiently applying $N+K$ depth rendering losses via splatting. While only requiring a small-scale training on ScanNet++V2, MapSplat achieves a 24% improvement in novel-region depth estimation over existing geometry estimators when evaluated on ScanNet++V2, ETH3D, and TartanAirV2.</p>
+<h2 id="abstract_1">Abstract（日本語の直訳）</h2>
+<p>多視点フィードフォワードネットワークは幾何学的再構成の分野に革命をもたらし、典型的には $N$ 個の入力視点それぞれについて深度（または点）マップとカメラを予測する。これらの手法は本質的に2.5Dである。なぜなら、各入力視点で見えている表面だけを予測するよう学習され、遮蔽された幾何を推論する信号を持たないからである。我々は、フィードフォワード幾何エンジンを拡張して部分的に遮蔽された表面、すなわち「2.6D」再構成を予測する手法 MapSplat を提案する。我々の鍵となる洞察は、個々の3D点予測を監督する代わりに、微分可能に深度マップへ描画でき、見えている範囲の先まで深度マップ損失で監督できる3D（Gaussian）プリミティブを予測することである。我々の3Dプリミティブはもはや1対1対応で個別に監督されないため、遮蔽された幾何をモデル化することを学習できる可能性がある。この振る舞いを促すため、我々は $N$ 個の入力視点と $K$ 個の追加の近傍視点にわたる描画損失でモデルを学習する。この観点からは、微分可能描画は、多視点幾何予測を $N$ 視点から、まるで $N+K$ 入力であるかのように「安価に」スケールさせる仕組みとみなせる。実践的には、既存の $N$ 視点幾何予測器（MapAnything）に軽量な Gaussian 予測ヘッドを追加し、splatting によって $N+K$ の深度描画損失を効率的に適用することで MapSplat を学習する。ScanNet++V2 での小規模学習しか必要としないにもかかわらず、MapSplat は ScanNet++V2、ETH3D、TartanAirV2 で評価したとき、既存の幾何推定器に対して新規領域の深度推定で24%の改善を達成する。</p>
+<h2 id="3">3行まとめ</h2>
+<ul>
+<li><strong>何をした</strong>: 既存の多視点幾何モデル MapAnything（凍結）に軽量な Gaussian ヘッドを足し、予測した3D Gaussian を入力 $N$ 視点＋近傍の保留 $K$ 視点へ描画した深度で監督する学習に切り替えた。</li>
+<li><strong>何が新しい</strong>: アーキテクチャを大きく変えず、教師信号だけを「ピクセルごとの深度回帰」から「新規視点への描画深度」へ変えることで、見えていない部分遮蔽面まで予測できるようにした点。著者たちはこれを2.5Dから「2.6D」への拡張と呼ぶ。</li>
+<li><strong>なぜ注目か</strong>: ScanNet++V2 の小規模学習だけで新規領域の深度推定が24%改善し、推論は元のモデルとほぼ同じ。「限界はネットワークではなく学習目的にあった」という主張が、既存モデルの後付けで効く形で示されている。</li>
+</ul>
+<h2 id="_1">アブストラクトの解説</h2>
+<p><img alt="説明画像：MapSplat 見えている面の先へ" src="images/2026-12-18-mapsplat.svg" /></p>
+<h3 id="_2">何が問題なのか</h3>
+<p>VGGT、DepthAnything 3、MapAnything のような多視点フィードフォワード幾何モデルは、複数枚の画像から1回の順伝播で深度マップ・点群・カメラを予測できるようになった。ただし出力は、各入力視点で「見えている表面」の集まりである。ソファの裏側、ドアの陰、視点と視点の間で一度も見えていない壁——そうした遮蔽部の幾何は、学習時に監督されることがないので、モデルが予測する理由もない。著者たちはこれを「本質的に2.5D」と呼ぶ。点群を新規視点へ投影すると、遮蔽部はそのまま穴になる。</p>
+<p>面白いのは、Gaussian Splatting 系のフィードフォワードモデルも同じ問題を解けていないことだ。3D Gaussian を予測して新規視点へ描画する仕組み自体は既にあるのに、多くの手法は RGB（見た目）の描画損失で学習するため、幾何の精度は土台の幾何モデルよりむしろ悪化する。著者たちはこれを「幾何の忘却」と呼び、Table 1 で裏付けている。つまり「3D表現を持てば隠れた面も出てくる」わけではなく、何で監督するかが決定的だ、というのが出発点である。</p>
+<h3 id="_3">何を提案したのか</h3>
+<p>提案は驚くほど小さな変更である。</p>
+<ol>
+<li><strong>土台は凍結</strong>: MapAnything のエンコーダ（DINOv2 ViT-G）と多視点 Transformer は凍結し、既存の予測ヘッド（深度・姿勢・尺度）だけを小さな学習率で微調整する。</li>
+<li><strong>Gaussian ヘッドを追加</strong>: 既存の密予測デコーダに畳み込み分岐を並列に足し、ピクセルごとに3D Gaussian のスケール・回転（四元数）・不透明度を予測する。中心は既存の深度予測を逆投影して初期化する。RGB は予測しない。幾何だけに絞るのが意図的な設計である。</li>
+<li><strong>教師信号を描画深度に置き換える</strong>: ピクセルごとの深度回帰損失は一切使わない。予測した Gaussian 群を、入力 $N=4$ 視点と、学習時にだけ用意する近傍の保留 $K=4$ 視点へ微分可能に描画し、正解深度と比較する（log 空間の深度損失＋勾配マッチング）。保留視点は、ピクセルの80%以上が入力視点のどこかで見えているものに限る。「少しだけ先」の幾何を監督する設定である。</li>
+<li><strong>推論はほぼ元のまま</strong>: 保留視点は学習時だけの仕掛けで、推論時は入力画像から Gaussian を1回予測するだけ。追加コストはほぼゼロとされる。</li>
+</ol>
+<p>鍵は1対1対応を外すことにある。従来は「このピクセルの深度はこれ」と個別に縛られていた予測が、描画を通して集合として評価されるようになると、個々の Gaussian は見えている面から離れて、保留視点で必要になる遮蔽部の位置へ移動できるようになる。著者たちの言い方では、微分可能描画は「$N$ 視点の予測を $N+K$ 視点分あるかのように安価にスケールさせる」仕組みである。</p>
+<h3 id="_4">なぜ効くのか</h3>
+<p>直感は、「見えていない面を予測せよ」と直接命じるのではなく、「少し横から見たときの深度が合うように置け」と命じる点にある。保留視点の深度が合うためには、入力視点では遮蔽されていた面の位置に、実際に Gaussian が存在しなければならない。だから勾配が Gaussian を裏側へ引っ張る。しかも80%共可視という制約により、求められるのは完全な想像ではなく「観測のすぐ先への外挿」で、凍結したバックボーンが既に持っている幾何の事前知識が効く範囲に収まる。</p>
+<p>逆に RGB 監督が幾何を壊すのは、見た目の再現に容量が割かれ、深度の正確さと無関係な方向へ Gaussian が動くため、という説明である。MapSplat は深度だけを監督することで、この競合を避けている。付録の ablation では、Transformer やエンコーダまで解凍すると平均 rel が0.12から0.15、0.17へ悪化しており、「凍結した事前知識を、教師信号の変更だけで引き出す」という構図が支持されている。</p>
+<h3 id="_5">結果の読み方</h3>
+<p>評価の設計自体も読みどころである。従来の新規視点評価は、目標画像も入力して姿勢を推定し直す2回推論が主流で、幾何の良さと姿勢推定の良さが混ざる。本論文は、入力視点だけで1回予測し、正解姿勢で保留視点へ描画する単一パス評価を採用し、ピクセルを「共可視（入力のどこかで見えている）」と「非共可視（どこでも見えていない）」に分けて報告する。非共可視が2.6D補完の直接のテストになる。</p>
+<ul>
+<li><strong>非共可視ピクセル（Table 1、3データセット平均）</strong>: MapAnything は rel 0.95、inlier（$\tau$、誤差3%以内）0.9%とほぼ全滅するのに対し、MapSplat は rel 0.37（61%減）、$\tau$ 22.5%（約25倍）。幾何予測器は軒並み rel 0.8以上・$\tau$ 2%以下で、「教師信号がない場所は、土台がどれだけ強くても出てこない」ことがはっきりする。</li>
+<li><strong>共可視ピクセル</strong>: MapSplat は rel 0.11で土台の0.13より良く、見えている面を犠牲にしていない。新規視点からの描画監督が、多視点整合性をむしろ高めていると読める。</li>
+<li><strong>学習ドメイン内では遮蔽がほぼ消える</strong>: ScanNet++V2 では非共可視 rel 0.11が共可視0.09に迫る。一方、屋外 ETH3D（非共可視 rel 0.48）と合成 TartanAirV2（0.51）ではまだ誤差が大きい。室内1データセット・10K iteration の小規模学習からのゼロショット転移としては強いが、転移先の完成度は別問題である。</li>
+<li><strong>視点数の汎化</strong>: $N=4$ で学習し、推論時に2〜16視点へ変えても性能が保たれる。Gaussian 系ベースラインは視点を増やしても改善しない、という対比も示されている。</li>
+<li><strong>アブストラクトの「24%改善」</strong>は新規領域深度推定の総合的な改善として提示されている。Table 1 の非共可視の数字（rel 61%減）とは集計の切り方が違うので、両者を混同しない方がよい。</li>
+</ul>
+<h3 id="_6">注意点・限界</h3>
+<ul>
+<li><strong>「見えない面」と言っても、すぐ先まで</strong>: 学習時の保留視点は80%以上共可視に限られる。共可視性が大きく下がると課題は判別的推論から生成（想像）に移り、本手法の設計範囲外だと著者たち自身が明記している。完全な裏側や、部屋の反対側を当てる話ではない。</li>
+<li><strong>評価側の共可視性も緩い</strong>: ETH3D は LiDAR 深度が疎（約20%のピクセル）なため評価の共可視閾値が18%まで、TartanAirV2 は70%まで緩められている。補完した Gaussian が共可視領域を遮って悪化させる例（TartanAirV2 の $\tau$ 27.6%対土台35.0%）も報告されている。</li>
+<li><strong>屋外と空の問題</strong>: 室内のみの学習のため、空のような低信頼度領域の深度がそのまま3D化され、ETH3D の誤差を押し上げている。実尺度の推定自体が屋外では不良設定である点も残る。</li>
+<li><strong>Gaussian 数は線形に増える</strong>: 出力は $N \cdot H \cdot W$ 個で、視点が多いと重複が増える。枝刈りや voxel 化は本論文の範囲外とされている。</li>
+<li><strong>幾何のみ・単一バックボーンでの実証</strong>: RGB は予測せず、実証は MapAnything 上のみ。「任意の幾何モデルに適用可能」は設計上の主張で、他バックボーンでの確認は今後である。大規模学習で解凍した場合の挙動も未検証。</li>
+<li><strong>査読前のプレプリント</strong>: 2026-12-15投稿の arXiv v1。コードとモデルの公開が予告されている。</li>
+</ul>
+<p>総じて、「モデルの能力不足だと思っていた限界が、実は教師信号の設計だった」という切り口が一番の持ち帰りだと思う。ひろゆきの行動認識でも、評価データの作り方や監督の与え方でモデルの振る舞いが変わる場面は多いはずで、「何を損失に入れるか＝何を予測させるか」という見方はそのまま転用できる。しかも既存モデルを凍結したまま後付けできる形なので、実務への示唆としても現実的である。</p>
+<h2 id="_7">深掘り候補</h2>
+<p>気になったら「深掘り候補」と言ってください。5日シリーズへの組み込みはしません。</p>
+<div class="point">このページは生成物です。直すときは <a href="2026-12-18.md">2026-12-18.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

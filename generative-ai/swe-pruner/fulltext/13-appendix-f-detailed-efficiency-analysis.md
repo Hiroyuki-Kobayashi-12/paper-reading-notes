@@ -12,7 +12,7 @@
 
 Table 6: Average TTFT (ms) for different models and input lengths. SWE-Pruner maintains consistently low latency across all sequence lengths.
 
-![Table 6 切り抜き](../images/table6.png)
+![Table 6 切り抜き](../images/table6.svg)
 
 To complement the efficiency analysis in Section 5.3, we provide detailed first token latency measurements across different models and input lengths. Table 6 presents a comprehensive comparison demonstrating how SWE-Pruner maintains stable and low latency across various sequence lengths compared to larger generative models.
 
@@ -30,7 +30,7 @@ The latency analysis reveals critical insights for practical agent deployments. 
 
 表6：異なるモデルと入力長に対する平均TTFT（ms）。SWE-Prunerはすべての系列長にわたって一貫して低いレイテンシを維持する。列見出しは入力長である。
 
-![Table 6 切り抜き](../images/table6.png)
+![Table 6 切り抜き](../images/table6.svg)
 
 5.3節の効率分析を補完するため、異なるモデルと入力長にわたる詳細な初回トークンレイテンシの測定値を提供する。表6は、より大きな生成モデルと比較して、SWE-Prunerがさまざまな系列長にわたって安定した低いレイテンシを維持することを示す包括的な比較を提示する。
 

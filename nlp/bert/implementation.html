@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BERT — 実装の観点のまとめ（初版） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../index.html">paper-reading-notes 本棚</a> ／ nlp / bert</nav>
+<h1>BERT — 実装の観点のまとめ（初版）</h1>
+<p>implementation.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#bert">BERT — 実装の観点のまとめ（初版）</a><ul>
+<li><a href="#_1">公式実装</a></li>
+<li><a href="#_2">再現するときの要点</a><ul>
+<li><a href="#23">2ステップの枠組み（§3）</a></li>
+<li><a href="#3">モデルアーキテクチャ（§3）</a></li>
+<li><a href="#3figure-2">入力表現（§3、Figure 2）</a></li>
+<li><a href="#31">事前学習タスク（§3.1）</a></li>
+</ul>
+</li>
+<li><a href="#_3">データと前処理</a><ul>
+<li><a href="#31_1">事前学習コーパス（§3.1）</a></li>
+</ul>
+</li>
+<li><a href="#a2a3">主要ハイパーパラメータと実験設定（付録A.2〜A.3）</a><ul>
+<li><a href="#_4">事前学習</a></li>
+<li><a href="#_5">ファインチューニング</a></li>
+</ul>
+</li>
+<li><a href="#5c">アブレーションの知見（§5、付録C）</a><ul>
+<li><a href="#table-5678">何がどれだけ効いたか（Table 5・6・7・8）</a></li>
+<li><a href="#53">特徴量ベースで使う場合の手順（§5.3）</a></li>
+</ul>
+</li>
+<li><a href="#4day-4">実験結果の要点（§4、Day 4 参照）</a></li>
+<li><a href="#45a2c">限界と注意点（§4、§5、付録A.2、付録C）</a></li>
+<li><a href="#_6">つまずきどころ</a></li>
+<li><a href="#_7">根拠にした章</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="bert">BERT — 実装の観点のまとめ（初版）</h1>
+<p><strong>論文：</strong> BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding（Devlin et al., arXiv:1810.04805）
+<strong>状態：</strong> 完成版（Day 5・2026-12-09 時点）。初版（Day 3）から §5・§6・付録 C の知見と Day 4 の実験結果を反映して更新。
+<strong>根拠：</strong> 各項目の出典は <code>fulltext/</code> の対訳ファイルにリンクする。数値はすべて論文原文と照合済み。</p>
+<h2 id="_1">公式実装</h2>
+<ul>
+<li><strong>公式リポジトリ：</strong> https://github.com/google-research/bert — TensorFlow コードと事前学習済みモデル。実在を 2026-12-07 に確認済み（公開アーカイブ、Stars 40013、Apache-2.0 ライセンス）。</li>
+<li>主要スクリプト：<code>create_pretraining_data.py</code>（事前学習データ生成）、<code>run_pretraining.py</code>（事前学習）、<code>run_classifier.py</code>（分類タスクのファインチューニング）、<code>run_squad.py</code>（SQuAD）、<code>modeling.py</code>（モデル定義）、<code>tokenization.py</code>（WordPiece トークナイザ）、<code>optimization.py</code>（Adam＋ウォームアップ＋線形減衰）、<code>extract_features.py</code>（特徴量抽出）。</li>
+<li>参照：<a href="https://arxiv.org/abs/1810.04805">arXiv:1810.04805</a></li>
+</ul>
+<h2 id="_2">再現するときの要点</h2>
+<h3 id="23">2ステップの枠組み（<a href="fulltext/03-bert.html">§3</a>）</h3>
+<ol>
+<li><strong>事前学習</strong>：ラベルなしデータで MLM＋NSP の2タスクを訓練する。</li>
+<li><strong>ファインチューニング</strong>：事前学習済みパラメータで初期化し、タスク固有の入出力だけ差し替えて全パラメータをエンドツーエンドで調整する。出力層を除いてアーキテクチャは同一。</li>
+</ol>
+<h3 id="3">モデルアーキテクチャ（<a href="fulltext/03-bert.html">§3</a>）</h3>
+<ul>
+<li>多層双方向 Transformer エンコーダ（Vaswani et al. 2017、tensor2tensor 実装に基づく）。</li>
+<li>記号：層数 $L$、隠れサイズ $H$、ヘッド数 $A$。フィードフォワード／フィルタサイズは $4H$。</li>
+<li>BERT_BASE：L=12, H=768, A=12、110M パラメータ。BERT_LARGE：L=24, H=1024, A=16、340M パラメータ。</li>
+<li>GPT との決定的な差は双方向自己注意（GPT は左向きのみの制約付き自己注意）。BASE は GPT と同じモデルサイズになるよう選ばれた。</li>
+</ul>
+<h3 id="3figure-2">入力表現（<a href="fulltext/03-bert.html">§3</a>、Figure 2）</h3>
+<ul>
+<li>WordPiece 埋め込み、語彙 30,000。</li>
+<li>各トークンの入力 = トークン埋め込み ＋ セグメント埋め込み ＋ 位置埋め込みの和。</li>
+<li>すべての系列の先頭に [CLS]（その最終隠れ状態 $C \in \mathbb{R}^{H}$ が分類用の集約表現）。文ペアは [SEP] で区切り、文 A／B をセグメント埋め込みで区別。</li>
+<li>トークンレベルのタスクには各トークンの最終隠れ状態 $T_i \in \mathbb{R}^{H}$、分類には $C$ を出力層へ。</li>
+</ul>
+<h3 id="31">事前学習タスク（<a href="fulltext/03-bert.html">§3.1</a>）</h3>
+<p><strong>MLM（Masked LM）：</strong>
+- 各系列の WordPiece トークンの 15% をランダムにマスクして予測する。マスクされた単語だけを予測し、入力全体は再構成しない。
+- 選ばれたトークンは 80% [MASK]／10% ランダムなトークン／10% そのままに置換する。$T_i$ をクロスエントロピー損失で元のトークンを予測するために用いる。
+- 双方向の条件付けでは各単語が間接的に「自分自身を見る」ため、通常の言語モデルでは双方向にできない。マスクがこの問題を回避する。
+- 具体例（<a href="fulltext/07-appendix-a-additional-details.html">付録A.1</a>）：<em>my dog is hairy</em> の 4番目のトークン <em>hairy</em> を選んだ場合、80% で <em>my dog is [MASK]</em>、10% で <em>my dog is apple</em>、10% で <em>my dog is hairy</em> のまま。ランダム置換は全トークンの 1.5%（15% のうち 10%）に過ぎない。</p>
+<p><strong>NSP（Next Sentence Prediction）：</strong>
+- 文 B が文 A の実際の次文（IsNext）かランダムな文（NotNext）かを 50% ずつで二値予測する。$C$ を使う。
+- 最終モデルの NSP 精度は 97%–98%。
+- 注意：$C$ は NSP で訓練されたため、ファインチューニングなしでは意味のある文表現ではない。</p>
+<h2 id="_3">データと前処理</h2>
+<h3 id="31_1">事前学習コーパス（<a href="fulltext/03-bert.html">§3.1</a>）</h3>
+<ul>
+<li>BooksCorpus（800M単語）と英語 Wikipedia（2,500M単語）。合計 33億単語。</li>
+<li>Wikipedia はテキストの文章のみを抽出し、リスト・表・ヘッダーは無視する。</li>
+<li><strong>文書レベルコーパスが必須</strong>：シャッフルされた文レベルのコーパス（Billion Word Benchmark など）では「次の文」という概念が存在せず、NSP の学習信号が作れない。</li>
+<li>訓練入力の生成（<a href="fulltext/07-appendix-a-additional-details.html">付録A.2</a>）：コーパスから2つのテキスト区間をサンプリングし、合計長が 512トークン以下になるようにする。最初の文に A 埋め込み、2番目に B 埋め込み。LM のマスキングは WordPiece トークン化の後に一様なマスキング率 15% で適用し、部分的なワードピースへの特別な配慮はしない。</li>
+</ul>
+<h2 id="a2a3">主要ハイパーパラメータと実験設定（<a href="fulltext/07-appendix-a-additional-details.html">付録A.2〜A.3</a>）</h2>
+<h3 id="_4">事前学習</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>バッチサイズ</td>
+<td>256列（256 × 512トークン = 128,000トークン/バッチ）</td>
+</tr>
+<tr>
+<td>ステップ数</td>
+<td>1,000,000ステップ（33億単語コーパスの約40エポック）</td>
+</tr>
+<tr>
+<td>オプティマイザ</td>
+<td>Adam（学習率 1e-4、$\beta_1$=0.9、$\beta_2$=0.999、L2重み減衰 0.01、最初の10,000ステップでウォームアップ＋線形減衰）</td>
+</tr>
+<tr>
+<td>ドロップアウト</td>
+<td>0.1（すべての層）</td>
+</tr>
+<tr>
+<td>活性化</td>
+<td>gelu（標準の relu ではなく、GPT に従う）</td>
+</tr>
+<tr>
+<td>損失</td>
+<td>平均 MLM 尤度と平均 NSP 尤度の和</td>
+</tr>
+<tr>
+<td>計算資源</td>
+<td>BASE：Pod構成の4台の Cloud TPU（16チップ）、LARGE：16台の Cloud TPU（64チップ）、各4日</td>
+</tr>
+<tr>
+<td>列長の工夫</td>
+<td>ステップの90%は列長128で事前学習し、残り10%を列長512で訓練して位置埋め込みを学習する（注意は列長に対して二乗のため）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_5">ファインチューニング</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>バッチサイズ</td>
+<td>16, 32</td>
+</tr>
+<tr>
+<td>学習率（Adam）</td>
+<td>5e-5, 3e-5, 2e-5</td>
+</tr>
+<tr>
+<td>エポック数</td>
+<td>2, 3, 4</td>
+</tr>
+<tr>
+<td>ドロップアウト</td>
+<td>常に 0.1</td>
+</tr>
+<tr>
+<td>再現コスト</td>
+<td>論文のすべての結果は、同じ事前学習済みモデルから単一 Cloud TPU で最大1時間、GPU で数時間で再現可能。SQuAD モデルは単一 Cloud TPU で約30分で Dev F1 91.0%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>ファインチューニングの最適値はタスク固有だが、上記の範囲で網羅的探索を行い、開発セットで最良のモデルを選ぶのが合理的。100k件以上の大規模データセットはハイパーパラメータの選択に鈍感。</li>
+<li>タスク固有モデルは BERT に追加の出力層を1つ組み込むだけで形成され、ゼロから学習するパラメータは最小限（<a href="fulltext/07-appendix-a-additional-details.html">付録A.5</a>、Figure 4）。</li>
+</ul>
+<h2 id="5c">アブレーションの知見（<a href="fulltext/05-ablation-studies.html">§5</a>、<a href="fulltext/09-appendix-c-additional-ablations.html">付録C</a>）</h2>
+<h3 id="table-5678">何がどれだけ効いたか（Table 5・6・7・8）</h3>
+<table>
+<thead>
+<tr>
+<th>切り分け</th>
+<th>結果（Dev）</th>
+<th>実装への示唆</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NSP を外す（No NSP）</td>
+<td>QNLI 88.4→84.9、SQuAD 88.5→87.9、MNLI-m 84.4→83.9。MRPC・SST-2 はほぼ不変</td>
+<td>NSP は文ペアタスク（QNLI・SQuAD・SWAG）で効く。単文タスクには寄与が小さい</td>
+</tr>
+<tr>
+<td>双方向性を外す（LTR &amp; No NSP）</td>
+<td>MRPC 86.7→77.5、SQuAD 88.5→77.8 と大きく低下</td>
+<td>双方向性が最大の源泉。後付けの BiLSTM（SQuAD 84.9）でも追いつけない</td>
+</tr>
+<tr>
+<td>モデルサイズ拡大（Table 6）</td>
+<td>L=3→L=24 で MNLI-m 77.9→86.6 と単調改善。MRPC（3,600例）でも改善</td>
+<td>十分な事前学習を前提に、大きいモデルは小さいタスクでも効く。追加パラメータが最小限だから過学習しにくい</td>
+</tr>
+<tr>
+<td>特徴量ベース（Table 7）</td>
+<td>CoNLL-2003 NER：上位4層の連結 Dev F1 96.1、全体ファインチューニング 96.6 に 0.3 F1 差</td>
+<td>最終層が最良とは限らない（Last Hidden 94.9 ＜ Second-to-Last 95.6）。特徴量として使う場合は上位4層の連結を試す</td>
+</tr>
+<tr>
+<td>訓練ステップ数（付録C.1、Figure 5）</td>
+<td>1M ステップは 500k ステップ比で MNLI にほぼ +1.0%</td>
+<td>ステップ数をケチらない。MLM は LTR より収束がわずかに遅いが絶対精度ではほぼ最初から上回る</td>
+</tr>
+<tr>
+<td>マスキング配分（付録C.2、Table 8）</td>
+<td>ファインチューニングは配分に驚くほど頑健（MNLI 83.6〜84.4）。Mask 100% は特徴量ベース NER で 94.9→94.0 へ低下</td>
+<td>80/10/10 の混合戦略を守る。特徴量として使う場合は特に重要</td>
+</tr>
+</tbody>
+</table>
+<h3 id="53">特徴量ベースで使う場合の手順（<a href="fulltext/05-ablation-studies.html">§5.3</a>）</h3>
+<ul>
+<li>BERT のパラメータを一切ファインチューニングせず、1つ以上の層から活性を抽出する。</li>
+<li>トークンレベルのタスクでは最初のサブトークンの表現を分類器への入力にする（NER では CRF 層なしでも可）。</li>
+<li>上位4層の連結（Concat Last Four Hidden）が最良。埋め込み層だけ（91.0）では大きく落ちる。</li>
+<li>利点：タスク固有のアーキテクチャが必要な場合に使える。訓練データの表現を一度だけ事前計算し、その上で安価なモデルで多くの実験ができる。</li>
+</ul>
+<h2 id="4day-4">実験結果の要点（<a href="fulltext/04-experiments.html">§4</a>、Day 4 参照）</h2>
+<ul>
+<li>GLUE：BERT$_{\textsc{LARGE}}$ は Average 82.1、公式スコア 80.5（GPT は 72.8）。データの少ない CoLA・RTE での伸びが特に大きい。</li>
+<li>SQuAD v1.1：最良構成（LARGE, Ens.+TriviaQA）は Test EM 87.4 / F1 93.2。単一モデルでも最上位アンサンブルを上回る。TriviaQA なしでも 0.1–0.4 F1 しか失わない。</li>
+<li>SQuAD v2.0：LARGE（Single）は Test EM 80.0 / F1 83.1（従来最良比 +5.1 F1）。ただし人間の 89.5 には届かない。</li>
+<li>SWAG：LARGE は Test 86.3 で ESIM+ELMo を +27.1%、GPT を 8.3% 上回り、人間の専門家（85.0）をも上回る。</li>
+</ul>
+<h2 id="45a2c">限界と注意点（<a href="fulltext/04-experiments.html">§4</a>、<a href="fulltext/05-ablation-studies.html">§5</a>、<a href="fulltext/07-appendix-a-additional-details.html">付録A.2</a>、<a href="fulltext/09-appendix-c-additional-ablations.html">付録C</a>）</h2>
+<ul>
+<li><strong>SQuAD v2.0 では人間に届かない。</strong>「答えがない」判断が残る。Test F1 83.1 に対し人間は 89.5。</li>
+<li><strong>LARGE のファインチューニングは小さいデータセットで不安定。</strong>ランダムリスタートを数回実行し、Dev セットで最良のモデルを選ぶ運用が前提（<a href="fulltext/04-experiments.html">§4.1</a>）。1回の実行で論文の数値が出るとは限らない。</li>
+<li><strong>系列長は最大 512 トークン。</strong>90% のステップは列長 128、残り 10% を 512 で訓練。長い文書は分割などの工夫が別途必要。</li>
+<li><strong>[MASK] のミスマッチは完全には解消されていない。</strong>80/10/10 で緩和されるが、特徴量ベースでは差が出る（付録 C.2）。</li>
+<li><strong>NSP の効果は文ペアタスクに限られる。</strong>単文タスクでは寄与が小さい（§5.1）。</li>
+</ul>
+<h2 id="_6">つまずきどころ</h2>
+<ol>
+<li><strong>MLM は全トークンの 15% しか予測しない。</strong> 標準的な言語モデル（すべてのトークンを予測）より収束はわずかに遅い（<a href="fulltext/09-appendix-c-additional-ablations.html">付録C.1</a> で実証）。ただし経験的な改善が増加した訓練コストをはるかに上回る。ステップ数をケチらないこと。</li>
+<li><strong>[MASK] のミスマッチを 80/10/10 で緩和すること。</strong> 選ばれたトークンを常に [MASK] にすると、ファインチューニング時に [MASK] が現れないミスマッチが大きくなる。10% のランダム置換と 10% の「そのまま」が、すべてのトークンの文脈表現を保持させる仕組み。</li>
+<li><strong>$C$ を汎用の文表現として扱わないこと。</strong> $C$ は NSP で訓練されたベクトルで、ファインチューニングなしでは意味のある文表現ではない。特徴量として使う場合はファインチューニングするか、トークン表現 $T_i$ の活用を検討する。</li>
+<li><strong>文書レベルコーパスを使うこと。</strong> 文をシャッフルしたコーパスでは NSP が成立しない。長い連続列が取れるコーパスを選ぶ。</li>
+<li><strong>列長は 90% を 128、残り 10% を 512 で。</strong> 注意が列長に対して二乗のため、最初から 512 で訓練すると不釣り合いに高価になる。</li>
+<li><strong>GPT との比較では設計の違いに注意。</strong> GPT は BooksCorpus のみ、[SEP]／[CLS] はファインチューニング時にのみ導入、バッチ 32,000単語、ファインチューニング学習率は全タスク 5e-5。BERT は Wikipedia を追加、[SEP]／[CLS]／文 A・B 埋め込みを事前学習で学ぶ、バッチ 128,000単語、タスク固有の学習率。改善の主因は双方向性と2つの事前学習タスクだと §5.1 のアブレーションで分離して示されている。</li>
+<li><strong>LARGE のファインチューニングは小さいデータセットで不安定。</strong>ランダムリスタートを数回実行し、Dev セットで最良のモデルを選ぶ運用が前提（<a href="fulltext/04-experiments.html">§4.1</a>）。1回の実行で論文の数値が出るとは限らない。</li>
+<li><strong>特徴量として使う場合、最終層が最良とは限らない。</strong>CoNLL-2003 NER では上位4層の連結（Dev F1 96.1）が最良で、最終層だけ（94.9）より良い。最後から2番目の層（95.6）も最終層を上回る（<a href="fulltext/05-ablation-studies.html">§5.3</a>）。</li>
+<li><strong>事前学習のステップ数をケチらないこと。</strong>1M ステップは 500k ステップ比で MNLI にほぼ +1.0%（<a href="fulltext/09-appendix-c-additional-ablations.html">付録C.1</a>）。MLM は 15% しか予測しないため収束がわずかに遅い。</li>
+<li><strong>系列長は最大 512 トークン。</strong>90% のステップは列長 128、残り 10% を 512 で訓練する。長い文書は分割などの工夫が別途必要（<a href="fulltext/07-appendix-a-additional-details.html">付録A.2</a>）。</li>
+</ol>
+<h2 id="_7">根拠にした章</h2>
+<ul>
+<li><a href="fulltext/03-bert.html">§3 BERT</a> — 2ステップの枠組み、統一アーキテクチャ、モデルサイズ、入力表現、MLM、NSP、事前学習データ、ファインチューニング</li>
+<li><a href="fulltext/07-appendix-a-additional-details.html">Appendix A. Additional Details for BERT</a> — マスキング手続きの具体例、事前学習・ファインチューニングのハイパーパラメータ、GPT との比較</li>
+<li><a href="fulltext/08-appendix-b-experimental-setup.html">Appendix B. Detailed Experimental Setup</a> — GLUE の9データセットの定義（Day 4 以降で使用）</li>
+<li><a href="fulltext/05-ablation-studies.html">§5 Ablation Studies</a> — Table 5（事前学習タスクの効果）、Table 6（モデルサイズの効果）、Table 7（特徴量ベースのアプローチ）</li>
+<li><a href="fulltext/06-conclusion.html">§6 Conclusion</a> — 深い双方向アーキテクチャへの一般化が主要な貢献</li>
+<li><a href="fulltext/09-appendix-c-additional-ablations.html">Appendix C. Additional Ablation Studies</a> — C.1 訓練ステップ数の効果（Figure 5）、C.2 マスキング手続きのアブレーション（Table 8）</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="implementation.md">implementation.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

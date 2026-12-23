@@ -43,7 +43,7 @@ As side benefit, self-attention could yield more interpretable models. We inspec
 
 **表1（Table 1）：異なる層タイプにおける、最大経路長、層あたりの計算量、逐次演算の最小回数。$n$ は系列長、$d$ は表現次元、$k$ は畳み込みのカーネルサイズ、$r$ は制限付き自己注意における近傍のサイズである。**
 
-![Table 1 切り抜き](../images/table1.png)
+![Table 1 切り抜き](../images/table1.svg)
 
 （表の数値は原文（English）の Table 1 を参照。自己注意は計算量 $O(n^{2}\cdot d)$、逐次演算 $O(1)$、最大経路長 $O(1)$。回帰層は $O(n\cdot d^{2})$、$O(n)$、$O(n)$。畳み込み層は $O(k\cdot n\cdot d^{2})$、$O(1)$、$O(log_{k}(n))$。制限付き自己注意は $O(r\cdot n\cdot d)$、$O(1)$、$O(n/r)$。）
 

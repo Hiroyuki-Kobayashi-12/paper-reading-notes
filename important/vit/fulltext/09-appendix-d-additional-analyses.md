@@ -35,13 +35,13 @@ Table 7: Fine-tuning ResNet models pre-trained with Adam and SGD.
 
 Figure 8: Scaling different model dimensions of the Vision Transformer.
 
-![Figure 8 切り抜き](../images/fig8.png)
+![Figure 8 切り抜き](../images/fig8.svg)
 
 We ran ablations on scaling different dimensions of the Transformer architecture to find out which are best suited for scaling to very large models. Figure 8 shows 5-shot performance on ImageNet for different configurations. All configurations are based on a ViT model with $8$ layers, $D=1024$, $D_{MLP}=2048$ and a patch size of $32$, the intersection of all lines. We can see that scaling the depth results in the biggest improvements which are clearly visible up until 64 layers. However, diminishing returns are already visible after 16 layers. Interestingly, scaling the width of the network seems to result in the smallest changes. Decreasing the patch size and thus increasing the effective sequence length shows surprisingly robust improvements without introducing parameters. These findings suggest that compute might be a better predictor of performance than the number of parameters, and that scaling should emphasize depth over width if any. Overall, we find that scaling all dimensions proportionally results in robust improvements.
 
 Figure 9: Comparison of class-token and global average pooling classifiers. Both work similarly well, but require different learning-rates.
 
-![Figure 9 切り抜き](../images/fig9.png)
+![Figure 9 切り抜き](../images/fig9.svg)
 
 ### D.3 Head Type and class token
 
@@ -73,7 +73,7 @@ Table 8: Results of the ablation study on positional embeddings with ViT-B/16 mo
 
 Figure 10: Position embeddings of models trained with different hyperparameters.
 
-![Figure 10 切り抜き](../images/fig10.png)
+![Figure 10 切り抜き](../images/fig10.svg)
 
 In addition to different ways of encoding spatial information, we also tried different ways of incorporating this information in our model. For the 1-dimensional and 2-dimensional positional embeddings, we tried three different cases: (1) add positional embeddings to the inputs right after the stem of them model and before feeding the inputs to the Transformer encoder (default across all other experiments in this paper); (2) learn and add positional embeddings to the inputs at the beginning of each layer; (3) add a learned positional embeddings to the inputs at the beginning of each layer (shared between layers).
 
@@ -83,7 +83,7 @@ Even so, the specific pattern of position embedding similarity learned by the ne
 
 Figure 11: Size of attended area by head and network depth. Attention distance was computed for 128 example images by averaging the distance between the query pixel and all other pixels, weighted by the attention weight. Each dot shows the mean attention distance across images for one of 16 heads at one layer. Image width is 224 pixels.
 
-![Figure 11 切り抜き](../images/fig11.png)
+![Figure 11 切り抜き](../images/fig11.svg)
 
 ### D.5 Empirical Computational Costs
 
@@ -107,7 +107,7 @@ Figure 12: Left: Real wall-clock timings of various architectures across input s
 
 Right: Largest per-core batch-size fitting on device with various architectures across input sizes. ViT models are clearly more memory-efficient.
 
-![Figure 12 切り抜き](../images/fig12.png)
+![Figure 12 切り抜き](../images/fig12.svg)
 
 ### D.6 Axial Attention
 
@@ -125,7 +125,7 @@ Moreover, we have modified ViT to process inputs in the 2-dimensional shape, ins
 
 Figure 13: Performance of Axial-Attention based models, in terms of top-1 accuracy on ImageNet 5-shot linear, versus their speed in terms of number of FLOPs (left) and inference time (left).
 
-![Figure 13 切り抜き](../images/fig13.png)
+![Figure 13 切り抜き](../images/fig13.svg)
 
 Figure 13, present the performance of Axial ResNet, Axial-ViT-B/32 and Axial-ViT-B/16 on ImageNet 5shot linear, when pretrained on JFT dataset, verses the pretraining compute, both in terms of number of FLOPs and inference time (example per seconds). As we can see, both Axial-ViT-B/32 and Axial-ViT-B/16 do better than their ViT-B counterpart in terms of performance, but it comes at the cost of more compute. This is because in Axial-ViT models, each Transformer block with global self-attention is replaced by two Axial Transformer blocks, one with row and one with column self-attention and although the sequence length that self-attention operates on is smaller in axial case, there is a extra MLP per Axial-ViT block.
 
@@ -141,7 +141,7 @@ To compute maps of the attention from the output token to the input space (Figur
 
 Figure 14: Further example attention maps as in Figure 6 (random selection).
 
-![Figure 14 切り抜き](../images/fig14.png)
+![Figure 14 切り抜き](../images/fig14.svg)
 
 ### D.9 ObjectNet Results
 
@@ -181,19 +181,19 @@ Adamによる事前学習は、ほとんどのデータセットと平均でSGD�
 
 表7：AdamとSGDで事前学習したResNetモデルのファインチューニング。
 
-![Table 7 切り抜き](../images/table7.png)
+![Table 7 切り抜き](../images/table7.svg)
 
 ### D.2 Transformerの形状
 
 図8：Vision Transformerの異なるモデル次元のスケーリング。
 
-![Figure 8 切り抜き](../images/fig8.png)
+![Figure 8 切り抜き](../images/fig8.svg)
 
 どの次元が非常に大きなモデルへのスケーリングに最も適しているかを見つけるため、Transformerアーキテクチャの異なる次元をスケーリングするアブレーションを実行した。図8は、異なる構成におけるImageNetの5-shot性能を示す。すべての構成は、8層、$D=1024$、$D_{MLP}=2048$、パッチサイズ32のViTモデルに基づいており、これがすべての線の交点である。深さをスケーリングすると最大の改善が得られ、それは64層まで明確に見えることが分かる。しかし、16層の後ではすでに収穫逓減が見える。興味深いことに、ネットワークの幅をスケーリングすると最小の変化しか生じないようである。パッチサイズを小さくし、それによって実効的な系列長を増やすことは、パラメータを導入することなく、驚くほど堅牢な改善を示す。これらの知見は、計算量がパラメータ数よりも性能の良い予測子かもしれないこと、そしてスケーリングは、どちらかといえば幅よりも深さを重視すべきであることを示唆する。全体として、すべての次元を比例してスケーリングすると堅牢な改善が得られることが分かった。
 
 図9：クラストークン分類器と大域平均プーリング分類器の比較。どちらも同様によく機能するが、異なる学習率を必要とする。
 
-![Figure 9 切り抜き](../images/fig9.png)
+![Figure 9 切り抜き](../images/fig9.svg)
 
 ### D.3 ヘッドの種類とクラストークン
 
@@ -216,11 +216,11 @@ Adamによる事前学習は、ほとんどのデータセットと平均でSGD�
 
 表8：ImageNet 5-shot linearで評価したViT-B/16モデルによる位置埋め込みのアブレーション研究の結果。
 
-![Table 8 切り抜き](../images/table8.png)
+![Table 8 切り抜き](../images/table8.svg)
 
 図10：異なるハイパーパラメータで学習したモデルの位置埋め込み。
 
-![Figure 10 切り抜き](../images/fig10.png)
+![Figure 10 切り抜き](../images/fig10.svg)
 
 空間情報を符号化する異なる方法に加えて、この情報をモデルに組み込む異なる方法も試した。1次元および2次元位置埋め込みについて、3つの異なるケースを試した。(1) モデルのstemの直後、入力をTransformerエンコーダに与える前に、入力に位置埋め込みを加える（本論文の他のすべての実験におけるデフォルト）。(2) 各層の開始時に位置埋め込みを学習して入力に加える。(3) 各層の開始時に、学習された位置埋め込みを入力に加える（層間で共有）。
 
@@ -230,7 +230,7 @@ Adamによる事前学習は、ほとんどのデータセットと平均でSGD�
 
 図11：ヘッドとネットワークの深さごとの、注意が向けられた領域のサイズ。attention距離は128枚の例画像について、クエリピクセルと他のすべてのピクセルの間の距離を、attention重みで重み付けして平均することにより計算した。各点は、1つの層における16個のヘッドのうち1つについて、画像全体で平均したattention距離を示す。画像の幅は224ピクセルである。
 
-![Figure 11 切り抜き](../images/fig11.png)
+![Figure 11 切り抜き](../images/fig11.svg)
 
 ### D.5 経験的な計算コスト
 
@@ -254,7 +254,7 @@ Adamによる事前学習は、ほとんどのデータセットと平均でSGD�
 
 右：さまざまな入力サイズにわたる、さまざまなアーキテクチャでデバイスに収まるコアあたりの最大バッチサイズ。ViTモデルは明らかにメモリ効率が良い。
 
-![Figure 12 切り抜き](../images/fig12.png)
+![Figure 12 切り抜き](../images/fig12.svg)
 
 ### D.6 Axial Attention
 
@@ -272,7 +272,7 @@ Axial Attention（Huang et al., 2020; Ho et al., 2019）は、多次元テンソ
 
 図13：ImageNet 5-shot linearにおけるtop-1精度の点での、Axial-Attentionに基づくモデルの性能と、FLOPs数（左）および推論時間（左）の点での速度との対比。
 
-![Figure 13 切り抜き](../images/fig13.png)
+![Figure 13 切り抜き](../images/fig13.svg)
 
 図13は、JFTデータセットで事前学習した場合の、ImageNet 5shot linearにおけるAxial ResNet、Axial-ViT-B/32、Axial-ViT-B/16の性能と、FLOPs数と推論時間（秒あたりの例数）の両方の点での事前学習計算量との対比を示す。分かるように、Axial-ViT-B/32とAxial-ViT-B/16はどちらも、性能の点では対応するViT-Bよりも優れているが、それはより多くの計算量を要する。これは、Axial-ViTモデルでは、大域self-attentionを持つ各Transformerブロックが、行self-attentionと列self-attentionを持つ2つのAxial Transformerブロックに置き換えられ、axialの場合にself-attentionが動作する系列長は小さいものの、Axial-ViTブロックごとに余分なMLPがあるためである。
 
@@ -288,7 +288,7 @@ ViTが画像全体にわたって情報を統合するためにself-attentionを
 
 図14：図6と同様の追加のattentionマップの例（ランダムな選択）。
 
-![Figure 14 切り抜き](../images/fig14.png)
+![Figure 14 切り抜き](../images/fig14.svg)
 
 ### D.9 ObjectNetの結果
 
@@ -300,7 +300,7 @@ Kolesnikov et al. (2020)の評価設定に従って、旗艦モデルのViT-H/14
 
 表9：タスク全体にわたるVTAB-1k性能の内訳。
 
-![Table 9 切り抜き](../images/table9.png)
+![Table 9 切り抜き](../images/table9.svg)
 
 ## 章まとめ
 

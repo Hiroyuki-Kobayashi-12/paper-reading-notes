@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ViT — 実装の観点のまとめ（完成版） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../index.html">paper-reading-notes 本棚</a> ／ important / vit</nav>
+<h1>ViT — 実装の観点のまとめ（完成版）</h1>
+<p>implementation.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#vit">ViT — 実装の観点のまとめ（完成版）</a><ul>
+<li><a href="#_1">公式実装</a></li>
+<li><a href="#_2">再現するときの要点</a><ul>
+<li><a href="#31">入力変換：パッチ埋め込み（§3.1）</a></li>
+<li><a href="#class-31">[class] トークンと位置埋め込み（§3.1）</a></li>
+<li><a href="#transformer-31a">Transformer エンコーダ（§3.1、付録A）</a></li>
+<li><a href="#3141">ハイブリッド構成（§3.1、§4.1）</a></li>
+<li><a href="#32">ファインチューニングと高解像度（§3.2）</a></li>
+</ul>
+</li>
+<li><a href="#41b">データと前処理（§4.1、付録B）</a></li>
+<li><a href="#_3">主要ハイパーパラメータ</a><ul>
+<li><a href="#table-141">モデル変種（Table 1、§4.1）</a></li>
+<li><a href="#41b_1">訓練・ファインチューニング（§4.1、付録B）</a></li>
+</ul>
+</li>
+<li><a href="#_4">つまずきどころ</a></li>
+<li><a href="#4c">実験結果から読む実装判断（§4、付録C）</a></li>
+<li><a href="#dd">付録Dの追加分析から（付録D）</a></li>
+<li><a href="#5">限界（§5）</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="vit">ViT — 実装の観点のまとめ（完成版）</h1>
+<p><strong>論文：</strong> An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale（Dosovitskiy et al., arXiv:2010.11929）
+<strong>状態：</strong> 完成版（Day 5・2026-12-22、§4.2〜§4.6 の実験結果、§5 の限界、付録C・D の追加分析を反映。初版は Day 3・2026-12-20）。
+<strong>根拠：</strong> 各項目の出典は <code>fulltext/</code> の対訳ファイルにリンクする。数値はすべて論文原文と照合済み。</p>
+<h2 id="_1">公式実装</h2>
+<ul>
+<li><strong>公式リポジトリ：</strong> https://github.com/google-research/vision_transformer — Abstract 脚注に明記。2026-12-18 に実在を確認済み。</li>
+<li>参照：<a href="https://arxiv.org/abs/2010.11929">arXiv:2010.11929</a></li>
+<li>再現の第一選択は公式リポジトリの事前学習済み重みとファインチューニング手順を使うこと。JFT-300M は社内データセットで公開されていないため、最良モデルの事前学習そのものは再現できない。公開データで再現する場合は ImageNet-21k 事前学習（Ours-I21k、§4.2）が現実的な上限になる。</li>
+</ul>
+<h2 id="_2">再現するときの要点</h2>
+<h3 id="31">入力変換：パッチ埋め込み（<a href="fulltext/03-method.html">§3.1</a>）</h3>
+<ul>
+<li>画像 $\mathbf{x}\in\mathbb{R}^{H\times W\times C}$ を平坦化パッチ系列 $\mathbf{x}_{p}\in\mathbb{R}^{N\times(P^{2}\cdot C)}$ に変形する。$N=HW/P^{2}$ が実効系列長。</li>
+<li>学習可能な線形射影 $\mathbf{E}\in\mathbb{R}^{(P^{2}\cdot C)\times D}$ で潜在次元 $D$ へ写像する（式1）。実装上はカーネルサイズ $P$・ストライド $P$ の畳み込みと等価に書けるが、論文の記述は平坦化＋線形射影。</li>
+<li>例：224×224、$P=16$ なら $N=196$、[class] トークン込みで系列長197。系列長はパッチサイズの2乗に反比例する（§4.1）。</li>
+</ul>
+<h3 id="class-31">[class] トークンと位置埋め込み（<a href="fulltext/03-method.html">§3.1</a>）</h3>
+<ul>
+<li>学習可能な分類トークン $\mathbf{x}<em>{\text{class}}$ を系列先頭に付加する（$\mathbf{z}</em>{0}^{0}=\mathbf{x}<em>{\text{class}}$）。エンコーダ出力 $\mathbf{z}</em>{L}^{0}$ に LN をかけた $\mathbf{y}=\operatorname{LN}(\mathbf{z}_{L}^{0})$ が画像表現（式4）。</li>
+<li>分類ヘッドは事前学習時：隠れ層1つの MLP、ファインチューニング時：単一線形層。</li>
+<li>位置埋め込み $\mathbf{E}_{pos}\in\mathbb{R}^{(N+1)\times D}$ は学習可能な1次元。2次元を意識した位置埋め込みでも有意な向上なし（付録D.4）。初期化時は2次元位置の情報を持たない。</li>
+</ul>
+<h3 id="transformer-31a">Transformer エンコーダ（<a href="fulltext/03-method.html">§3.1</a>、<a href="fulltext/06-appendix-a-multihead-self-attention.html">付録A</a>）</h3>
+<ul>
+<li>MSA ブロックと MLP ブロックの交互積み重ね。各ブロック前に LayerNorm、後に残差接続（pre-norm、式2・3）。MLP は GELU 非線形性を持つ2層。</li>
+<li>MSA：$[\mathbf{q},\mathbf{k},\mathbf{v}] = \mathbf{z}\mathbf{U}<em>{qkv}$（$\mathbf{U}</em>{qkv}\in\mathbb{R}^{D\times 3D_{h}}$、式5）、$A = \operatorname{softmax}(\mathbf{q}\mathbf{k}^{\top}/\sqrt{D_{h}})$（式6）、$\operatorname{SA}(\mathbf{z}) = A\mathbf{v}$（式7）を $k$ ヘッド並列に実行し、連結出力を $\mathbf{U}<em>{msa}\in\mathbb{R}^{k\cdot D</em>{h}\times D}$ で射影（式8）。$D_{h}$ は通常 $D/k$。</li>
+</ul>
+<h3 id="3141">ハイブリッド構成（<a href="fulltext/03-method.html">§3.1</a>、<a href="fulltext/04-experiments.html">§4.1</a>）</h3>
+<ul>
+<li>CNN 特徴マップから抽出したパッチに射影 $\mathbf{E}$ を適用する。空間サイズ1×1なら特徴マップの空間次元の平坦化＋射影。</li>
+<li>§4.1 の条件：中間特徴マップをパッチサイズ1「ピクセル」で入力。(i) ResNet50 の stage 4 出力、(ii) stage 4 を除いて stage 3 を拡張した出力（系列長4倍、計算コスト増）。</li>
+</ul>
+<h3 id="32">ファインチューニングと高解像度（<a href="fulltext/03-method.html">§3.2</a>）</h3>
+<ul>
+<li>事前学習済み予測ヘッドを外し、ゼロ初期化した $D\times K$ フィードフォワード層（$K$ は下流クラス数）を取り付ける。</li>
+<li>高解像度ではパッチサイズを保ち系列長を増やす。事前学習済み位置埋め込みは元の画像位置に従って2次元補間する。パッチ抽出とこの解像度調整が、2次元構造の帰納バイアスを手作業で注入する唯一の箇所。</li>
+<li>Table 2 の ImageNet 結果：ViT-L/16 は解像度512、ViT-H/14 は518でファインチューニングし、係数0.9999の Polyak 平均化も使用（§4.1）。</li>
+</ul>
+<h2 id="41b">データと前処理（<a href="fulltext/04-experiments.html">§4.1</a>、<a href="fulltext/07-appendix-b-experiment-details.html">付録B</a>）</h2>
+<ul>
+<li>事前学習データセット：ImageNet（1kクラス、1.3M枚）、ImageNet-21k（21kクラス、14M枚）、JFT（18kクラス、303M枚）。下流タスクのテストセットに対する重複除去を実施（Kolesnikov et al., 2020 に従う）。</li>
+<li>転移先：ImageNet（原ラベルと ReaL ラベル）、CIFAR-10/100、Oxford-IIIT Pets、Oxford Flowers-102（前処理は Kolesnikov et al., 2020 に従う）、19タスクの VTAB（タスクあたり訓練1000例、Natural／Specialized／Structured の3群）。</li>
+<li>事前学習の解像度は224。ファインチューニング解像度は特に言及がなければ384（付録B.1.1）。</li>
+</ul>
+<h2 id="_3">主要ハイパーパラメータ</h2>
+<h3 id="table-141">モデル変種（Table 1、<a href="fulltext/04-experiments.html">§4.1</a>）</h3>
+<p>BERT の構成に基づく。Base と Large は BERT から直接採用、Huge を追加。表記 ViT-L/16 は Large＋16×16パッチ。</p>
+<table>
+<thead>
+<tr>
+<th>モデル</th>
+<th>層数</th>
+<th>隠れ次元 $D$</th>
+<th>MLP サイズ</th>
+<th>ヘッド数</th>
+<th>パラメータ数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ViT-Base</td>
+<td>12</td>
+<td>768</td>
+<td>3072</td>
+<td>12</td>
+<td>86M</td>
+</tr>
+<tr>
+<td>ViT-Large</td>
+<td>24</td>
+<td>1024</td>
+<td>4096</td>
+<td>16</td>
+<td>307M</td>
+</tr>
+<tr>
+<td>ViT-Huge</td>
+<td>32</td>
+<td>1280</td>
+<td>5120</td>
+<td>16</td>
+<td>632M</td>
+</tr>
+</tbody>
+</table>
+<h3 id="41b_1">訓練・ファインチューニング（<a href="fulltext/04-experiments.html">§4.1</a>、<a href="fulltext/07-appendix-b-experiment-details.html">付録B</a>）</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>事前学習</th>
+<th>ファインチューニング</th>
+<th>出典</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>オプティマイザ</td>
+<td>Adam（$\beta_1=0.9$、$\beta_2=0.999$）</td>
+<td>モーメンタム0.9の SGD</td>
+<td>§4.1、付録B.1.1</td>
+</tr>
+<tr>
+<td>バッチサイズ</td>
+<td>4096</td>
+<td>512</td>
+<td>§4.1、付録B</td>
+</tr>
+<tr>
+<td>weight decay</td>
+<td>0.1（高い値が転移に有用）</td>
+<td>なし</td>
+<td>§4.1、付録B.1.1</td>
+</tr>
+<tr>
+<td>学習率</td>
+<td>線形ウォームアップ10kステップ＋減衰</td>
+<td>cosine 減衰、小さなグリッドサーチで選択</td>
+<td>§4.1、付録B</td>
+</tr>
+<tr>
+<td>勾配クリッピング</td>
+<td>ImageNet スクラッチ学習時に global norm 1 が有益</td>
+<td>global norm 1</td>
+<td>付録B</td>
+</tr>
+<tr>
+<td>解像度</td>
+<td>224</td>
+<td>384（特に言及がなければ）</td>
+<td>付録B</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>データセット別の訓練設定（付録B、Table 3）：JFT-300M は7〜14エポック、学習率減衰 linear、weight decay 0.1、Dropout 0.0。ImageNet-21k は90エポック（ViT-L は30/90）、weight decay 0.03、Dropout 0.1。ImageNet スクラッチは300エポック、cosine 減衰、weight decay 0.3、Dropout 0.1 と強い正則化が鍵。</li>
+<li>Dropout は qkv 射影を除くすべての密結合層の後と、位置埋め込みをパッチ埋め込みに加えた直後に適用（付録B.1）。</li>
+<li>ファインチューニングの学習率選択：訓練セットのサブ分割（Pets・Flowers 10%、CIFAR 2%、ImageNet 1%）を開発セットにし、最終結果は訓練セット全体で学習してテストデータで評価（付録B.1.1）。</li>
+<li>ベースライン ResNet は Batch Normalization を Group Normalization に置換し標準化畳み込みを用いた「ResNet (BiT)」。Adam はこの設定では ResNet に対しても SGD よりわずかに良い（§4.1、付録D.1）。</li>
+</ul>
+<h2 id="_4">つまずきどころ</h2>
+<ul>
+<li><strong>位置埋め込みの補間で [class] 分を混ぜない</strong>：高解像度ファインチューニング（§3.2）では、[class] トークンの位置埋め込みを除いたパッチ分だけを2次元グリッドに戻して補間し、再平坦化して [class] 分を戻す。系列全体をそのまま補間すると [class] の位置情報が壊れる。</li>
+<li><strong>系列長とメモリ</strong>：パッチサイズを半分にすると系列長は4倍、注意行列は16倍になる（$N=HW/P^{2}$、§3.1・§4.1）。高解像度ファインチューニング（512／518、§4.1）ではメモリ制約が実効上限になる。</li>
+<li><strong>小規模データでは正則化が前提</strong>：帰納バイアスが少ないため、ImageNet スクラッチ学習では weight decay 0.3・Dropout 0.1・300エポックの強い正則化が鍵とされる（付録B.1）。中規模データ・強い正則化なしでは同規模 ResNet より数ポイント低い（§1）。</li>
+<li><strong>事前学習効率の留保</strong>：事前学習の計算効率はアーキテクチャだけでなく訓練スケジュール・オプティマイザ・weight decay 等にも影響されうる（§4.2）。制御比較は §4.4（Day 4 で精読）。</li>
+<li><strong>JFT-300M は非公開</strong>：最良数値（ImageNet 88.55%等）は JFT-300M 事前学習のもので、公開データだけでは再現できない。ImageNet-21k 事前学習 ViT-L/16 の ImageNet 85.30%（Table 2）が公開範囲の目安。</li>
+<li><strong>ヘッドの付け替え</strong>：事前学習時の分類ヘッド（隠れ層1つの MLP）とファインチューニング時（単一線形層、ゼロ初期化 $D\times K$）は別物（§3.1・§3.2）。重みを引き継ぐのはエンコーダ本体と埋め込みまで。</li>
+</ul>
+<h2 id="4c">実験結果から読む実装判断（<a href="fulltext/04-experiments.html">§4</a>、<a href="fulltext/08-appendix-c-additional-results.html">付録C</a>）</h2>
+<ul>
+<li><strong>データ規模が前提条件</strong>：小さいデータでは ViT-Large が ViT-Base に劣り（ImageNet 事前学習で ImageNet 精度76.53 対 77.91、Table 5）、ImageNet-21k で同程度〜逆転、JFT-300M で初めて大型化の完全な恩恵が出る（§4.3）。モデルを大きくする前に、事前学習データ量が足りているかを確認する。</li>
+<li><strong>到達点の目安</strong>：JFT 事前学習 ViT-H/14 は ImageNet 88.55±0.04、VTAB 77.63±0.23、事前学習2.5k TPUv3-core-days（Table 2）。公開データの ImageNet-21k 事前学習 ViT-L/16 は ImageNet 85.30、VTAB 72.72、0.23k（8コア TPUv3 で約30日）（§4.2）。数値を比べるときは解像度と Polyak 平均化の有無（Table 2 対 Table 5／6）に注意する。</li>
+<li><strong>計算効率</strong>：統制比較では同じ性能に約2〜4倍少ない計算量（5データセット平均、§4.4）。ハイブリッドの優位は小さい計算予算だけで、大型では差が消えるため、大規模では単純な ViT でよい。試した範囲では飽和していない。</li>
+<li><strong>自己教師あり</strong>：masked patch prediction（パッチ埋め込みの50%破損、3ビット平均色512色を予測）で ViT-B/16 が ImageNet 79.9%（スクラッチ比+2%、教師あり事前学習には4%及ばない、§4.6、付録B.1.2）。ラベルなし事前学習だけでは教師あり大規模事前学習に届かない前提で計画する。</li>
+</ul>
+<h2 id="dd">付録Dの追加分析から（<a href="fulltext/09-appendix-d-additional-analyses.html">付録D</a>）</h2>
+<ul>
+<li><strong>位置埋め込みは方式より有無</strong>：なしは0.61382と大きく劣るが、1次元0.64206・2次元0.64001・相対0.64032と方式間の差はほとんどない（Table 8、ViT-B/16、ImageNet 5-shot linear）。まず1次元学習可能埋め込みでよい。ただし学習される類似度パターンはハイパーパラメータに依存する（Figure 10）。</li>
+<li><strong>[class] トークンと GAP は学習率次第で同等</strong>：GAP＋線形分類器の初期の悪さは構造ではなく学習率のせいだった（付録D.3、Figure 9）。構造変更で性能が落ちたら、まず学習率を振り直す。</li>
+<li><strong>スケーリングは深さ優先</strong>：深さは64層まで改善（16層以降は収穫逓減）、幅は最小の変化、パッチサイズ縮小はパラメータなしで堅牢に改善する。全次元の比例スケーリングが堅牢（付録D.2、Figure 8）。</li>
+<li><strong>実測コストはハードウェア依存</strong>：TPUv3 では同程度の ResNet に匹敵する速度で、大きな ViT はメモリ効率で明確に優れる（付録D.5、Figure 12）。理論FLOPsと実速度は分けて測る。</li>
+<li><strong>Axial Attention は性能と引き換えに計算増</strong>：Axial-ViT は対応する ViT-B より良いが計算量が増える。AxialResNet の素朴な実装は TPU で極めて遅い（付録D.6、Figure 13）。</li>
+<li><strong>Adam の正当化</strong>：ResNet の JFT 事前学習でも Adam が SGD を平均で上回る（ResNet50 平均89.33対88.79、ResNet152x2 平均94.01対93.72、Table 7）。ただし7エポックのみの比較（付録D.1）。</li>
+</ul>
+<h2 id="5">限界（<a href="fulltext/05-conclusion.html">§5</a>）</h2>
+<ul>
+<li>実証範囲は画像分類。検出・セグメンテーションなど他タスクへの適用は今後の課題（§5）。</li>
+<li>自己教師あり事前学習と大規模教師あり事前学習の隔たりは依然大きい（§5）。</li>
+<li>さらなるスケーリングの効果は未検証（§5、§4.4）。</li>
+<li>VTAB 内訳には弱いタスクが残る（sNORB-Azim 33.2、DMLab 53.1など、Table 9）。ObjectNet では top-1 61.7%・top-5 82.1%（付録D.9）。平均値だけで判断せず、対象タスクに近い内訳を見る。</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="implementation.md">implementation.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

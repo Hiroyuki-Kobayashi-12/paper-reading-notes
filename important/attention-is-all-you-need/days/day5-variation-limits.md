@@ -5,7 +5,7 @@ arXiv:1706.03762（v7）
 位置づけ：本流（重要カテゴリー）・5日構成の5日目（最終日）
 公式リポジトリ：https://github.com/tensorflow/tensor2tensor
 
-![説明画像](../images/day5-variation-limits.png)
+![説明画像](../images/day5-variation-limits.svg)
 
 ## 今日の問い
 

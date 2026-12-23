@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abstract（要旨） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ nlp / bert / fulltext</nav>
+<h1>Abstract（要旨）</h1>
+<p>00-abstract.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#abstract">Abstract（要旨）</a><ul>
+<li><a href="#english">原文（English）</a></li>
+<li><a href="#_1">直訳</a></li>
+<li><a href="#_2">章まとめ</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="abstract">Abstract（要旨）</h1>
+<h2 id="english">原文（English）</h2>
+<p>We introduce a new language representation model called BERT, which stands for Bidirectional Encoder Representations from Transformers. Unlike recent language representation models (Peters et al., 2018a; Radford et al., 2018), BERT is designed to pre-train deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers. As a result, the pre-trained BERT model can be fine-tuned with just one additional output layer to create state-of-the-art models for a wide range of tasks, such as question answering and language inference, without substantial task-specific architecture modifications.</p>
+<p>BERT is conceptually simple and empirically powerful. It obtains new state-of-the-art results on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answering Test F1 to 93.2 (1.5 point absolute improvement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement).</p>
+<h2 id="_1">直訳</h2>
+<p>我々は、BERT（Bidirectional Encoder Representations from Transformers）と呼ばれる新しい言語表現モデル（language representation model）を導入する。最近の言語表現モデル（Peters et al., 2018a; Radford et al., 2018）とは異なり、BERTは、すべての層において左と右の両方の文脈（context）を共同で条件とすることにより、ラベルなしテキスト（unlabeled text）から深い双方向表現（deep bidirectional representations）を事前学習（pre-train）するよう設計されている。その結果、事前学習済みのBERTモデルは、出力層（output layer）を1つ追加するだけでファインチューニング（fine-tune）でき、タスク固有のアーキテクチャ（architecture）の大幅な変更なしに、質問応答（question answering）や言語推論（language inference）などの幅広いタスクに対して最先端（state-of-the-art）のモデルを作ることができる。</p>
+<p>BERTは概念的にシンプルで、経験的に強力である。BERTは11の自然言語処理（natural language processing）タスクで新しい最先端の結果を達成しており、GLUEスコアを80.5%（絶対値で7.7ポイントの改善）、MultiNLIの精度（accuracy）を86.7%（絶対値で4.6%の改善）、SQuAD v1.1質問応答のTest F1を93.2（絶対値で1.5ポイントの改善）、SQuAD v2.0のTest F1を83.1（絶対値で5.1ポイントの改善）まで押し上げたことが含まれる。</p>
+<h2 id="_2">章まとめ</h2>
+<ul>
+<li>BERTは「すべての層で左右両文脈を条件とする」ことで、ラベルなしテキストから深い双方向表現を事前学習する言語表現モデルである。</li>
+<li>事前学習済みモデルは出力層を1つ追加するだけでファインチューニングでき、タスク固有の大幅なアーキテクチャ変更が不要。</li>
+<li>11のNLPタスクで最先端を更新：GLUE 80.5%（+7.7）、MultiNLI 86.7%（+4.6）、SQuAD v1.1 Test F1 93.2（+1.5）、SQuAD v2.0 Test F1 83.1（+5.1）。</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="00-abstract.md">00-abstract.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>
