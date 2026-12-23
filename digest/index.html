@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>毎日の速報 — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#14202e;--sub:#3d5266;--blue:#1b5fa8;--line:#d7e6f5;--yuzu:#f2c230;
+--bg:#fffdf7;--card:#ffffff;--soft:#f7fbff;--pink:#fdeef2;--mint:#eaf7f0}
+html[data-theme=dark]{--bg:#101826;--card:#ffffff;--soft:#1b2940;--line:#33507a}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+ font-size:18px;line-height:1.8}
+html[data-theme=dark] body{color:#eaf2fb}
+a{color:var(--blue)}
+.wrap{max-width:1020px;margin:0 auto;padding:0 20px}
+header.hero{background:linear-gradient(120deg,#eaf3fb,#fff7dd 55%,#fdeef2);
+ border-bottom:4px solid var(--yuzu);padding:30px 0 22px;color:#14202e}
+.hero-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.hero h1{font-size:32px;line-height:1.35;margin:0}
+.hero p{margin:6px 0 0;color:#3d5266;font-size:16px}
+.mascots{margin-left:auto;display:flex;gap:6px;align-items:flex-end}
+.mascots img{width:74px;height:74px;object-fit:contain}
+nav.crumb{font-size:15px;margin-bottom:8px}
+nav.crumb a{color:var(--blue)}
+.theme-btn{border:2px solid var(--line);background:#fff;color:#14202e;border-radius:999px;
+ padding:4px 14px;font-size:15px;cursor:pointer;font-family:inherit}
+main{padding:22px 0 52px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tab{border:2px solid var(--line);background:#fff;color:#14202e;border-radius:999px;
+ padding:6px 18px;font-size:17px;cursor:pointer;font-family:inherit;font-weight:600}
+.tab[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tab.day[aria-selected=true]{background:#e8a90c;border-color:#e8a90c;color:#14202e}
+.tab:disabled{opacity:.45;cursor:default}
+.search{width:100%;max-width:520px;padding:10px 16px;font-size:17px;border:2px solid var(--line);
+ border-radius:999px;font-family:inherit;background:#fff;color:#14202e}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1.5px solid var(--line);background:var(--soft);color:#14202e;border-radius:999px;
+ padding:2px 12px;font-size:14px;cursor:pointer;font-family:inherit}
+html[data-theme=dark] .chip{color:#eaf2fb}
+.chip[aria-pressed=true]{background:var(--yuzu);border-color:var(--yuzu);color:#14202e;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{background:var(--card);color:#14202e;border:1.5px solid var(--line);border-radius:20px;
+ padding:18px 20px;box-shadow:0 3px 10px rgba(20,60,110,.06)}
+.card h3{margin:4px 0 6px;font-size:20px;line-height:1.45}
+.card h3 a{text-decoration:none}
+.card .meta{font-size:14px;color:#3d5266;line-height:1.6}
+.card .thumb{width:64px;height:64px;object-fit:contain;float:right;margin:0 0 6px 10px}
+.badge{display:inline-block;border-radius:999px;padding:0 12px;font-size:13px;font-weight:700;
+ background:#eaf3fb;color:#1b5fa8}
+.badge.gen{background:#fff3cf;color:#8a6400}.badge.nlp{background:var(--pink);color:#a83a5c}
+.badge.field{background:var(--mint);color:#1e6b4a}
+.tag{display:inline-block;font-size:13px;color:#3d5266;background:#f2f6fb;border-radius:999px;
+ padding:0 10px;margin:2px 2px 0 0}
+.days{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.days a,.days span{border-radius:10px;padding:2px 10px;font-size:14px;font-weight:700;
+ text-decoration:none;background:#eaf3fb;color:#1b5fa8}
+.days span{background:#f0f0f0;color:#9aa7b4}
+article{background:#ffffff;color:#14202e;border:1.5px solid var(--line);border-radius:20px;
+ padding:10px 30px 30px}
+article h1{font-size:29px;line-height:1.45}
+article h2{font-size:24px;border-bottom:2px solid var(--line);padding-bottom:4px;margin-top:36px}
+article h3{font-size:20px;margin-top:28px}
+article img{max-width:100%;height:auto;background:#fff;border-radius:10px}
+article table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6;display:block;overflow-x:auto}
+article th,article td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+article th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid var(--yuzu);margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid var(--line);border-radius:14px;padding:10px 20px;margin:18px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid var(--yuzu);padding:12px 16px;margin-top:32px;
+ border-radius:0 12px 12px 0;color:#14202e}
+.empty{text-align:center;padding:36px 10px;color:#3d5266}
+.empty img{width:110px;height:110px;object-fit:contain}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:18px 0;flex-wrap:wrap}
+.pager a{background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 18px;
+ text-decoration:none;font-weight:600;color:#14202e}
+footer{color:var(--sub);font-size:14px;padding:0 0 34px}
+html[data-theme=dark] footer{color:#b9cadd}
+.hidden{display:none!important}
+@media(max-width:640px){.hero h1{font-size:25px}.mascots img{width:54px;height:54px}
+ article{padding:6px 16px 22px}body{font-size:17px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<nav class="crumb"><a href="../index.html">本棚</a> ／ 速報 ／ <button class="theme-btn" type="button">ダーク／ライト</button></nav>
+<div class="hero-row"><div><h1>毎日の速報</h1><p>毎朝のアブスト速報を、新しい順にカードで。</p></div>
+<div class="mascots"><img src="../mascot-yuzu.svg" alt=""><img src="../mascot-mofurin.svg" alt=""></div></div>
+</div></header>
+<main class="wrap"><p><input class="search" type="search" placeholder="速報を検索"></p><div class="chips"><button class="chip" data-filter-key="field" data-filter-value="生成AI" aria-pressed="false">生成AI</button><button class="chip" data-filter-key="field" data-filter-value="骨格系（行動認識含む）" aria-pressed="false">骨格系（行動認識含む）</button><button class="chip" data-filter-key="field" data-filter-value="コンピュータビジョン" aria-pressed="false">コンピュータビジョン</button></div><div class="grid"><div class="card" data-filter-item data-field="生成AI" data-search="2026-12-23 triad: a tri-mode autoregressive-diffusion language model 生成ai"><span class="badge field">生成AI</span> <span class="meta">2026-12-23</span><h3><a href="../digest/2026-12-23.html">TriAD: A Tri-Mode Autoregressive-Diffusion Language Model</a></h3></div><div class="card" data-filter-item data-field="骨格系（行動認識含む）" data-search="2026-12-22 jvc: joint vision cross-attention for fine-grained badminton stroke recognition 骨格系（行動認識含む）"><span class="badge field">骨格系（行動認識含む）</span> <span class="meta">2026-12-22</span><h3><a href="../digest/2026-12-22.html">JVC: Joint Vision Cross-Attention for Fine-Grained Badminton Stroke Recognition</a></h3></div><div class="card" data-filter-item data-field="コンピュータビジョン" data-search="2026-12-21 cameras inside my heads: in-head ray encoding for video diffusion transformers コンピュータビジョン"><span class="badge field">コンピュータビジョン</span> <span class="meta">2026-12-21</span><h3><a href="../digest/2026-12-21.html">Cameras Inside My Heads: In-Head Ray Encoding for Video Diffusion Transformers</a></h3></div><div class="card" data-filter-item data-field="生成AI" data-search="2026-12-20 beyond trial and error: a paradigm shift toward reliable omni-modal video generation 生成ai"><span class="badge field">生成AI</span> <span class="meta">2026-12-20</span><h3><a href="../digest/2026-12-20.html">Beyond Trial and Error: A Paradigm Shift toward Reliable Omni-Modal Video Generation</a></h3></div><div class="card" data-filter-item data-field="骨格系（行動認識含む）" data-search="2026-12-19 crafting the difference, grounding the evidence: discriminative concept learning for zero-shot skeleton action recognition 骨格系（行動認識含む）"><span class="badge field">骨格系（行動認識含む）</span> <span class="meta">2026-12-19</span><h3><a href="../digest/2026-12-19.html">Crafting the Difference, Grounding the Evidence: Discriminative Concept Learning for Zero-Shot Skeleton Action Recognition</a></h3></div><div class="card" data-filter-item data-field="コンピュータビジョン" data-search="2026-12-18 mapsplat: feed-forward geometry beyond visible surfaces コンピュータビジョン"><span class="badge field">コンピュータビジョン</span> <span class="meta">2026-12-18</span><h3><a href="../digest/2026-12-18.html">MapSplat: Feed-Forward Geometry Beyond Visible Surfaces</a></h3></div><div class="card" data-filter-item data-field="生成AI" data-search="2026-12-17 don&#x27;t restart the loop: carrying state in looped diffusion language models 生成ai"><span class="badge field">生成AI</span> <span class="meta">2026-12-17</span><h3><a href="../digest/2026-12-17.html">Don&#x27;t Restart the Loop: Carrying State in Looped Diffusion Language Models</a></h3></div><div class="card" data-filter-item data-field="骨格系（行動認識含む）" data-search="2026-12-16 cayley-reparameterized graph convolutional networks for active learning 骨格系（行動認識含む）"><span class="badge field">骨格系（行動認識含む）</span> <span class="meta">2026-12-16</span><h3><a href="../digest/2026-12-16.html">Cayley-Reparameterized Graph Convolutional Networks for Active Learning</a></h3></div><div class="card" data-filter-item data-field="コンピュータビジョン" data-search="2026-12-15 samtok-v2: a flexible-prompt object tokenizer with dense grounded data at scale コンピュータビジョン"><span class="badge field">コンピュータビジョン</span> <span class="meta">2026-12-15</span><h3><a href="../digest/2026-12-15.html">SAMTok-v2: A Flexible-Prompt Object Tokenizer with Dense Grounded Data at Scale</a></h3></div><div class="card" data-filter-item data-field="生成AI" data-search="2026-12-14 code as pixels: language model programs for better image diffusion 生成ai"><span class="badge field">生成AI</span> <span class="meta">2026-12-14</span><h3><a href="../digest/2026-12-14.html">Code as Pixels: Language Model Programs for Better Image Diffusion</a></h3></div><div class="card" data-filter-item data-field="骨格系（行動認識含む）" data-search="2026-12-13 aral rgb+d: a multi-view surveillance benchmark for generalizable action recognition 骨格系（行動認識含む）"><span class="badge field">骨格系（行動認識含む）</span> <span class="meta">2026-12-13</span><h3><a href="../digest/2026-12-13.html">ARAL RGB+D: A Multi-View Surveillance Benchmark for Generalizable Action Recognition</a></h3></div><div class="card" data-filter-item data-field="コンピュータビジョン" data-search="2026-12-12 video and world models should understand the arrow of time, but can secretly cheat with compression artifacts instead コンピュータビジョン"><span class="badge field">コンピュータビジョン</span> <span class="meta">2026-12-12</span><h3><a href="../digest/2026-12-12.html">Video and World Models Should Understand the Arrow of Time, but Can Secretly Cheat with Compression Artifacts Instead</a></h3></div><div class="card" data-filter-item data-field="生成AI" data-search="2026-12-11 coarse-to-sparse diffusion for efficient image and video generation 生成ai"><span class="badge field">生成AI</span> <span class="meta">2026-12-11</span><h3><a href="../digest/2026-12-11.html">Coarse-to-Sparse Diffusion for Efficient Image and Video Generation</a></h3></div><div class="card" data-filter-item data-field="骨格系（行動認識含む）" data-search="2026-12-10 don&#x27;t miss the forest for the trees: zero-shot skeleton action recognition with hyperbolic hierarchical semantic prototypes 骨格系（行動認識含む）"><span class="badge field">骨格系（行動認識含む）</span> <span class="meta">2026-12-10</span><h3><a href="../digest/2026-12-10.html">Don&#x27;t Miss the Forest for the Trees: Zero-Shot Skeleton Action Recognition with Hyperbolic Hierarchical Semantic Prototypes</a></h3></div><div class="card" data-filter-item data-field="コンピュータビジョン" data-search="2026-12-09 code any shape: feedforward 3d program generation from a single image コンピュータビジョン"><span class="badge field">コンピュータビジョン</span> <span class="meta">2026-12-09</span><h3><a href="../digest/2026-12-09.html">Code Any Shape: Feedforward 3D Program Generation from a Single Image</a></h3></div><div class="card" data-filter-item data-field="生成AI" data-search="2026-12-08 denoising predictive coding: end-to-end generative world models 生成ai"><span class="badge field">生成AI</span> <span class="meta">2026-12-08</span><h3><a href="../digest/2026-12-08.html">Denoising Predictive Coding: End-to-End Generative World Models</a></h3></div><div class="card" data-filter-item data-field="骨格系（行動認識含む）" data-search="2026-12-07 beyond feature space: semantic-to-parameter generation for zero-shot skeleton-based action recognition 骨格系（行動認識含む）"><span class="badge field">骨格系（行動認識含む）</span> <span class="meta">2026-12-07</span><h3><a href="../digest/2026-12-07.html">Beyond Feature Space: Semantic-to-Parameter Generation for Zero-Shot Skeleton-based Action Recognition</a></h3></div><div class="card" data-filter-item data-field="コンピュータビジョン" data-search="2026-12-06 agentic geometric perception コンピュータビジョン"><span class="badge field">コンピュータビジョン</span> <span class="meta">2026-12-06</span><h3><a href="../digest/2026-12-06.html">Agentic Geometric Perception</a></h3></div></div></main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。MDが正本、HTMLは生成物です。</footer>
+<script>
+(function(){
+ var root=document.documentElement;
+ try{var t=localStorage.getItem('papers-theme');if(t)root.dataset.theme=t;}catch(e){}
+ document.querySelectorAll('.theme-btn').forEach(function(b){
+  b.addEventListener('click',function(){
+   var next=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=next;
+   try{localStorage.setItem('papers-theme',next);}catch(e){}});});
+ // tabs
+ document.querySelectorAll('[data-tabs]').forEach(function(group){
+  var tabs=group.querySelectorAll('.tab[data-target]');
+  function show(id){
+   tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.target===id?'true':'false');});
+   group.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('hidden',p.id!==id);});
+   if(history.replaceState)history.replaceState(null,'','#'+id);}
+  tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.target);});});
+  var h=location.hash.replace('#','');
+  if(h&&group.querySelector('#'+CSS.escape(h)+'.panel'))show(h);});
+ // card filter: search + chips
+ var search=document.querySelector('.search');
+ var activeChip={};
+ function applyFilter(){
+  var q=search?search.value.trim().toLowerCase():'';
+  document.querySelectorAll('[data-filter-item]').forEach(function(el){
+   var ok=!q||el.dataset.search.indexOf(q)>=0;
+   Object.keys(activeChip).forEach(function(k){
+    if(activeChip[k]&&el.dataset[k]!==undefined&&
+       (' '+el.dataset[k]+' ').indexOf(' '+activeChip[k]+' ')<0)ok=false;});
+   el.classList.toggle('hidden',!ok);});}
+ if(search)search.addEventListener('input',applyFilter);
+ document.querySelectorAll('.chip[data-filter-key]').forEach(function(chip){
+  chip.addEventListener('click',function(){
+   var k=chip.dataset.filterKey,v=chip.dataset.filterValue;
+   activeChip[k]=(activeChip[k]===v)?'':v;
+   document.querySelectorAll('.chip[data-filter-key="'+k+'"]').forEach(function(c){
+    c.setAttribute('aria-pressed',c.dataset.filterValue===activeChip[k]?'true':'false');});
+   applyFilter();});});
+})();
+</script>
+</body>
+</html>

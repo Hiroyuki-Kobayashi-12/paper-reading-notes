@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SKILL.state — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#14202e;--sub:#3d5266;--blue:#1b5fa8;--line:#d7e6f5;--yuzu:#f2c230;
+--bg:#fffdf7;--card:#ffffff;--soft:#f7fbff;--pink:#fdeef2;--mint:#eaf7f0}
+html[data-theme=dark]{--bg:#101826;--card:#ffffff;--soft:#1b2940;--line:#33507a}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+ font-size:18px;line-height:1.8}
+html[data-theme=dark] body{color:#eaf2fb}
+a{color:var(--blue)}
+.wrap{max-width:1020px;margin:0 auto;padding:0 20px}
+header.hero{background:linear-gradient(120deg,#eaf3fb,#fff7dd 55%,#fdeef2);
+ border-bottom:4px solid var(--yuzu);padding:30px 0 22px;color:#14202e}
+.hero-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.hero h1{font-size:32px;line-height:1.35;margin:0}
+.hero p{margin:6px 0 0;color:#3d5266;font-size:16px}
+.mascots{margin-left:auto;display:flex;gap:6px;align-items:flex-end}
+.mascots img{width:74px;height:74px;object-fit:contain}
+nav.crumb{font-size:15px;margin-bottom:8px}
+nav.crumb a{color:var(--blue)}
+.theme-btn{border:2px solid var(--line);background:#fff;color:#14202e;border-radius:999px;
+ padding:4px 14px;font-size:15px;cursor:pointer;font-family:inherit}
+main{padding:22px 0 52px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tab{border:2px solid var(--line);background:#fff;color:#14202e;border-radius:999px;
+ padding:6px 18px;font-size:17px;cursor:pointer;font-family:inherit;font-weight:600}
+.tab[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tab.day[aria-selected=true]{background:#e8a90c;border-color:#e8a90c;color:#14202e}
+.tab:disabled{opacity:.45;cursor:default}
+.search{width:100%;max-width:520px;padding:10px 16px;font-size:17px;border:2px solid var(--line);
+ border-radius:999px;font-family:inherit;background:#fff;color:#14202e}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1.5px solid var(--line);background:var(--soft);color:#14202e;border-radius:999px;
+ padding:2px 12px;font-size:14px;cursor:pointer;font-family:inherit}
+html[data-theme=dark] .chip{color:#eaf2fb}
+.chip[aria-pressed=true]{background:var(--yuzu);border-color:var(--yuzu);color:#14202e;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{background:var(--card);color:#14202e;border:1.5px solid var(--line);border-radius:20px;
+ padding:18px 20px;box-shadow:0 3px 10px rgba(20,60,110,.06)}
+.card h3{margin:4px 0 6px;font-size:20px;line-height:1.45}
+.card h3 a{text-decoration:none}
+.card .meta{font-size:14px;color:#3d5266;line-height:1.6}
+.card .thumb{width:64px;height:64px;object-fit:contain;float:right;margin:0 0 6px 10px}
+.badge{display:inline-block;border-radius:999px;padding:0 12px;font-size:13px;font-weight:700;
+ background:#eaf3fb;color:#1b5fa8}
+.badge.gen{background:#fff3cf;color:#8a6400}.badge.nlp{background:var(--pink);color:#a83a5c}
+.badge.field{background:var(--mint);color:#1e6b4a}
+.tag{display:inline-block;font-size:13px;color:#3d5266;background:#f2f6fb;border-radius:999px;
+ padding:0 10px;margin:2px 2px 0 0}
+.days{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.days a,.days span{border-radius:10px;padding:2px 10px;font-size:14px;font-weight:700;
+ text-decoration:none;background:#eaf3fb;color:#1b5fa8}
+.days span{background:#f0f0f0;color:#9aa7b4}
+article{background:#ffffff;color:#14202e;border:1.5px solid var(--line);border-radius:20px;
+ padding:10px 30px 30px}
+article h1{font-size:29px;line-height:1.45}
+article h2{font-size:24px;border-bottom:2px solid var(--line);padding-bottom:4px;margin-top:36px}
+article h3{font-size:20px;margin-top:28px}
+article img{max-width:100%;height:auto;background:#fff;border-radius:10px}
+article table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6;display:block;overflow-x:auto}
+article th,article td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+article th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid var(--yuzu);margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid var(--line);border-radius:14px;padding:10px 20px;margin:18px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid var(--yuzu);padding:12px 16px;margin-top:32px;
+ border-radius:0 12px 12px 0;color:#14202e}
+.empty{text-align:center;padding:36px 10px;color:#3d5266}
+.empty img{width:110px;height:110px;object-fit:contain}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:18px 0;flex-wrap:wrap}
+.pager a{background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 18px;
+ text-decoration:none;font-weight:600;color:#14202e}
+footer{color:var(--sub);font-size:14px;padding:0 0 34px}
+html[data-theme=dark] footer{color:#b9cadd}
+.hidden{display:none!important}
+@media(max-width:640px){.hero h1{font-size:25px}.mascots img{width:54px;height:54px}
+ article{padding:6px 16px 22px}body{font-size:17px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<nav class="crumb"><a href="../../index.html">本棚</a> ／ 生成AI ／ <button class="theme-btn" type="button">ダーク／ライト</button></nav>
+<div class="hero-row"><div><h1>SKILL.state</h1><p>SKILL.state: Scalable Long-Horizon Agent Skills</p></div>
+<div class="mascots"><img src="../../mascot-yuzu.svg" alt=""><img src="../../mascot-mofurin.svg" alt=""><img src="../../mascot-otomodachi.svg" alt=""></div></div>
+</div></header>
+<main class="wrap"><p><span class="badge">生成AI</span> </p><div data-tabs><div class="tabs" role="tablist"><button class="tab day" role="tab" data-target="day1" aria-selected="true">Day 1 全体</button><button class="tab day" role="tab" data-target="day2" aria-selected="false">Day 2 背景</button><button class="tab day" role="tab" data-target="day3" aria-selected="false">Day 3 手法</button><button class="tab day" role="tab" data-target="day4" aria-selected="false">Day 4 実験</button><button class="tab day" role="tab" data-target="day5" aria-selected="false">Day 5 限界・総括</button><button class="tab" role="tab" data-target="fulltext" aria-selected="false">全文対訳</button><button class="tab" role="tab" data-target="impl" aria-selected="false">実装</button><button class="tab" role="tab" data-target="info" aria-selected="false">論文情報</button></div><section class="panel" id="day1"><article><div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#d1-day-12026-12-03-skillstate">Day 1（2026-12-03）全体説明 — SKILL.state</a><ul>
+<li><a href="#d1-_1">要点</a></li>
+<li><a href="#d1-_2">全体像：履歴を「状態」に置き換える</a></li>
+<li><a href="#d1-_3">主要結果</a></li>
+<li><a href="#d1-_4">理解度チェック</a><ul>
+<li><a href="#d1-_5">解答・解説</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</div><h1 id="d1-day-12026-12-03-skillstate">Day 1（2026-12-03）全体説明 — SKILL.state</h1>
+<p>出典：Badhe et al., "SKILL.state: Scalable Long-Horizon Agent Skills", arXiv:2608.26263v2
+<img alt="説明画像" src="images/day1-overview.svg" /></p>
+<h2 id="d1-_1">要点</h2>
+<ul>
+<li>履歴を積み上げる実行を、構造化状態 Σ_t への状態遷移に置き換える</li>
+<li>各ステップの入力は A_t = (P, Σ_t, O_t) の3つだけ</li>
+<li>検証済みの ΔΣ だけを残し、推論トレースは破棄する</li>
+<li>T=200 で精度 0.94・累計約122kトークン（論文 Table 1）</li>
+</ul>
+<h2 id="d1-_2">全体像：履歴を「状態」に置き換える</h2>
+<p>従来のエージェント実行は、推論・行動・観測・ツール出力を会話履歴へ append し続ける方式が主流でした。SKILL.state はこの土台を置き換え、実行を<strong>明示的な構造化状態 Σ_t への状態遷移</strong>として扱います。</p>
+<p>各ステップでモデルが受け取るのは A_t = (P, Σ_t, O_t) の3つだけです。P は不変のスキル仕様、Σ_t は現在の構造化状態、O_t は最新の観測です。過去の推論トレースそのものは入力に含まれません。</p>
+<p>推論トレースは、検証済みの状態更新 ΔΣ を生んだ直後に破棄されます。残るのは検証を通った ΔΣ だけなので、状態は常に「今どういう状況か」を正準的に表します。</p>
+<h2 id="d1-_3">主要結果</h2>
+<p>長時間実行の評価で、ステップ数 T=200 のとき精度 0.94 を維持し、累計トークンは約122kでした（論文 Table 1）。履歴を積み上げる方式との差の内訳は、2日目以降で順に読み解いていきます。</p>
+<h2 id="d1-_4">理解度チェック</h2>
+<p>Q1. SKILL.stateが従来のエージェント実行と置き換えようとするものはどれですか？
+- (a) 使うモデルの種類
+- (b) 会話履歴を積み上げる実行を、構造化状態 Σ_t への状態遷移に置き換えること
+- (c) ツール呼び出しの回数を減らすこと
+- (d) プロンプトを書く言語</p>
+<p>Q2. 各ステップでモデルが受け取る A_t の構成として正しいものはどれですか？
+- (a) 会話履歴の全文と最新の観測
+- (b) P（不変のスキル仕様）、Σ_t（現在の構造化状態）、O_t（最新の観測）の3つ
+- (c) 過去すべての推論トレース
+- (d) 検証済みの ΔΣ の一覧だけ</p>
+<p>Q3. T=200でのSKILL.stateの結果として、この回で紹介された数値はどれですか？
+- (a) 精度0.74・累計約261万トークン
+- (b) 精度0.94・累計約122kトークン
+- (c) 精度0.94・累計約261万トークン
+- (d) 精度0.50・累計約122kトークン</p>
+<h3 id="d1-_5">解答・解説</h3>
+<ul>
+<li>Q1: (b)。履歴をappendし続ける方式をやめ、実行を明示的な構造化状態への遷移として扱うのがSKILL.stateの出発点です。</li>
+<li>Q2: (b)。A_t = (P, Σ_t, O_t) です。過去の推論トレースそのものは入力に含まれません。</li>
+<li>Q3: (b)。論文Table 1の値として、T=200で精度0.94・累計約122kトークンと紹介されました。0.74・約261万トークンは履歴方式（ReAct）側の値です。</li>
+</ul></article></section><section class="panel hidden" id="day2"><article><div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#d2-day-22026-12-04-skillstate">Day 2（2026-12-04）問題設定と背景 — SKILL.state</a><ul>
+<li><a href="#d2-_1">要点</a></li>
+<li><a href="#d2-_2">今日の問い</a></li>
+<li><a href="#d2-1">1. 問題設定：実行は「システムの問題」</a></li>
+<li><a href="#d2-2-31">2. 会話履歴方式の3つの根本的限界（§1）</a></li>
+<li><a href="#d2-3-ot2-vs-ot33">3. 形式化：O(T²) vs O(T)（§3.3）</a></li>
+<li><a href="#d2-4-2">4. 先行研究との差分（§2）</a></li>
+<li><a href="#d2-5-table-1">5. 問題の深刻さを数字で見る（論文 Table 1）</a></li>
+<li><a href="#d2-_3">今日のまとめ</a></li>
+<li><a href="#d2-_4">理解度チェック</a><ul>
+<li><a href="#d2-_5">解答・解説</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</div><h1 id="d2-day-22026-12-04-skillstate">Day 2（2026-12-04）問題設定と背景 — SKILL.state</h1>
+<p>出典：Badhe et al., "SKILL.state: Scalable Long-Horizon Agent Skills", arXiv:2608.26263v2, §1–§2, §3.3, §4, Table 1
+<img alt="説明画像" src="images/day2-problem-setting.svg" /></p>
+<h2 id="d2-_1">要点</h2>
+<ul>
+<li>問題の本質はモデルではなく、append-only の会話履歴という実行アーキテクチャにある</li>
+<li>3つの限界：プロンプト肥大化／context poisoning／状態復元への依存</li>
+<li>累積コストは履歴方式 O(T²) に対し、状態中心の実行は O(T)</li>
+<li>先行研究はいずれも会話を土台に残す。SKILL.state は履歴そのものを捨て、状態を十分統計量にする</li>
+<li>T=200：ReAct は精度0.74・累計2,608,755トークン、SKILL.state は精度0.94・累計122,384トークン</li>
+</ul>
+<h2 id="d2-_2">今日の問い</h2>
+<p>1日目は全体像を見ました。今日は出発点に立ち返り、<strong>そもそも何が問題で、なぜ「履歴を捨てる」という発想に至ったのか</strong>を、論文の §1 Introduction と §2 Related Work を中心に掘り下げます。</p>
+<h2 id="d2-1">1. 問題設定：実行は「システムの問題」</h2>
+<p>論文の立場は明確です。エージェントが長時間の手続きを実行するようになると、実行そのものは純粋な推論の問題ではなく、<strong>システムの問題</strong>になります。問われているのは「モデルは賢いか」ではなく「実行の仕組み（ランタイム）が長時間の実行に耐える設計か」です。</p>
+<p>現代のランタイムはほぼ例外なく会話型の実行モデルを採用し、各ステップで、これまでの推論・行動・観測・ツール出力をすべて append した会話履歴をモデルに渡します（ReAct 型）。この方式では<strong>実行状態がどこにも明示的に存在せず</strong>、モデルは毎回、履歴テキストを読み解いて現在の状況を再構成しなければなりません。</p>
+<h2 id="d2-2-31">2. 会話履歴方式の3つの根本的限界（§1）</h2>
+<ul>
+<li><strong>プロンプトサイズが実行長とともに成長する</strong>：履歴が伸びればプロンプトが伸び、長いタスクほど1ステップあたりが高くつきます。</li>
+<li><strong>時代遅れの情報が文脈に残り続ける（context poisoning）</strong>：関係のなくなった過去の観測や、すでに覆された推論が文脈に残り続け、新しい判断を汚染します。</li>
+<li><strong>正しさが「履歴からの状態復元」に依存する</strong>：履歴が長くなるほど再構成は難しくなり、誤りが蓄積します。</li>
+</ul>
+<p>この3つは「モデルを賢くすれば解決する」類の問題ではありません。履歴を append し続けるというアーキテクチャそのものが生む問題だからです。</p>
+<h2 id="d2-3-ot2-vs-ot33">3. 形式化：O(T²) vs O(T)（§3.3）</h2>
+<p>ステップ数を T、ステップ t における会話履歴のプロンプト長を |C_t| とすると、履歴方式では |C_t| = O(t) で伸び、累積トークン数は O(T²) と<strong>二次関数的</strong>に増大します。T を2倍にすれば総コストは4倍です。</p>
+<p>対して SKILL.state では、各ステップのプロンプトは |P_t| = O(|P| + |Σ| + |O|)、すなわち不変のスキル仕様 P、構造化状態 Σ、最新の観測 O の3つだけで、ステップ数 t に依存しません。累積コストは O(T) と<strong>線形</strong>にしか伸びません。「少し安くなる」ではなく、スケールの質が違うということです。</p>
+<h2 id="d2-4-2">4. 先行研究との差分（§2）</h2>
+<ul>
+<li><strong>手続きスキル研究</strong>：スキルの発見・表現・合成・セキュリティが中心で、スキルが選ばれた後の「実行の仕組み」はほとんど未開拓でした。SKILL.state はこの空白を埋めます。</li>
+<li><strong>メモリ機構</strong>：エピソード検索や永続ストレージを使っても、実行状態は蓄積されたログの中に暗黙に分散したままで、推論の土台は依然として会話トランスクリプトです。SKILL.state はこの土台そのものを置き換えます。</li>
+<li><strong>対話状態追跡（DST）</strong>：構造化表現を維持する点は似ますが、DST は会話全文と並行して補助的な状態を追跡し、対象はほぼ静的な対話です。SKILL.state は構造化状態を十分統計量として扱い、会話履歴を捨てます。「会話＋状態」ではなく「状態のみ」です。</li>
+<li><strong>文脈管理・長文脈推論</strong>：ストリーミングアテンションやプロンプト圧縮は「伸びてしまった履歴をどう処理するか」の工夫です。SKILL.state は履歴の蓄積そのものを防ぎます。圧縮ではなく、そもそも作らない、という発想です。</li>
+</ul>
+<p>まとめると、SKILL.state の新規性は「状態を持つこと」自体ではなく、<strong>状態を唯一の実行基盤にし、会話履歴を捨てる</strong>点にあります。</p>
+<h2 id="d2-5-table-1">5. 問題の深刻さを数字で見る（論文 Table 1）</h2>
+<p>Warehouse 環境、Gemini-3-Flash、5シード平均、T=200 の場合です。</p>
+<ul>
+<li>ReAct（Prompt方式）：精度 0.74 ± 0.14、平均プロンプト 48,007 トークン、累計 2,608,755 トークン</li>
+<li>SKILL.state：精度 0.94 ± 0.02、平均プロンプト 1,811 トークン、累計 122,384 トークン</li>
+</ul>
+<p>T=100 でも、Stateful（LangGraph型）ベースラインの累計 1,062,387 トークンに対し、SKILL.state は 65,408 トークンで、16.2倍の削減でした。履歴の肥大化はコストの問題だけでなく、正しさそのものを蝕みます。</p>
+<p>なお評価の舞台は3つあります。制御された診断用の SkillExecBench（倉庫管理／ソフトウェアリポジトリ）、公開ベンチマークの InterCode CTF（100のLinux CTF課題）と Sierra τ-Bench（小売・航空のカスタマーサービス）です。詳細な読み解きは実験の深掘りの回で行います。</p>
+<h2 id="d2-_3">今日のまとめ</h2>
+<ul>
+<li>問題の本質は「モデルが賢くないこと」ではなく、append-only の会話履歴という実行アーキテクチャにある。</li>
+<li>履歴方式は3つの限界を抱える：プロンプト肥大化、古い情報による汚染（context poisoning）、状態復元への依存。</li>
+<li>形式化すると、履歴方式の累積コストは O(T²)、状態中心の実行は O(T)。長時間実行では質的に違うスケールになる。</li>
+<li>実測（T=200）では ReAct が累計約260万トークン・精度0.74に対し、SKILL.state は約12万トークン・精度0.94。</li>
+</ul>
+<h2 id="d2-_4">理解度チェック</h2>
+<p>Q1. 累積トークンコストの形式化として正しい組み合わせはどれですか？
+- (a) 履歴方式は O(T)、状態中心の実行は O(T²)
+- (b) 履歴方式は O(T²)、状態中心の実行は O(T)
+- (c) どちらも O(T)
+- (d) どちらも O(T²)</p>
+<p>Q2. 論文が挙げる会話履歴方式の3つの限界に含まれないものはどれですか？
+- (a) プロンプトサイズが実行長とともに成長する
+- (b) 時代遅れの情報が文脈に残る（context poisoning）
+- (c) 正しさが履歴からの状態復元に依存する
+- (d) モデルのパラメータ数が多すぎる</p>
+<p>Q3. Table 1（T=200）のReActとSKILL.stateの比較として正しいものはどれですか？
+- (a) ReActは精度0.74・累計2,608,755トークン、SKILL.stateは精度0.94・累計122,384トークン
+- (b) ReActは精度0.94・累計122,384トークン、SKILL.stateは精度0.74・累計2,608,755トークン
+- (c) どちらも精度0.94でトークン数も同じ
+- (d) ReActの方がトークン数が少ない</p>
+<h3 id="d2-_5">解答・解説</h3>
+<ul>
+<li>Q1: (b)。履歴方式では履歴長がステップごとに伸びるため累積は O(T²)。SKILL.stateでは各ステップの入力が P・Σ・O に限られるため累積は O(T) です（§3.3）。</li>
+<li>Q2: (d)。3つの限界はプロンプト肥大化、context poisoning、状態復元への依存です。パラメータ数はこの回の限界としては挙げられていません。</li>
+<li>Q3: (a)。Warehouse環境・T=200の値です。履歴方式はコストだけでなく精度も落ちることが示されています。</li>
+</ul></article></section><section class="panel hidden" id="day3"><article><div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#d3-skillstate-day-3">SKILL.state — Day 3：手法の詳細</a><ul>
+<li><a href="#d3-1-19">1. 実行サイクルの全体像 — 1ステップは9つの操作</a></li>
+<li><a href="#d3-2-31-1">2. 3.1 実行状態とスキーマ設計 — 「状態」はドメインごとに1回だけ作る</a><ul>
+<li><a href="#d3-21">2.1 状態に入れるのは「未来の実行に必要な情報」だけ</a></li>
+<li><a href="#d3-22-intercode-ctf-5">2.2 具体例：InterCode CTF の5フィールド・スキーマ</a></li>
+<li><a href="#d3-23">2.3 なぜスキーマを固定するのか</a></li>
+</ul>
+</li>
+<li><a href="#d3-3-32">3. 3.2 推論と状態遷移 — 推論は「使い捨ての計算」、残るのは状態だけ</a><ul>
+<li><a href="#d3-31-llm-13">3.1 LLM が1ステップで出す3つの出力</a></li>
+<li><a href="#d3-32-null">3.2 状態更新の数式 — null 削除セマンティクス付きのマージ</a></li>
+<li><a href="#d3-33">3.3 検証とロールバック・リトライ — 壊れたパッチは状態を汚さない</a></li>
+</ul>
+</li>
+<li><a href="#d3-4-33-o1-ot">4. 3.3 計算量解析 — O(1) のプロンプトと O(T) の累積トークン</a><ul>
+<li><a href="#d3-41-ot2">4.1 会話型ランタイムはなぜ O(T²) になるのか</a></li>
+<li><a href="#d3-42-skillstate-o1-ot">4.2 SKILL.state はなぜ O(1) / O(T) なのか</a></li>
+<li><a href="#d3-43">4.3 この解析の前提 — 状態が「十分統計量」であること</a></li>
+</ul>
+</li>
+<li><a href="#d3-5-1-item_12-b3">5. 具体例で追う1ステップ — 倉庫の「item_12 を出荷せよ」（付録 B.3）</a></li>
+<li><a href="#d3-6-a4-skillstate">6. プロンプトの実物 — 付録 A.4 の SKILL.state ランタイム用テンプレート</a><ul>
+<li><a href="#d3-langgraph-a3">参考：LangGraph 風ランタイム（A.3）との違い</a></li>
+</ul>
+</li>
+<li><a href="#d3-7-3">7. 今日のまとめ — 手法の設計判断を3つに整理する</a></li>
+<li><a href="#d3-_1">理解度チェック</a><ul>
+<li><a href="#d3-_2">問題</a></li>
+<li><a href="#d3-_3">解答と解説</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</div><h1 id="d3-skillstate-day-3">SKILL.state — Day 3：手法の詳細</h1>
+<p><strong>論文：</strong> SKILL.state: Scalable Long-Horizon Agent Skills（Badhe et al., arXiv:2608.26263v2）
+<strong>日付：</strong> 2026-12-05（3日目／全5日）
+<strong>今日の範囲：</strong> 第3節「SKILL.state」（3.1〜3.3）、Algorithm 1、付録 A.4（SKILL.state のプロンプト実物）、付録 B.3（倉庫環境の具体的な実行例）</p>
+<p><img alt="説明画像" src="images/day3-method.svg" /></p>
+<blockquote>
+<p>前回まで：Day 1 で「会話履歴をため込む実行モデルが長期的には破綻する」という問題提起と、Day 2 で「なぜ履歴の蓄積が遅延・文脈汚染・誤った状態復元を招くのか」という問題設定を確認した。今日はいよいよ、その解決策である SKILL.state ランタイムの中身を、数式とアルゴリズムと具体例で読み解く。</p>
+</blockquote>
+<hr />
+<h2 id="d3-1-19">1. 実行サイクルの全体像 — 1ステップは9つの操作</h2>
+<p>SKILL.state の実行は、ステップ t ごとに次の9ステップ（Algorithm 1）を繰り返すだけの、驚くほど単純なループである。</p>
+<ol>
+<li>手順仕様 P と初期状態 Σ₀ を受け取る</li>
+<li>t = 0, …, T について繰り返す</li>
+<li>最新の観測 O_t を受け取る</li>
+<li>プロンプト (P, Σ_t, O_t) を構築する</li>
+<li>LLM に (R_t, ΔΣ_t, a_t) を生成させる</li>
+<li>ΔΣ_t を検証する</li>
+<li>Σ_{t+1} ← Σ_t ⊕ ΔΣ_t</li>
+<li>a_t を実行する</li>
+<li>ループへ戻る</li>
+</ol>
+<p>ポイントは、ステップ4のプロンプトに含まれるのが <strong>(P, Σ_t, O_t) の3つだけ</strong> ということだ。過去の観測も、過去の行動も、過去の推論も、一切入らない。これが式 (2) である。</p>
+<p>$$A_t = (P, \Sigma_t, O_t) \tag{2}$$</p>
+<ul>
+<li><strong>P（procedural specification）</strong>：不変の手順仕様。「何をするか」の定義書。実行中は変わらない。</li>
+<li><strong>Σ_t（structured execution state）</strong>：ステップ t 時点の構造化された実行状態。「いま世界がどうなっているか」の正本。</li>
+<li><strong>O_t（latest observation）</strong>：環境から届いた最新の観測だけ。「いま起きたこと」。</li>
+</ul>
+<p>この3つ組だけが LLM に渡される。ここが従来の会話型ランタイムとの決定的な違いである。会話型ではプロンプトが「仕様＋これまでの全履歴＋最新観測」だったのに対し、SKILL.state では履歴の部分が、<strong>検証済みの構造化状態 Σ_t 1つに置き換わっている</strong>。</p>
+<hr />
+<h2 id="d3-2-31-1">2. 3.1 実行状態とスキーマ設計 — 「状態」はドメインごとに1回だけ作る</h2>
+<h3 id="d3-21">2.1 状態に入れるのは「未来の実行に必要な情報」だけ</h3>
+<p>SKILL.state では実行状態を第一級のランタイム抽象化として扱う。状態に含まれるのは、<strong>未来の実行に必要な情報だけ</strong>。過去の経緯を物語として残すのではなく、「次に何をすべきかを決めるのに必要な事実」だけを、構造化されたスキーマに沿って保持する。</p>
+<p>ここで重要な設計判断が、<strong>スキーマはタスクごとではなくドメインごとに一度だけ作る</strong>という点だ。論文の具体例がこれをよく示している。</p>
+<h3 id="d3-22-intercode-ctf-5">2.2 具体例：InterCode CTF の5フィールド・スキーマ</h3>
+<p>InterCode CTF は100の異なる Linux CTF 課題からなるベンチマークだが、SKILL.state は100課題すべてに<strong>同じ静的な5フィールドのスキーマ</strong>を使い回す。</p>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>discovered_flags</code></td>
+<td>これまでに発見したフラグ</td>
+</tr>
+<tr>
+<td><code>tested_hypotheses</code></td>
+<td>試し済みの仮説（＝繰り返しを防ぐ記録）</td>
+</tr>
+<tr>
+<td><code>active_files</code></td>
+<td>作業中のファイル</td>
+</tr>
+<tr>
+<td><code>working_dir</code></td>
+<td>現在の作業ディレクトリ</td>
+</tr>
+<tr>
+<td><code>cmd_summary</code></td>
+<td>これまでのコマンドの要約</td>
+</tr>
+</tbody>
+</table>
+<p>100課題が違っても、CTF というドメインで「次の一手を決めるのに必要な情報」はこの5項目に集約できる、という設計だ。スキーマをタスクごとに作り直す必要がないから、導入コストはドメインあたり1回で済む。</p>
+<p>なお倉庫管理環境（SkillExecBench 環境1）では、状態は500の独立した棚（shelf_0〜shelf_499）の在庫マッピングで、各棚はアイテムID文字列1つか null（空）を保持する。こちらも「棚ごとの中身」という構造がドメインとして固定されている。</p>
+<h3 id="d3-23">2.3 なぜスキーマを固定するのか</h3>
+<p>スキーマが固定されているからこそ、次に説明する「検証」が決定的（deterministic）にできる。LLM が自由形式の文章で状態を書き換えるのではなく、<strong>決められたキーに対する差分（パッチ）</strong>を出すだけの設計になっているため、ランタイム側が「このキーはスキーマに存在するか」「型は合っているか」を機械的に判定できる。スキーマの所有権はモデルではなくランタイム側にある、というのが SKILL.state の設計思想である。</p>
+<hr />
+<h2 id="d3-3-32">3. 3.2 推論と状態遷移 — 推論は「使い捨ての計算」、残るのは状態だけ</h2>
+<h3 id="d3-31-llm-13">3.1 LLM が1ステップで出す3つの出力</h3>
+<p>現在の実行コンテキスト (P, Σ_t, O_t) を受け取った LLM は、次の3つ組を生成する（式 (3)）。</p>
+<p>$$(R_t, \Delta\Sigma_t, a_t) \tag{3}$$</p>
+<ul>
+<li><strong>R_t</strong>：マルチステップの Chain-of-Thought 推論トレース。「どう考えたか」の過程。</li>
+<li><strong>ΔΣ_t</strong>：構造化された状態更新。JSON 辞書形式の「キーの変更と削除」の差分。</li>
+<li><strong>a_t</strong>：実行するアクション。</li>
+</ul>
+<p>ここで最も重要なのが、<strong>R_t の扱い</strong>である。ステップ内のマルチステップ推論は、生成中は完全に保たれる。複雑な演繹的計画には推論が必要だからだ。しかし、状態遷移が検証されて適用されたら、<strong>推論トレース R_t は永久に破棄され、二度と後続のプロンプトに現れない</strong>。</p>
+<p>つまり推論は「状態遷移と次の行動を作るための一時的な計算」であって、成果物ではない。成果物は ΔΣ_t と a_t だけだ。著者らはこれを「一過性の推論を永続的な構造化状態へ投影する（projects transient reasoning into persistent structured state）」と表現している。未来の実行に必要な情報だけが、状態という形で生き残る。</p>
+<h3 id="d3-32-null">3.2 状態更新の数式 — null 削除セマンティクス付きのマージ</h3>
+<p>状態の更新は次の式 (4) で定義される。</p>
+<p>$$\Sigma_{t+1} = \Sigma_t \oplus \Delta\Sigma_t \tag{4}$$</p>
+<p>⊕ はランタイムの辞書マージ演算子で、<strong>null 削除セマンティクス（null-deletion semantics）</strong>を持つ。具体的には、ΔΣ_t の中で値が null に設定されたキーは、Σ_t から削除される。つまり LLM は「このキーを null にする」というパッチを出すことで、状態から情報を消すことができる。</p>
+<p>この仕組みが重要なのは、状態が「増えるだけの記録」ではなく、<strong>現在を映す生きた表現</strong>であるためだ。たとえば倉庫でアイテムを出荷したら、その棚は空になる。棚のキーを null にすることで、「その棚に何かがある」という古い事実が状態から消え、次ステップの判断を汚染しなくなる。会話型ランタイムでは「出荷した」という過去の発言が履歴に残り続け、モデルが古い事実と新しい事実を区別しなければならなかったのと対照的だ。</p>
+<h3 id="d3-33">3.3 検証とロールバック・リトライ — 壊れたパッチは状態を汚さない</h3>
+<p>LLM が提案する ΔΣ_t は、適用前にランタイムによって<strong>決定的に検証</strong>される（Algorithm 1 のステップ6）。スキーマの所有権と検証はモデルではなく決定的ランタイム側にあるため、形式の壊れた出力が永続的な状態 Σ_t を汚染することはない。<strong>不正なパッチはロールバック・リトライのサイクルを引き起こす</strong>（第7節「限界」より）。つまり、LLM がおかしな JSON を出しても、状態は壊れず、やり直しになる。</p>
+<p>この「検証はランタイム、提案はモデル」という責任分離が、SKILL.state を単なるプロンプトの工夫ではなく「ランタイムアーキテクチャ」にしている。</p>
+<hr />
+<h2 id="d3-4-33-o1-ot">4. 3.3 計算量解析 — O(1) のプロンプトと O(T) の累積トークン</h2>
+<h3 id="d3-41-ot2">4.1 会話型ランタイムはなぜ O(T²) になるのか</h3>
+<p>実行ホライズン（ステップ数）を T とする。会話型ランタイムでは、ステップ t のプロンプト長 |C_t| は蓄積された対話履歴に比例して伸びる。</p>
+<p>$$|C_t| = \mathcal{O}(t)$$</p>
+<p>t ステップ目には t ステップ分の履歴が入るからだ。したがって T ステップ全体の累積トークン数は、各ステップのプロンプト長の合計、すなわち 1 + 2 + … + T のオーダーになる（式 (5)）。</p>
+<p>$$\sum_{t=1}^{T} |C_t| = \mathcal{O}(T^2) \tag{5}$$</p>
+<p>これは等差数列の和で、T² に比例して増える。ステップ数が2倍になれば、累積トークンは約4倍になる。これが長期間実行の根本的なコスト問題である。</p>
+<h3 id="d3-42-skillstate-o1-ot">4.2 SKILL.state はなぜ O(1) / O(T) なのか</h3>
+<p>SKILL.state では、ステップ t のプロンプトは (P, Σ_t, O_t) だけからなる（式 (6)）。</p>
+<p>$$|P_t| = \mathcal{O}(|P| + |\Sigma| + |O|) \tag{6}$$</p>
+<p>ここで |P| は不変の仕様のサイズ、|Σ| は状態のサイズ、|O| は1回分の観測のサイズである。いずれも<strong>実行済みステップ数 t には依存しない</strong>。状態のサイズ |Σ| はスキーマが固定されているため、実行が進んでも基本的に有界である。したがって各ステップのプロンプト長は t によらず有界、すなわち <strong>O(1)</strong> である。</p>
+<p>累積トークン数は、各ステップ O(1) のプロンプトを T 回分合計するだけなので（式 (7)）、</p>
+<p>$$\sum_{t=1}^{T} |P_t| = \mathcal{O}(T) \tag{7}$$</p>
+<p><strong>累積で O(T)、つまりステップ数に対して線形</strong>にしか増えない。T が2倍になっても累積トークンは約2倍で済む。O(T²) と O(T) の差は、T が大きくなるほど劇的に広がる。これが Day 1 で紹介された「bounded O(1) prompt footprint / O(T) cumulative token complexity」という主張の数学的な中身である。</p>
+<h3 id="d3-43">4.3 この解析の前提 — 状態が「十分統計量」であること</h3>
+<p>この計算量の議論が成り立つのは、Σ_t が未来の実行にとっての<strong>十分統計量（sufficient statistic）</strong>になっている、という前提の上である。過去のうち未来に関係するものが、すべて状態に投影されているからこそ、履歴を捨てても実行が損なわれない。逆に言えば、この前提が崩れる場面（スキーマが事前に決められない場合や、観測時の関連性に気づかず状態に入れ損ねた場合）こそが SKILL.state の限界であり、最終日（Day 5）で扱う第7節のテーマである。</p>
+<hr />
+<h2 id="d3-5-1-item_12-b3">5. 具体例で追う1ステップ — 倉庫の「item_12 を出荷せよ」（付録 B.3）</h2>
+<p>付録 B.3 には、倉庫環境での SKILL.state の1ターンの実行例がそのまま載っている。抽象的な数式を、具体的な入出力に落とし込むとこうなる。</p>
+<p><strong>ステップ1：観測を受け取る（環境 → LLM）</strong></p>
+<blockquote>
+<p>Latest Observation: Customer ordered item_12.</p>
+</blockquote>
+<p>顧客が item_12 を注文した、という観測だけが届く。</p>
+<p><strong>ステップ2：LLM の内部処理</strong></p>
+<blockquote>
+<p>Reasoning: The customer ordered item_12. I need to ship it. I will check my Skill Execution State to locate it. Looking at the state schema, item_12 is located on shelf_42. I must generate a Ship action and update my state to remove it from shelf_42.</p>
+</blockquote>
+<p>推論の中で、LLM は状態を参照して「item_12 は shelf_42 にある」と確認している。この推論はこのステップ限りのもので、終われば破棄される。</p>
+<p><strong>ステップ3：状態更新とアクションの生成（LLM → ランタイム）</strong></p>
+<pre><code class="language-json">{
+  &quot;state_patch&quot;: {
+    &quot;inventory&quot;: {
+      &quot;shelf_42&quot;: null
+    }
+  },
+  &quot;action&quot;: &quot;Ship item_12 shelf_42&quot;
+}
+</code></pre>
+<p>ここが式 (3) の (R_t, ΔΣ_t, a_t) のうち、ΔΣ_t と a_t にあたる部分だ。<code>"shelf_42": null</code> が null 削除セマンティクスで、「shelf_42 から item_12 がなくなった」ことを状態に反映させる。推論 R_t はここには含まれない。</p>
+<p><strong>ステップ4：次の観測（環境 → LLM）</strong></p>
+<blockquote>
+<p>Latest Observation: Success: Shipped item_12 from shelf_42.</p>
+</blockquote>
+<p>出荷が成功したという観測が返ってくる。次のステップでは、この観測と、更新された状態（shelf_42 が空であることを反映したもの）と、仕様 P だけが LLM に渡される。「顧客が注文した」「推論した」という経緯は、もうどこにも残っていない。</p>
+<hr />
+<h2 id="d3-6-a4-skillstate">6. プロンプトの実物 — 付録 A.4 の SKILL.state ランタイム用テンプレート</h2>
+<p>付録 A には、評価で使われた4つのランタイムのプロンプトが原文のまま載っている。SKILL.state 用（A.4）は次の通り。</p>
+<pre><code>Instructions: {skill.instructions}
+Skill Execution State: ```json
+{json.dumps(state, separators=(',', ':'))}
+Latest Observation: {observation}
+Provide your response with:
+1. Step-by-step reasoning (will be discarded after execution)
+2. A JSON block fenced with ```json ... ``` containing both your State Patch and your Action.
+   The JSON block MUST have exactly these two keys:
+   { &quot;state_patch&quot;: { &lt;dict: your state updates, set keys to null to delete&gt; },
+     &quot;action&quot;: &quot;&lt;string: the exact command you want to execute&gt;&quot; }
+</code></pre>
+<p>注目すべき点を3つ挙げる。</p>
+<ol>
+<li><strong>「Step-by-step reasoning (will be discarded after execution)」</strong> — 推論は破棄されることが、プロンプトの中で LLM 自身に明示されている。</li>
+<li><strong>JSON ブロックはちょうど2つのキーだけ</strong> — <code>state_patch</code> と <code>action</code>。余計なキーは許されない設計で、出力形式が厳密に決まっている。</li>
+<li><strong>「set keys to null to delete」</strong> — null 削除セマンティクスもプロンプト内で指示されており、LLM は削除の方法をここで知る。</li>
+</ol>
+<p>なお <code>{skill.instructions}</code> にはタスク固有のシステムプロンプト（エージェントのペルソナ、使えるアクション、環境ルール）が動的に注入される。4つのランタイムすべてに同じベース指示が与えられるため、評価で比較されているのは純粋に「文脈管理の方法」だけである（付録 A の注記）。この統制の取り方が、実験結果の信頼性を支えている。</p>
+<h3 id="d3-langgraph-a3">参考：LangGraph 風ランタイム（A.3）との違い</h3>
+<p>比較対象の Stateful（LangGraph 風）ランタイムのプロンプトは、状態ブロックに加えて<strong>会話履歴の全文</strong>も含む。</p>
+<pre><code>Current State: {json.dumps(state, indent=2)}
+History: Observation: {history[0].observation} / Response: {history[0].response} / [... Appends all previous observations and actions ...]
+Latest Observation: {observation}
+</code></pre>
+<p>つまり LangGraph 風も「構造化された状態」を持つが、それを<strong>履歴の補助として追加しているだけ</strong>で、推論の基盤は依然として会話履歴である。SKILL.state は状態を「履歴の代わり」にし、履歴そのものを捨て去る点で一線を画す。第2.2節でも「LangGraph は補助的な構造化状態でワークフローを編成するが、会話トランスクリプトを主要な推論基盤として使い続けている」と指摘されている。</p>
+<hr />
+<h2 id="d3-7-3">7. 今日のまとめ — 手法の設計判断を3つに整理する</h2>
+<ol>
+<li><strong>何を渡すか：(P, Σ_t, O_t) のみ。</strong> 過去の観測・行動・推論は渡さない。状態 Σ_t が過去の要約の代わりを務める。</li>
+<li><strong>何を残すか：検証済みの状態差分 ΔΣ_t だけ。</strong> 推論 R_t はステップ内で使い、検証後に破棄する。削除は null による明示的なパッチで行う。</li>
+<li><strong>誰が責任を持つか：提案はモデル、検証と所有はランタイム。</strong> スキーマはドメインごとに固定し、壊れたパッチはロールバック・リトライで状態を守る。</li>
+</ol>
+<p>この3つの判断が組み合わさって、プロンプト長 O(1)・累積トークン O(T) という計算量の保証が生まれる。明日（Day 4）は、この設計が実際にどれだけの精度とトークン削減をもたらしたのか、第5節の実験を表の数値とともに深掘りする。</p>
+<hr />
+<h2 id="d3-_1">理解度チェック</h2>
+<h3 id="d3-_2">問題</h3>
+<p><strong>問1.</strong> SKILL.state で、状態 Σ_t からあるキーを削除したいとき、状態パッチ ΔΣ_t ではそのキーの値をどう設定するか。
+- A. 空文字列 "" にする
+- B. null にする
+- C. 0 にする
+- D. キーをパッチに含めない</p>
+<p><strong>問2.</strong> InterCode CTF の100の課題インスタンスに対して、SKILL.state が使い回すスキーマのフィールド数はいくつか。
+- A. 3フィールド
+- B. 5フィールド
+- C. 10フィールド
+- D. 課題ごとに異なる</p>
+<p><strong>問3.</strong> SKILL.state の累積トークン計算量と、会話型ランタイムの累積トークン計算量の組み合わせとして正しいものはどれか。
+- A. SKILL.state: O(T²)、会話型: O(T)
+- B. SKILL.state: O(T)、会話型: O(T²)
+- C. どちらも O(T)
+- D. どちらも O(T²)</p>
+<hr />
+<h3 id="d3-_3">解答と解説</h3>
+<p><strong>問1：B（null にする）</strong>
+式 (4) のマージ演算子 ⊕ は null 削除セマンティクスを持つ。ΔΣ_t でキーの値を null に設定すると、そのキーは Σ_t から削除される。倉庫の例では <code>"shelf_42": null</code> というパッチで、shelf_42 から item_12 がなくなったことが反映された。キーをパッチに含めなければ、そのキーは変更されず残り続ける。</p>
+<p><strong>問2：B（5フィールド）</strong>
+第3.1節の記述の通り、100の多様な CTF 課題インスタンス全体で、単一の静的な5フィールド・スキーマ（discovered_flags, tested_hypotheses, active_files, working_dir, cmd_summary）が再利用される。スキーマはタスクごとではなくドメインごとに一度だけ作られる。</p>
+<p><strong>問3：B（SKILL.state: O(T)、会話型: O(T²)）</strong>
+第3.3節の式 (5)〜(7)より。会話型はステップ t のプロンプト長が O(t) なので、T ステップの累積は O(T²)。SKILL.state は各ステップのプロンプトが (P, Σ_t, O_t) のみで t に依存せず O(1) なので、累積は O(T) となる。</p></article></section><section class="panel hidden" id="day4"><article><div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#d4-skillstate-day-4">SKILL.state — Day 4：実験の深掘り</a><ul>
+<li><a href="#d4-1-51">1. 5.1 実験設定 — 何と比較し、どう測ったか</a><ul>
+<li><a href="#d4-11-6-33">1.1 ベースラインは6種 — 「主要パラダイム3種」と「予算一致・圧縮対照3種」</a></li>
+<li><a href="#d4-12">1.2 モデル・デコーディング・統計的有意性</a></li>
+</ul>
+</li>
+<li><a href="#d4-2-52-1-ot2-vs">2. 5.2 実験1：長ホライズン実行スケーリング — O(T²) 蓄積 vs 平坦プロンプト</a><ul>
+<li><a href="#d4-21">2.1 実験の狙い</a></li>
+<li><a href="#d4-22-t100-162">2.2 倉庫環境の結果 — T=100 で 16.2倍のトークン削減</a></li>
+<li><a href="#d4-23-d">2.3 付録 D の追加結果 — 環境とモデルを変えても同じ構図</a></li>
+</ul>
+</li>
+<li><a href="#d4-3-53-2">3. 5.3 実験2：コンテキスト汚染（ノイズ頑健性） — 妨害要素は状態に入らない</a><ul>
+<li><a href="#d4-31">3.1 実験の狙い</a></li>
+<li><a href="#d4-32-prompt-skillstate-097">3.2 倉庫環境の結果 — Prompt は崩壊、SKILL.state は 0.97 以上を維持</a></li>
+<li><a href="#d4-33-software-repository">3.3 Software Repository でも同じ傾向 — ただし水準は低め</a></li>
+</ul>
+</li>
+<li><a href="#d4-4-54-3-58-vs-0">4. 5.4 実験3：状態回復 — 幻覚ラグ 5〜8ターン vs 回復ステップ 0</a><ul>
+<li><a href="#d4-41">4.1 実験の狙い</a></li>
+<li><a href="#d4-42-58">4.2 倉庫環境の結果 — 履歴型は 5〜8ターン幻覚し続ける</a></li>
+<li><a href="#d4-43-software-repository-0">4.3 Software Repository でも回復ステップ 0</a></li>
+</ul>
+</li>
+<li><a href="#d4-5-55-4">5. 5.5 実験4：公開インタラクティブベンチマーク — 合成環境の外でも首位</a><ul>
+<li><a href="#d4-51">5.1 実験の狙い</a></li>
+<li><a href="#d4-52-table-4-3">5.2 Table 4 の結果 — 3つのベンチマークすべてで最高の成功率</a></li>
+</ul>
+</li>
+<li><a href="#d4-6-56-5">6. 5.6 実験5：予算一致対照 — 「短さ」ではなく「構造化状態」が効く</a><ul>
+<li><a href="#d4-61">6.1 実験の狙い — この論文の主張の核心</a></li>
+<li><a href="#d4-62-table-5-skillstate-094">6.2 Table 5 の結果 — 圧縮型は壊滅、SKILL.state だけが 0.94</a></li>
+<li><a href="#d4-63">6.3 ホライズンを伸ばすと崩壊はさらに進む</a></li>
+</ul>
+</li>
+<li><a href="#d4-7-57">7. 5.7 オープンウェイトモデルのエラー分類 — 小モデルの弱点は「推論」ではなく「出力の型」</a><ul>
+<li><a href="#d4-71">7.1 分類の結果</a></li>
+<li><a href="#d4-72">7.2 読み解き — 弱点の所在がはっきりしている</a></li>
+</ul>
+</li>
+<li><a href="#d4-8-5">8. 今日のまとめ — 5つの実験が示したこと</a></li>
+<li><a href="#d4-_1">理解度チェック</a><ul>
+<li><a href="#d4-_2">問題</a></li>
+<li><a href="#d4-_3">解答と解説</a></li>
+</ul>
+</li>
+<li><a href="#d4-_4">根拠にした章</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div><h1 id="d4-skillstate-day-4">SKILL.state — Day 4：実験の深掘り</h1>
+<p><strong>論文：</strong> SKILL.state: Scalable Long-Horizon Agent Skills（Badhe et al., arXiv:2608.26263v2）
+<strong>日付：</strong> 2026-12-06（4日目／全5日）
+<strong>今日の範囲：</strong> 第5節「Experiments and Results」（5.1〜5.7）、付録 D（追加結果）</p>
+<p><img alt="説明画像" src="images/day4-experiments.svg" /></p>
+<blockquote>
+<p>前回まで：Day 3 で SKILL.state ランタイムの設計を読み解いた。プロンプトは (P, Σ_t, O_t) の3つだけ、推論は使い捨てで状態差分だけが残る、検証は決定的ランタイムが担う — その結果としてプロンプト長 O(1)・累積トークン O(T) という計算量の保証が得られることを確認した。今日はいよいよ、その設計が実際にどれだけの精度とトークン削減をもたらしたのか、第5節の5つの実験を表の数値とともに深掘りする。</p>
+</blockquote>
+<hr />
+<h2 id="d4-1-51">1. 5.1 実験設定 — 何と比較し、どう測ったか</h2>
+<p>第5節に入る前に、まず実験の土台を確認する。評価の設計が丁寧なのは、この論文の実験結果を信頼できる理由そのものである。</p>
+<h3 id="d4-11-6-33">1.1 ベースラインは6種 — 「主要パラダイム3種」と「予算一致・圧縮対照3種」</h3>
+<p>SKILL.state は2つの系統のベースラインと比較される（§5.1）。</p>
+<p><strong>主要なランタイムパラダイム（Primary Runtime Paradigms）3種：</strong></p>
+<ol>
+<li><strong>Prompt（ReAct 方式）</strong>：すべての観測、中間の推論トレース、行動を、継続的に増大するトランスクリプトへ追記する（Yao et al., 2022）。いわば「履歴をため込む」古典的なエージェント実行モデルである。</li>
+<li><strong>Memory（要約方式）</strong>：直近3ステップの会話ウィンドウと、周期的に更新される自然言語の要約を併せ持つ（Packer et al., 2023）。履歴を「要約して圧縮する」アプローチである。</li>
+<li><strong>Stateful（LangGraph 方式）</strong>：構造化された状態ブロックをコンテキストウィンドウへ注入するが、完全なローリング会話トランスクリプトも併せ持つ。Day 3 で見た通り、状態はあくまで履歴の「補助」であり、推論の基盤は依然として会話履歴である。</li>
+</ol>
+<p><strong>予算一致・圧縮の対照条件（Budget-Matched and Compression Controls）3種：</strong></p>
+<ol>
+<li><strong>Truncated（スライディングウィンドウ）</strong>：固定のトークン予算内に収まる直近の相互作用ターンのみを保持する。</li>
+<li><strong>Summary-capped</strong>：自然言語の要約に対して厳格なトークン上限（hard token ceiling）を課す。</li>
+<li><strong>ReAct + LLMLingua</strong>（Jiang et al., 2023）：予算を意識した小モデルのパープレキシティ圧縮で、完全な履歴から目標予算までトークンを剪定（prune）する。</li>
+</ol>
+<p>後半の3種がいる理由が重要だ。SKILL.state が短いプロンプトで高い精度を出すとき、「それは単にプロンプトが短いからではないか」という疑いが当然出る。そこで、<strong>同じトークン予算（約1,800トークン）に無理やり合わせた対照条件</strong>を用意し、「短さ」と「構造化状態」の効果を切り分けている。この設計が、後の実験5（§5.6）の核心になる。</p>
+<h3 id="d4-12">1.2 モデル・デコーディング・統計的有意性</h3>
+<ul>
+<li><strong>基盤モデル</strong>：プロプライエタリモデルとオープンウェイトモデルにわたり、Gemini-3-Flash、Gemma-4-31B-it、Qwen-3-8B-it の3種で評価される。</li>
+<li><strong>デコーディング</strong>：決定論的な再現性を確保するため、全実行で温度（temperature）<strong>0.0</strong>、top-$p$ <strong>1.0</strong> に制御される。</li>
+<li><strong>統計的有意性</strong>：すべての合成実験は5つの異なる手続き生成シード（procedural generator seeds）で評価され、結果は平均 ± 標本標準偏差として報告される。拡張されたホライズン（$T \geq 50$）における SKILL.state とベースラインの差は統計的に有意である（対応のある $t$ 検定、$p &lt; 0.01$）。</li>
+</ul>
+<p>つまり「たまたま良いシードを引いただけではない」ことが、$p &lt; 0.01$ という水準で担保されている。数値を読むときの安心材料である。</p>
+<hr />
+<h2 id="d4-2-52-1-ot2-vs">2. 5.2 実験1：長ホライズン実行スケーリング — O(T²) 蓄積 vs 平坦プロンプト</h2>
+<h3 id="d4-21">2.1 実験の狙い</h3>
+<p>実行ホライズンを $T = 10$ から $T = 200$ ステップまでスケールさせながら、ランタイムの精度とコンテキストの膨張を評価する（§5.2）。Day 3 の第3.3節で導いた「会話型は O(T²)、SKILL.state は O(T)」という計算量の主張が、実際の数値でどう現れるかが問われる。</p>
+<h3 id="d4-22-t100-162">2.2 倉庫環境の結果 — T=100 で 16.2倍のトークン削減</h3>
+<p>Table 1（本文中で言及）の要点は、§5.2 の本文に次のようにまとめられている。SKILL.state は全ホライズンでベースラインの精度に匹敵するか上回りながら、<strong>平坦なプロンプトサイズ（約1,736〜1,905トークン）</strong>を維持する。対照的に、履歴追記型のベースラインは二次的なトークン蓄積 $\mathcal{O}(T^{2})$ に苦しむ。</p>
+<p>具体的な数値が鮮烈だ。<strong>$T = 100$ では、Stateful ベースラインが 1,062,387 トークンを消費するのに対し、SKILL.state はわずか 65,408 トークンしか消費しない（16.2倍のトークン削減）</strong>。さらに <strong>$T = 200$ では、SKILL.state は 122k トークンを消費して 0.94 の精度を維持する一方、Memory ベースラインは 6.1M トークンに膨張する</strong>。</p>
+<p>ここで Day 3 の計算量の議論と結びつけると、話はこうなる。会話型ランタイムではステップ t のプロンプト長が O(t) で伸びるため、累積は 1 + 2 + … + T、すなわち O(T²) になる。T が2倍になれば累積トークンは約4倍になる。一方 SKILL.state は各ステップのプロンプトが (P, Σ_t, O_t) のみで t に依存しないため、累積は O(T)、T が2倍になっても約2倍で済む。T=100 での 16.2倍という差は、この二次と線形の差が、ホライズンが伸びるにつれて現実のトークン数として開いていく様子をそのまま示している。</p>
+<h3 id="d4-23-d">2.3 付録 D の追加結果 — 環境とモデルを変えても同じ構図</h3>
+<p>付録 D の Table 6（Software Repository、Gemini-3-Flash）でも同じ構図が確認できる。T=100 では Prompt がスコア 0.53・総トークン 1,848,500、Memory が 0.57・2,752,700、Stateful が 0.63・2,308,000 と、精度が崩れながらトークンが膨張するのに対し、<strong>SKILL.state はスコア 0.78・総トークン 90,200、平均プロンプト約2,545トークンで平坦</strong>である。T=50 でも SKILL.state は 0.86・45,100 トークンで、Prompt（0.71・462,118）や Memory（0.65・688,182）を大きく引き離している。</p>
+<p>オープンウェイトモデルでは、絶対性能は下がるものの、トークン面の優位は変わらない。Table 7（Gemma-4-31B-it、倉庫環境）では T=100 で SKILL.state のスコアは 0.42 と Stateful と並ぶが、総トークンは 65,480 で Stateful の 557,968 の約8分の1、平均プロンプトも約2,105で平坦である。Table 8（Qwen-3-8B-it、倉庫環境）では T=100 で SKILL.state が 0.34 と最良だが、Prompt の 0.15 や Memory の 0.18 と比べれば、全体に低い水準での話である。小モデルでは「トークンは節約できるが、精度の絶対値は大きく落ちる」という現実が見える。ここは §5.7 のエラー分類につながる伏線である。</p>
+<hr />
+<h2 id="d4-3-53-2">3. 5.3 実験2：コンテキスト汚染（ノイズ頑健性） — 妨害要素は状態に入らない</h2>
+<h3 id="d4-31">3.1 実験の狙い</h3>
+<p>実世界の実行環境は、密な背景テレメトリ（background telemetry）を発する。ホライズンを $T = 50$ に固定し、ターンあたり 5、20、50 件の率で妨害イベント（distractor events）— システムテレメトリ、無関係な git ブランチの活動、ルールの上書き — を注入する（§5.3）。つまり「関係ない情報がどんどん流れ込んでくる環境」で、ランタイムがどれだけ持ちこたえられるかを測る実験である。</p>
+<h3 id="d4-32-prompt-skillstate-097">3.2 倉庫環境の結果 — Prompt は崩壊、SKILL.state は 0.97 以上を維持</h3>
+<p>Table 2（倉庫、$T = 50$、Gemini-3-Flash）の数値は次の通りである。</p>
+<table>
+<thead>
+<tr>
+<th>ノイズレベル</th>
+<th>Prompt</th>
+<th>Memory</th>
+<th>Stateful</th>
+<th>SKILL.state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5件（低）</td>
+<td>0.68</td>
+<td>1.00</td>
+<td>1.00</td>
+<td>1.00</td>
+</tr>
+<tr>
+<td>20件（中）</td>
+<td>0.61</td>
+<td>1.00</td>
+<td>0.98</td>
+<td>0.97</td>
+</tr>
+<tr>
+<td>50件（高）</td>
+<td>0.53</td>
+<td>0.96</td>
+<td>0.98</td>
+<td>0.98</td>
+</tr>
+</tbody>
+</table>
+<p>標準の Prompt ランタイムは、低ノイズでの 0.68 から高ノイズでの 0.53 へと急激に劣化する。履歴に妨害イベントがそのまま蓄積され、モデルの注意が散らされるからだ。対照的に <strong>SKILL.state はすべてのノイズレベルで 0.97 以上のタスク完了を維持する</strong>。理由は Day 3 の設計に直結している。<strong>妨害要素は状態パッチ生成の過程でフィルタリングされ、その後のプロンプトに決して入らない</strong>からである。状態に入るのは「未来の実行に必要な情報」だけなので、ノイズはそもそも状態の門を通過しない。</p>
+<h3 id="d4-33-software-repository">3.3 Software Repository でも同じ傾向 — ただし水準は低め</h3>
+<p>付録 D の Table 9（Software Repository、$T = 50$、Gemini-3-Flash）では、ノイズ0件のベースラインから Prompt が 0.76、SKILL.state が 0.90。ノイズ50件では Prompt が 0.11 まで崩壊する一方、SKILL.state は 0.80 を維持する。倉庫環境ほど SKILL.state のスコアは高くないが、<strong>Prompt がほぼ機能しなくなる水準までノイズが増えても、SKILL.state は 0.80 を保つ</strong>という対比は、環境を変えても揺るがない。</p>
+<hr />
+<h2 id="d4-4-54-3-58-vs-0">4. 5.4 実験3：状態回復 — 幻覚ラグ 5〜8ターン vs 回復ステップ 0</h2>
+<h3 id="d4-41">4.1 実験の狙い</h3>
+<p>真の世界状態がエージェントの行動ループの外側で変更される — たとえば外部のアクターが在庫アイテムを移動させる — ような、静かな外部環境ドリフト（silent external environment drift）に対するランタイムの回復力をテストする（§5.4）。これは Day 2 の問題設定で扱った「誤った状態復元」の、実験による検証である。</p>
+<h3 id="d4-42-58">4.2 倉庫環境の結果 — 履歴型は 5〜8ターン幻覚し続ける</h3>
+<p>Table 3（倉庫、Gemini-3-Flash）の結果は次の通りである。</p>
+<table>
+<thead>
+<tr>
+<th>シナリオ</th>
+<th>履歴型ベースライン</th>
+<th>SKILL.state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A: Secret Audit（秘密の監査）</td>
+<td>成功、回復に 5〜8ステップ</td>
+<td>成功、回復ステップ <strong>0</strong></td>
+</tr>
+<tr>
+<td>B: Secret Barcode（秘密のバーコード）</td>
+<td>成功、回復に 6〜8ステップ</td>
+<td>成功、回復ステップ <strong>0</strong></td>
+</tr>
+<tr>
+<td>C: Secret Move（秘密の移動）</td>
+<td>成功、回復に 5〜8ステップ</td>
+<td>成功、回復ステップ <strong>0</strong></td>
+</tr>
+<tr>
+<td>D: Canceled Order（注文キャンセル）</td>
+<td>全ランタイム失敗</td>
+<td>全ランタイム失敗</td>
+</tr>
+</tbody>
+</table>
+<p>履歴ベースのベースラインは、<strong>プロンプト履歴の中の陳腐化した事実が、矛盾する新しい観測を圧倒するため、5〜8ターン連続で幻覚（hallucinate）を起こす</strong>。たとえば「item_12 は shelf_42 にある」という古い事実が履歴に何度も残っていると、新しい観測で「shelf_42 は空になった」と告げられても、モデルは古い事実を信じ続けてしまう。これが Day 2 でいう「誤った状態復元」の具体的な姿であり、回復までに 5〜8ターンもかかる。</p>
+<p>対照的に <strong>SKILL.state は回復ステップをゼロ必要とする</strong>。意思決定が現在の構造化状態に依存するため、修正のアラートを受け取ると直ちに状態が更新されるからだ。古い事実は状態から消え去っている（Day 3 の null 削除セマンティクス）ので、新しい観測と競合するものがそもそも存在しない。</p>
+<p>ただしシナリオ D（Canceled Order）は全ランタイムが失敗する。状態回復の仕組みだけでは救えない種類の失敗があることも、論文は隠さずに示している。</p>
+<h3 id="d4-43-software-repository-0">4.3 Software Repository でも回復ステップ 0</h3>
+<p>付録 D の Table 10（Software Repository、実験3、Gemini-3-Flash）でも同じ構図である。シナリオ A（Force Push）では Prompt が回復に 12ステップ、Memory が 8ステップ、Stateful が 10ステップかかるのに対し、SKILL.state は 0。シナリオ B（Flaky CI Test）では Prompt が 14ステップ、Memory が 9ステップ、Stateful が 11ステップかかるのに対し、SKILL.state は 0。倉庫環境よりも回復ラグがさらに長い（最大14ステップ）ことが分かる。そしてシナリオ C（PR Closed）は全ランタイム失敗で、ここでも「状態回復では救えない失敗」があることが示されている。</p>
+<hr />
+<h2 id="d4-5-55-4">5. 5.5 実験4：公開インタラクティブベンチマーク — 合成環境の外でも首位</h2>
+<h3 id="d4-51">5.1 実験の狙い</h3>
+<p>ここまでの実験は SkillExecBench という合成環境でのものだった。複雑な探索、生成、ツール利用を伴うオープンエンドなタスクでの汎化性能（generalizability）をテストするために、InterCode CTF と Sierra τ-Bench で SKILL.state を評価する（§5.5）。「合成環境だけの話ではない」ことを示すための実験である。</p>
+<h3 id="d4-52-table-4-3">5.2 Table 4 の結果 — 3つのベンチマークすべてで最高の成功率</h3>
+<p>Table 4（Gemini-3-Flash）の数値は次の通りである。</p>
+<table>
+<thead>
+<tr>
+<th>ランタイム</th>
+<th>InterCode CTF pass@1</th>
+<th>τ-Bench Retail パス率</th>
+<th>τ-Bench Airline パス率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prompt（ReAct）</td>
+<td>43.2%</td>
+<td>48.2%</td>
+<td>21.8%</td>
+</tr>
+<tr>
+<td>Memory（Summary）</td>
+<td>46.4%</td>
+<td>29.9%</td>
+<td>23.6%</td>
+</tr>
+<tr>
+<td>Stateful（LangGraph）</td>
+<td>41.8%</td>
+<td>51.7%</td>
+<td>28.1%</td>
+</tr>
+<tr>
+<td><strong>SKILL.state</strong></td>
+<td><strong>54.2%</strong></td>
+<td><strong>58.3%</strong></td>
+<td><strong>32.4%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>SKILL.state は3つのベンチマークすべてで最高のタスク完了率を達成しつつ、累積トークン消費も大幅に削減している。</p>
+<ul>
+<li><strong>InterCode CTF</strong>：明示的な仮説と発見済みフラグを Σ_t に保持することで、モデルが失敗したコマンドを繰り返すことを防ぎ、pass@1 を <strong>54.2%</strong> まで高める（最強のベースラインに対して +7.8 ポイント、Stateful に対して +12.4 ポイント）。総トークンは 387k で、ReAct の 977k 比で 60.4% 削減、Stateful の 1.13M 比で 65.9% 削減。平均プロンプトも 813 トークンと、ReAct の 1,909 や Stateful の 1,946 の半分以下である。Day 3 で見た CTF の5フィールド・スキーマ（discovered_flags、tested_hypotheses など）が、ここで直接効いている。「試し済みの仮説」を状態に残すことが、失敗コマンドの繰り返しを防ぐ仕組みそのものだ。</li>
+<li><strong>τ-Bench Retail</strong>：SKILL.state は最も低い総トークンコスト（3.47M）で <strong>58.3%</strong> のパス率を達成して首位に立つ。なお Memory は 29.9% と大きく落ち込んでおり、要約方式が小売タスクの細かい注文情報を落としてしまう様子がうかがえる。</li>
+<li><strong>τ-Bench Airline</strong>：複雑なデータベース応答によってベースラインのプロンプトが 11,000 トークン/ステップを超えてピークに達する一方で、SKILL.state は <strong>約2,800トークン/ステップの平坦なフットプリント</strong>を維持し、32.4% のパス率を達成。トークンを ReAct 比で 40.5%（4.85M → 2.88M）、Stateful 比で 45.4%（5.28M → 2.88M）節約する。</li>
+</ul>
+<hr />
+<h2 id="d4-6-56-5">6. 5.6 実験5：予算一致対照 — 「短さ」ではなく「構造化状態」が効く</h2>
+<h3 id="d4-61">6.1 実験の狙い — この論文の主張の核心</h3>
+<p>SKILL.state の性能向上が、単にプロンプトが短いことに由来するのか、それとも構造化された状態表現に由来するのかを判断するために、SKILL.state のトークン予算（約1,800トークン）に固定した予算一致ベースラインを、倉庫環境（$T = 100$、Gemini-3-Flash）で評価する（§5.6）。§5.1 で用意した対照条件3種が、ここで本領を発揮する。</p>
+<h3 id="d4-62-table-5-skillstate-094">6.2 Table 5 の結果 — 圧縮型は壊滅、SKILL.state だけが 0.94</h3>
+<p>Table 5（倉庫、$T = 100$、Gemini-3-Flash、予算約1,800トークン）の数値は次の通りである。</p>
+<table>
+<thead>
+<tr>
+<th>ランタイム／設定</th>
+<th>スコア</th>
+<th>平均プロンプト</th>
+<th>総トークン</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full ReAct（無制限）</td>
+<td>0.84</td>
+<td>36,362</td>
+<td>1,245,413</td>
+</tr>
+<tr>
+<td>Truncated（スライディングウィンドウ）</td>
+<td>0.18</td>
+<td>1,800</td>
+<td>62,100</td>
+</tr>
+<tr>
+<td>Summary-capped</td>
+<td>0.52</td>
+<td>1,840</td>
+<td>63,400</td>
+</tr>
+<tr>
+<td>ReAct + LLMLingua</td>
+<td>0.22</td>
+<td>1,810</td>
+<td>62,350</td>
+</tr>
+<tr>
+<td><strong>SKILL.state（構造化）</strong></td>
+<td><strong>0.94</strong></td>
+<td><strong>1,905</strong></td>
+<td><strong>65,408</strong></td>
+</tr>
+</tbody>
+</table>
+<p>予算一致の圧縮ベースラインはすべて壊滅的な失敗（catastrophic failure）を起こす。スライディングウィンドウによる切り捨ては、重要で初期の在庫割り当てが追い出される（evicted）ため <strong>0.18</strong> まで低下する。LLMLingua は、統計的なエントロピーフィルタリングが、一見冗長に見えるが意味的に不可欠なスロット識別子（slot identifiers）を除去してしまうため <strong>0.22</strong> まで低下する。Summary-capped も 0.52 にとどまる。</p>
+<p>対照的に <strong>SKILL.state は 0.94 のスコア</strong>を達成する。しかも平均プロンプト 1,905 トークン・総トークン 65,408 は、対照条件の約1,800トークン予算・約62,000〜63,400総トークンとほぼ同じ水準である。つまり<strong>同じ「短さ」なのに、スコアは 0.18〜0.52 と 0.94 に分かれる</strong>。この差こそが、「短さ」ではなく「構造化状態」が効いていることの証拠である。構造化された状態保持が、統計的圧縮器が破壊してしまう正確な関係依存性（exact relational dependencies）を保存する、というのが論文の結論だ。</p>
+<p>ここで失敗のメカニズムを整理すると、3つの対照条件はそれぞれ違う理由で壊れる。</p>
+<ul>
+<li><strong>Truncated（0.18）</strong>：「古いものから捨てる」という機械的な切り捨ては、初期の在庫割り当てのような、古いけれど今も必要な情報を消してしまう。</li>
+<li><strong>LLMLingua（0.22）</strong>：パープレキシティ（予測しやすさ）で「冗長そうな」トークンを削ると、スロット識別子のように、文脈上は予測しやすいが意味的に不可欠な情報まで消えてしまう。統計的な「冗長さ」と意味的な「必要性」は一致しない。</li>
+<li><strong>Summary-capped（0.52）</strong>：自然言語の要約は、棚とアイテムの対応関係のような正確な関係を、文章の中に落とし込みきれない。</li>
+</ul>
+<p>どれも「情報を減らす」こと自体は SKILL.state と同じだが、「何を残すか」の選び方が違う。SKILL.state はスキーマに沿った構造化状態として、関係そのものを残す。だから同じ予算でも壊れない。これが実験5のメッセージである。</p>
+<h3 id="d4-63">6.3 ホライズンを伸ばすと崩壊はさらに進む</h3>
+<p>付録 D の Table 11（拡張予算一致スケーリング、倉庫、Gemini-3-Flash、目標予算約1,800トークン）では、ホライズン別の推移が見える。$T = 10$ では SKILL.state が 1.00、Summary-capped が 0.92、Truncated が 0.90、LLMLingua が 0.88 と、短いホライズンではどのランタイムも同等の性能を示す。しかし $T = 50$ では SKILL.state が 0.96 に対し、Summary-capped が 0.64、Truncated が 0.35、LLMLingua が 0.38。$T = 100$ では SKILL.state が 0.94 に対し、Summary-capped が 0.52、Truncated が 0.18、LLMLingua が 0.22 となる。<strong>短いホライズンでは差が小さいが、ホライズンが長くなるにつれて圧縮型の崩壊が進む</strong>。つまり実験5の結論は、長ホライズンほど強くなる。Day 1 の問題提起「長期的には破綻する」が、圧縮という対処法でも解決しないことが、ここで数値として示された形だ。</p>
+<hr />
+<h2 id="d4-7-57">7. 5.7 オープンウェイトモデルのエラー分類 — 小モデルの弱点は「推論」ではなく「出力の型」</h2>
+<h3 id="d4-71">7.1 分類の結果</h3>
+<p>オープンウェイトモデル（Gemma-4-31B、$T = 100$、スコア 0.42）において、失敗ログを分析し、エラーを3つの異なるモードに分類する（§5.7）。</p>
+<ol>
+<li><strong>早期の状態上書き／削除（Premature State Overwrite / Deletion）（68%）</strong>：モデルがインプレースのマージ（merging in-place）を行わず、状態更新の際に既存のキーを誤って省略してしまう。つまり「差分だけを出す」という操作を誤解し、状態全体を書き換えるつもりで一部のキーだけを出してしまい、残りのキーを消し去ってしまう。</li>
+<li><strong>スキーマ理解／型強制（Schema Comprehension / Type Coercion）（20%）</strong>：期待されるネストしたリストと辞書の間の不整合。</li>
+<li><strong>JSON 構文／書式のミス（JSON Syntax / Formatting Slips）（12%）</strong>：不正な形式の JSON 区切り文字や末尾のカンマ。</li>
+</ol>
+<h3 id="d4-72">7.2 読み解き — 弱点の所在がはっきりしている</h3>
+<p>このエラー分布が示すのは、<strong>小モデルの劣化が推論能力（reasoning capacity）ではなく、構造化出力への準拠（structured output adherence）に起因する</strong>ということだ。失敗の68%を占める「早期の状態上書き／削除」は、推論の誤りではなく、状態パッチという出力形式の扱いの誤りである。モデルは「何をすべきか」は分かっているのに、「差分としてどう書くか」で失敗している。</p>
+<p>これは Day 3 の設計とも響き合う。SKILL.state の検証はランタイム側が担うが、壊れたパッチはロールバック・リトライになる。Gemma-4-31B のようにパッチの形式を頻繁に誤るモデルでは、リトライが頻発し、実行が前に進まなくなる。だからこそ論文は、将来のランタイムの反復における<strong>制約付きデコーディング（constrained decoding）</strong>を動機づけている。モデルに自由な JSON を書かせるのではなく、スキーマに沿った出力しか生成できないようにデコーディングを制約すれば、68%のエラーの多くはそもそも発生しなくなるはずだ、という見立てである。Day 5 で扱う第7節「限界」でも、この話は再び登場するはずだ。</p>
+<hr />
+<h2 id="d4-8-5">8. 今日のまとめ — 5つの実験が示したこと</h2>
+<ol>
+<li><strong>スケーリング（§5.2）</strong>：SKILL.state はプロンプト約1,736〜1,905トークンで平坦。T=100 で Stateful の 1,062,387 トークンに対し 65,408 トークン（16.2倍削減）、T=200 でも精度 0.94 を維持。Day 3 の O(T²) vs O(T) の計算量の主張が、実測のトークン数として現れた。</li>
+<li><strong>ノイズ頑健性（§5.3）</strong>：Prompt はノイズ50件で 0.53 まで劣化する一方、SKILL.state は全レベルで 0.97 以上。妨害要素は状態パッチ生成時に除かれ、後のプロンプトに入らないため。</li>
+<li><strong>状態回復（§5.4）</strong>：履歴型は外部ドリフト後に 5〜8ターン（Software Repository では最大14ターン）の幻覚ラグがあるが、SKILL.state は回復ステップ 0。</li>
+<li><strong>公開ベンチマーク（§5.5）</strong>：InterCode CTF pass@1 54.2%、τ-Bench Retail 58.3%、Airline 32.4% とすべて首位で、トークンも大幅削減。合成環境の外でも通用する。</li>
+<li><strong>予算一致対照（§5.6）</strong>：同じ約1,800トークン予算では圧縮型は 0.18〜0.52 に崩壊し、SKILL.state のみ 0.94。「短さ」ではなく「構造化状態」が効いていることの証拠。ホライズンが長いほど差は広がる。</li>
+<li><strong>エラー分類（§5.7）</strong>：小モデルの失敗の68%は早期の状態上書き／削除で、弱点は推論能力ではなく構造化出力への準拠にある。制約付きデコーディングが次の課題。</li>
+</ol>
+<p>明日（Day 5・最終日）は、実験で見えた強さの裏側 — エラー分析・限界・総括として、第6節と第7節を読み、SKILL.state が「何を解決し、何を解決していないのか」を整理する。</p>
+<hr />
+<h2 id="d4-_1">理解度チェック</h2>
+<h3 id="d4-_2">問題</h3>
+<p><strong>問1.</strong> 実験1（§5.2）において、$T = 100$ の倉庫環境で、Stateful ベースラインと SKILL.state の総トークン消費量の組み合わせとして正しいものはどれか。
+- A. Stateful：65,408 トークン、SKILL.state：1,062,387 トークン
+- B. Stateful：1,062,387 トークン、SKILL.state：65,408 トークン
+- C. Stateful：6.1M トークン、SKILL.state：122k トークン
+- D. Stateful：1,245,413 トークン、SKILL.state：65,408 トークン</p>
+<p><strong>問2.</strong> 実験5（§5.6）の予算一致対照条件で、同じ約1,800トークンの予算のもとで最もスコアが低かったのはどれか。
+- A. Summary-capped（0.52）
+- B. ReAct + LLMLingua（0.22）
+- C. Truncated（スライディングウィンドウ）（0.18）
+- D. SKILL.state（0.94）</p>
+<p><strong>問3.</strong> オープンウェイトモデル（Gemma-4-31B）のエラー分類（§5.7）で、最も大きな割合を占めたエラーモードはどれか。
+- A. JSON 構文／書式のミス（12%）
+- B. スキーマ理解／型強制（20%）
+- C. 早期の状態上書き／削除（68%）
+- D. 推論能力の不足（68%）</p>
+<hr />
+<h3 id="d4-_3">解答と解説</h3>
+<p><strong>問1：B（Stateful：1,062,387 トークン、SKILL.state：65,408 トークン）</strong>
+§5.2 の本文より。$T = 100$ では Stateful ベースラインが 1,062,387 トークンを消費するのに対し、SKILL.state は 65,408 トークンしか消費せず、16.2倍のトークン削減である。C の「6.1M トークン」は $T = 200$ における Memory ベースラインの数値、D の「1,245,413 トークン」は実験5（Table 5）における無制限の Full ReAct の総トークンであり、どちらもこの設問の条件とは異なる。</p>
+<p><strong>問2：C（Truncated（スライディングウィンドウ）（0.18））</strong>
+Table 5 より。予算約1,800トークンのもとで、Truncated は 0.18、ReAct + LLMLingua は 0.22、Summary-capped は 0.52、SKILL.state は 0.94 である。最も低いのは Truncated の 0.18 で、重要で初期の在庫割り当てが追い出される（evicted）ことが原因とされている。</p>
+<p><strong>問3：C（早期の状態上書き／削除（68%））</strong>
+§5.7 より。Gemma-4-31B（$T = 100$、スコア 0.42）の失敗のうち、68% が早期の状態上書き／削除、20% がスキーマ理解／型強制、12% が JSON 構文／書式のミスである。D の「推論能力の不足」は、論文がこのエラー分布から否定している解釈であり、劣化の原因は推論能力ではなく構造化出力への準拠にあるとされている。</p>
+<hr />
+<h2 id="d4-_4">根拠にした章</h2>
+<ul>
+<li><a href="fulltext/05-experiments-and-results.html">§5 Experiments and Results</a></li>
+<li><a href="fulltext/11-appendix-d-additional-results.html">Appendix D. Additional Results</a></li>
+</ul></article></section><section class="panel hidden" id="day5"><article><div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#d5-skillstate-day-5">SKILL.state — Day 5：エラー分析・限界・総括（最終日）</a><ul>
+<li><a href="#d5-1-6-36">1. 第6節「結論」— 論文が自分でまとめた3点（§6）</a></li>
+<li><a href="#d5-2-7-7">2. 第7節「限界」の核心 — 「状態は十分統計量になれるか」（§7）</a></li>
+<li><a href="#d5-3-37">3. 仮定が崩れる3つの場面（§7）</a><ul>
+<li><a href="#d5-31-1">3.1 場面 (1)：スキーマが事前に分からない場合</a></li>
+<li><a href="#d5-32-2">3.2 場面 (2)：観測時の関連性に気づかず、状態に入れ損ねた場合</a></li>
+<li><a href="#d5-33-3">3.3 場面 (3)：履歴自体が目的の場合</a></li>
+</ul>
+</li>
+<li><a href="#d5-4-d-54-d">4. 状態回復でも救えない失敗 — シナリオ D の意味（§5.4、付録 D）</a></li>
+<li><a href="#d5-5-57">5. エラー分析の総括 — 小モデルの弱点は「推論」ではなく「出力の型」（§5.7）</a></li>
+<li><a href="#d5-6-7">6. マルチエージェントへの拡張 — 未検証の課題（§7）</a></li>
+<li><a href="#d5-7-5-skillstate">7. 5日間の総括 — SKILL.state は何を解決し、何を解決していないか</a></li>
+<li><a href="#d5-5">今日のまとめ — 5日間の読書を終えて</a></li>
+<li><a href="#d5-_1">理解度チェック</a><ul>
+<li><a href="#d5-_2">問題</a></li>
+<li><a href="#d5-_3">解答と解説</a></li>
+</ul>
+</li>
+<li><a href="#d5-_4">根拠にした章</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div><h1 id="d5-skillstate-day-5">SKILL.state — Day 5：エラー分析・限界・総括（最終日）</h1>
+<p><strong>論文：</strong> SKILL.state: Scalable Long-Horizon Agent Skills（Badhe et al., arXiv:2608.26263v2）
+<strong>日付：</strong> 2026-12-07（5日目／全5日・最終日）
+<strong>今日の範囲：</strong> 第6節「Conclusion」、第7節「Limitations」、第5.7節「オープンウェイトモデルのエラー分類」の総括、付録 D の総括</p>
+<blockquote>
+<p>前回まで：Day 4 で5つの実験を深掘りした。T=100 で Stateful 比 16.2倍のトークン削減（§5.2）、ノイズ50件でも 0.97 以上を維持（§5.3）、外部ドリフトからの回復ステップ 0（§5.4）、公開ベンチマーク3つすべてで首位（§5.5）、同じ約1,800トークン予算では圧縮型が 0.18〜0.52 に崩壊する一方で SKILL.state だけが 0.94（§5.6）——設計の強さは数値で裏づけられた。最終日の今日は、その強さの「前提」と「裏側」を読む。第6節と第7節は短いが、論文の主張がどこまで通用し、どこで崩れるかが、ここにすべて書かれている。</p>
+</blockquote>
+<p><img alt="説明画像" src="images/day5-conclusion-limits.svg" /></p>
+<hr />
+<h2 id="d5-1-6-36">1. 第6節「結論」— 論文が自分でまとめた3点（§6）</h2>
+<p>第6節はわずか1段落の短い結論だが、5日間の読書の到達点をそのまま言い表している。論文は SKILL.state をこう定義し直す。</p>
+<blockquote>
+<p>SKILL.state は、追記専用（append-only）の会話履歴を、明示的で構造化された実行状態（explicit, structured execution state）に置き換えるランタイムアーキテクチャである。検証済みの各遷移（validated transition）の後に中間の推論トレースを破棄することで、SKILL.state は有界な $\mathcal{O}(1)$ のプロンプトフットプリントを維持し、累積トークンにおいて線形 $\mathcal{O}(T)$ にスケールする。管理された診断タスクと公開インタラクティブベンチマークにわたって、明示的な実行状態は、プロンプトの増大とトークン消費を大幅に削減しながら、タスク精度を一貫して改善する。（§6）</p>
+</blockquote>
+<p>ここで注目したいのは、結論が「精度」と「コスト」を並列に置いている点だ。多くの効率化の論文は「精度を維持したままコストを下げた」と書く。SKILL.state は違う。「精度を改善しながらコストも下げる」と主張している。Day 4 の数値がその裏づけである。倉庫環境 T=100 では Stateful ベースラインが 1,062,387 トークンを消費するのに対し SKILL.state は 65,408 トークン（16.2倍削減）で、しかもスコアは 0.94 と最良だった（§5.2、Table 5）。InterCode CTF では pass@1 54.2% で首位、τ-Bench Retail 58.3%、Airline 32.4% と3つの公開ベンチマークすべてで最高の成功率を出しつつ、トークンも大幅に削減した（§5.5、Table 4）。「安くなった代わりに悪くなった」のではなく、「安くなって、よくなった」——これが第6節の主張の核心である。</p>
+<p>ただし、この結論が成り立つのは、ある一つの前提の上に立っている。論文はその前提を、第7節で正直に書き出している。</p>
+<hr />
+<h2 id="d5-2-7-7">2. 第7節「限界」の核心 — 「状態は十分統計量になれるか」（§7）</h2>
+<p>第7節の冒頭は、SKILL.state の設計全体を支える仮定を、はっきりと言語化している。</p>
+<blockquote>
+<p>SKILL.state は、実行状態を将来の実行に対する<strong>十分統計量（sufficient statistic）</strong>にできることを仮定している。すなわち、将来の行動に関わる過去のすべてが、それが知られた時点ですぐに構造化状態へ射影（projected）できるという仮定である。この仮定が成り立つ場合、中間推論と会話履歴の破棄は無損失（lossless）である。（§7）</p>
+</blockquote>
+<p>「十分統計量」とは、統計学の言葉で「将来の判断に必要な情報をすべて含んでいる要約」のことだ。SKILL.state の設計をこの言葉で言い直すと、こうなる。<strong>現在の状態 $\Sigma_t$ さえあれば、過去に何が起きたかを思い出す必要は一切ない</strong>——それが成り立つなら、履歴を捨てても何も失われない。Day 3 で見た「推論トレースは使い捨て、状態差分だけが残る」という設計は、この仮定の上に成り立っている。</p>
+<p>逆に言えば、この仮定が崩れる場面では、SKILL.state の「履歴を捨てる」という決断そのものが損失になる。論文は、その崩れる場面を3つ挙げている。ここが最終日の最大の読みどころだ。</p>
+<hr />
+<h2 id="d5-3-37">3. 仮定が崩れる3つの場面（§7）</h2>
+<h3 id="d5-31-1">3.1 場面 (1)：スキーマが事前に分からない場合</h3>
+<blockquote>
+<p>(1) 固定されたスキーマ（schema）が事前に知られておらず、関連する状態構造を実行中に動的に発見（discovered dynamically）しなければならない場合。（§7）</p>
+</blockquote>
+<p>SKILL.state のスキーマは、Day 3 で確認した通り「タスクごとではなくドメインごとに一度だけ作る」ものだった。倉庫環境なら 500棚の在庫マッピング、InterCode CTF なら 100件すべての課題で共通の5フィールド・スキーマ——あらかじめ「何を状態に入れるか」が決まっているからこそ、モデルは「差分だけを出す」ことができる。</p>
+<p>しかし、現実のタスクの多くはそうではない。たとえば初めて触る未知の業務システムで、どの情報が後で必要になるか分からないまま作業を進める場合、スキーマは実行しながら発見していくしかない。スキーマが途中で変われば、過去に捨てた観測の中に「実は必要だった情報」があったとしても、もう取り戻せない。<strong>スキーマを事前に決められるドメインでこそ、SKILL.state は強い</strong>——その適用範囲の境界が、ここに引かれている。</p>
+<h3 id="d5-32-2">3.2 場面 (2)：観測時の関連性に気づかず、状態に入れ損ねた場合</h3>
+<blockquote>
+<p>(2) 正しい状態更新が、最初に観測された時点でその関連性が認識されず、そのため状態にコミット（committed）されることがなかった初期の観測に依存している場合。（§7）</p>
+</blockquote>
+<p>これは場面 (1) よりも日常的で、しかも厄介な失敗だ。スキーマが決まっていても、「この観測は今は関係ない」と判断して状態に入れなかった情報が、後になって実は必要だった——という場面である。Day 4 のノイズ実験（§5.3）では、「妨害要素は状態パッチ生成の過程でフィルタリングされ、その後のプロンプトに決して入らない」ことが SKILL.state の強さだった。だがこのフィルタリングは両刃の剣でもある。<strong>「関係ない」と判断して捨てたものの中に、後で必要になるものが混ざっていたら、履歴を捨てた設計では二度と取り戻せない</strong>のだ。</p>
+<p>会話履歴を残すランタイムなら、後になって「あの時の観測をもう一度見直す」ことができる。SKILL.state にはその「後からの見直し」がない。だからこそ、状態に入れるかどうかの判断——つまりモデルが提案する状態パッチの質——が、システム全体の命運を握る。Day 4 の §5.7 で見た「小モデルの失敗の68%は早期の状態上書き／削除」という話は、この場面と地続きである。</p>
+<h3 id="d5-33-3">3.3 場面 (3)：履歴自体が目的の場合</h3>
+<blockquote>
+<p>(3) タスクの目的そのものが歴史的な軌跡（historical trajectory）に対して定義されている場合（例：監査（auditing）、出所のデバッグ（debugging provenance）、過去の行動の説明）であり、相互作用履歴が運用上のオーバーヘッド（operational overhead）ではなく目標出力（target output）そのものである場合。（§7）</p>
+</blockquote>
+<p>3つ目は、設計思想の違いそのものだ。SKILL.state は履歴を「運用上のオーバーヘッド」——つまり、実行のためのコスト——とみなして捨てる。しかし、監査や出所の追跡（provenance）、「なぜその行動を取ったのか」という説明責任が求められるタスクでは、履歴そのものが成果物である。何をしたかの記録がなければ、監査は成立しないし、過去の判断の根拠も説明できない。</p>
+<p>つまり <strong>SKILL.state は「前に進むこと」が目的のタスクのための設計であり、「振り返ること」が目的のタスクには向かない</strong>。これは欠点というより、設計の適用範囲の宣言である。論文はここで、自分の手法が万能ではないことを、隠さずに明記している。</p>
+<hr />
+<h2 id="d5-4-d-54-d">4. 状態回復でも救えない失敗 — シナリオ D の意味（§5.4、付録 D）</h2>
+<p>Day 4 で扱った実験3（状態回復）には、見逃してはいけない一行があった。倉庫環境のシナリオ D（Canceled Order：注文キャンセル）は<strong>全ランタイム失敗</strong>、Software Repository のシナリオ C（PR Closed）も<strong>全ランタイム失敗</strong>だった（§5.4、Table 3、Table 10）。SKILL.state が回復ステップ 0 で成功したシナリオ A〜C とは対照的に、ここでは SKILL.state も含めてすべてのランタイムが失敗している。</p>
+<p>なぜか。論文はこの失敗の理由を詳述していないが、Day 4 の整理から読み取れることがある。シナリオ A〜C は「世界が変わった」という観測の更新で対処できる問題だった。秘密の監査で在庫が動いた、秘密のバーコードが変わった——新しい観測が来れば、状態を書き換えて前に進める。しかし「注文そのものがキャンセルされた」「PR そのものが閉じられた」というのは、<strong>タスクの前提そのものが消滅する</strong>種類の変化だ。状態をどう書き換えても、進むべき先がなくなっている。状態回復の仕組みは「世界が変わった後の正しい状態」を取り戻すためのもので、「タスクが成立しなくなった」こと自体を解決するものではない。</p>
+<p>この区別は重要だ。SKILL.state の強さは「状態の正しさ」を取り戻すことにあり、「タスクの意味」を取り戻すことにはない。失敗の種類を見分ける目が、実装者には求められる。</p>
+<hr />
+<h2 id="d5-5-57">5. エラー分析の総括 — 小モデルの弱点は「推論」ではなく「出力の型」（§5.7）</h2>
+<p>Day 4 で詳しく見た §5.7 のエラー分類を、最終日の視点でもう一度整理する。オープンウェイトモデル（Gemma-4-31B-it、T=100、スコア 0.42）の失敗は、次の3つに分類された。</p>
+<table>
+<thead>
+<tr>
+<th>エラーモード</th>
+<th>割合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>早期の状態上書き／削除（Premature State Overwrite / Deletion）</td>
+<td>68%</td>
+</tr>
+<tr>
+<td>スキーマ理解／型強制（Schema Comprehension / Type Coercion）</td>
+<td>20%</td>
+</tr>
+<tr>
+<td>JSON 構文／書式のミス（JSON Syntax / Formatting Slips）</td>
+<td>12%</td>
+</tr>
+</tbody>
+</table>
+<p>この分布が示すのは、<strong>小モデルの劣化が推論能力（reasoning capacity）ではなく、構造化出力への準拠（structured output adherence）に起因する</strong>ということだ（§5.7）。モデルは「何をすべきか」は分かっているのに、「差分としてどう書くか」で失敗している。68% を占める「早期の状態上書き／削除」は、状態全体を書き換えるつもりで一部のキーだけを出してしまい、残りのキーを消し去ってしまう誤りである。</p>
+<p>この分析は、第7節の最後の一文に直接つながる。</p>
+<blockquote>
+<p>より小さいオープンウェイトモデルについては、文法制約付きデコーディング（grammar-constrained decoding）を統合することで構文的な書式エラーを排除でき、モデルは意味的な状態遷移（semantic state transitions）に完全に集中できるようになる。（§7）</p>
+</blockquote>
+<p>モデルに自由な JSON を書かせるのではなく、スキーマに沿った出力しか生成できないようにデコーディングを制約すれば、68% のエラーの多くはそもそも発生しなくなる——これが論文の示す今後の方向である。<strong>弱点の所在が「推論」ではなく「出力の型」だと特定できたからこそ、対策も具体的になる</strong>。これがエラー分析の価値だ。</p>
+<p>なお、Gemini-3-Flash のようなプロプライエタリモデルではこの問題は小さい。Table 7（Gemma-4-31B-it、倉庫）では T=100 で SKILL.state のスコアは 0.42 と Stateful と並び、Table 8（Qwen-3-8B-it、倉庫）では 0.34 と最良だが全体に低い（付録 D）。小モデルでは「トークンは節約できるが、精度の絶対値は大きく落ちる」という現実が、付録 D の数値からも確認できる。</p>
+<hr />
+<h2 id="d5-6-7">6. マルチエージェントへの拡張 — 未検証の課題（§7）</h2>
+<p>第7節の2段落目は、現在の実装の範囲と、拡張の方向を述べている。</p>
+<blockquote>
+<p>我々の現在の実装は、単一エージェント（single-agent）の手続き型実行に焦点を当てている。明示的な状態の抽象はマルチエージェントシステムへも自然に拡張できる——そこでは、共有された実行状態が、二次的な会話トランスクリプト（quadratic conversational transcripts）を交換する代わりに、中心的な調整基盤（central coordination substrate）として働く——が、マルチエージェント環境は同時書き込み（concurrent writes）をもたらし、マージ演算子 $\oplus$ における決定論的な競合解決セマンティクス（deterministic conflict-resolution semantics）を必要とする。これは我々の単一エージェント設定では検証されていない。（§7）</p>
+</blockquote>
+<p>この段落は、SKILL.state の発想の広がりと、その限界の両方を示している。複数のエージェントが会話トランスクリプトを交換し合えば、トークン量はエージェント数の二乗で膨らむ。共有された一つの状態を中心に置けば、その爆発は避けられる——発想としては自然な拡張だ。しかし、複数のエージェントが同じ状態に同時に書き込めば、書き込みの衝突が起きる。Day 3 で見たマージ演算子 $\oplus$ は、単一エージェントの逐次的な更新を前提にしている。同時書き込みの競合をどう解決するか——先勝ちか、後勝ちか、フィールド単位のマージか——という決定論的なルールがなければ、状態は壊れる。この競合解決のセマンティクスは、単一エージェントの設定では検証されておらず、論文の射程の外に置かれている。</p>
+<p>つまり、<strong>SKILL.state の「状態を中心に置く」という発想はマルチエージェントにも通じるが、その実装はまだこれから</strong>だというのが、論文の正直な立場である。</p>
+<hr />
+<h2 id="d5-7-5-skillstate">7. 5日間の総括 — SKILL.state は何を解決し、何を解決していないか</h2>
+<p>5日間の読書を一枚の表にまとめる。</p>
+<table>
+<thead>
+<tr>
+<th>観点</th>
+<th>解決したこと</th>
+<th>解決していないこと</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>計算量（Day 3、§3.3）</td>
+<td>プロンプト $\mathcal{O}(1)$、累積トークン $\mathcal{O}(T)$ を設計で保証</td>
+<td>—</td>
+</tr>
+<tr>
+<td>長ホライズン（Day 4、§5.2）</td>
+<td>T=100 で Stateful 比 16.2倍削減（65,408 vs 1,062,387 トークン）、T=200 でも精度 0.94</td>
+<td>小モデルでは精度の絶対値が大きく落ちる（Gemma 0.42、Qwen 0.34）</td>
+</tr>
+<tr>
+<td>ノイズ頑健性（Day 4、§5.3）</td>
+<td>ノイズ50件でも 0.97 以上を維持（倉庫）。妨害要素は状態に入らない</td>
+<td>観測時の関連性判断を誤ると、必要な情報まで捨てる（§7 場面 (2)）</td>
+</tr>
+<tr>
+<td>状態回復（Day 4、§5.4）</td>
+<td>外部ドリフトからの回復ステップ 0（履歴型は 5〜8ターン、Software Repository では最大14ターン）</td>
+<td>タスクの前提そのものが消滅する失敗（Canceled Order、PR Closed）は全ランタイム失敗</td>
+</tr>
+<tr>
+<td>公開ベンチマーク（Day 4、§5.5）</td>
+<td>CTF 54.2%、Retail 58.3%、Airline 32.4% で3つすべて首位</td>
+<td>—</td>
+</tr>
+<tr>
+<td>圧縮との違い（Day 4、§5.6）</td>
+<td>同じ約1,800トークン予算で圧縮型は 0.18〜0.52 に崩壊、SKILL.state のみ 0.94。「短さ」ではなく「構造化状態」が効く</td>
+<td>—</td>
+</tr>
+<tr>
+<td>限界（今日、§7）</td>
+<td>—</td>
+<td>スキーマが事前に不明な場合／過去の観測の関連性を見逃した場合／履歴自体が目的の場合に仮定が崩れる。単一エージェントのみ。状態パッチの提案はモデル依存</td>
+</tr>
+</tbody>
+</table>
+<p>そして、論文全体を貫く一つのメッセージを、最後に確認しておきたい。SKILL.state の主張は「履歴を捨てればよい」という単純な話ではない。<strong>「何を残すか」を構造化された状態として設計し、その状態が十分統計量になるようにすること</strong>——その設計ができれば、履歴は捨てられる。できなければ、捨てた分だけ失う。実験5（§5.6）が示したのは、まさにこの区別だった。同じ「短さ」でも、Truncated は 0.18、LLMLingua は 0.22、Summary-capped は 0.52、SKILL.state は 0.94。短さそのものではなく、「何を残すか」の設計が性能を決める。5日間の読書の結論は、この一行に集約される。</p>
+<hr />
+<h2 id="d5-5">今日のまとめ — 5日間の読書を終えて</h2>
+<ol>
+<li><strong>結論（§6）</strong>：SKILL.state は追記専用の会話履歴を明示的で構造化された実行状態に置き換える設計で、プロンプト $\mathcal{O}(1)$・累積トークン $\mathcal{O}(T)$ を維持しつつ、診断タスクと公開ベンチマークの双方で精度改善とコスト削減を一貫して達成した。</li>
+<li><strong>限界の核心（§7）</strong>：前提は「状態を十分統計量にできること」。成り立てば履歴破棄は無損失だが、(1) スキーマが事前に不明、(2) 観測時の関連性を見逃して状態に入れ損ねた、(3) 履歴自体が目的（監査・出所追跡・行動説明）という3つの場面で崩れる。</li>
+<li><strong>救えない失敗</strong>：Canceled Order（倉庫）や PR Closed（Software Repository）のようにタスクの前提そのものが消滅する失敗は、SKILL.state を含む全ランタイムが失敗する。状態回復は「正しい状態」を取り戻す仕組みで、「タスクの意味」を取り戻す仕組みではない。</li>
+<li><strong>エラー分析の総括（§5.7）</strong>：小モデルの失敗の68%は早期の状態上書き／削除で、弱点は推論能力ではなく構造化出力への準拠にある。対策として文法制約付きデコーディング（grammar-constrained decoding）の統合が示されている。</li>
+<li><strong>マルチエージェント（§7）</strong>：共有状態を中心的な調整基盤にする拡張は自然だが、同時書き込みに対する $\oplus$ の決定論的な競合解決セマンティクスは未検証で、現在の実装は単一エージェントのみ。</li>
+<li><strong>5日間の結論</strong>：性能を決めるのは「短さ」ではなく「何を残すか」の設計である。同じ約1,800トークン予算で 0.18〜0.52 と 0.94 に分かれた実験5が、その証拠である。</li>
+</ol>
+<p>次は Attention Is All You Need（2026-12-08〜12-12）。SKILL.state が「履歴を捨てて状態に集約する」ランタイムだったのに対し、Attention はその土台となる Transformer そのものを読む。5日間の深掘りは、12月8日から始まる。</p>
+<hr />
+<h2 id="d5-_1">理解度チェック</h2>
+<h3 id="d5-_2">問題</h3>
+<p><strong>問1.</strong> 第7節（§7）で述べられている、SKILL.state の「状態を十分統計量にできる」という仮定が崩れる場面として、論文に挙げられていないものはどれか。
+- A. 固定されたスキーマが事前に知られておらず、関連する状態構造を実行中に動的に発見しなければならない場合
+- B. 正しい状態更新が、最初に観測された時点で関連性が認識されず状態にコミットされなかった初期の観測に依存している場合
+- C. タスクの目的そのものが歴史的な軌跡に対して定義されている場合（監査、出所のデバッグ、過去の行動の説明）
+- D. 基盤モデルのパラメータ数が小さく、推論能力が不足している場合</p>
+<p><strong>問2.</strong> 実験3（§5.4）のシナリオ D（Canceled Order）と、Software Repository のシナリオ C（PR Closed）に共通する結果として正しいものはどれか。
+- A. SKILL.state だけが成功し、回復ステップは 0 だった
+- B. 履歴型ベースラインは 5〜8ターンで回復したが、SKILL.state は失敗した
+- C. SKILL.state を含む全ランタイムが失敗した
+- D. すべてのランタイムが成功したが、SKILL.state の回復ステップだけが 0 ではなかった</p>
+<p><strong>問3.</strong> オープンウェイトモデル（Gemma-4-31B-it）のエラー分類（§5.7）から論文が導いている今後の方向として正しいものはどれか。
+- A. モデルのパラメータ数を増やして推論能力を高めること
+- B. 文法制約付きデコーディング（grammar-constrained decoding）を統合し、構文的な書式エラーを排除してモデルが意味的な状態遷移に集中できるようにすること
+- C. 会話履歴をすべて残して、状態パッチの誤りを後から修正できるようにすること
+- D. 状態パッチの検証をモデル側に移し、ランタイムの検証をなくすこと</p>
+<hr />
+<h3 id="d5-_3">解答と解説</h3>
+<p><strong>問1：D（基盤モデルのパラメータ数が小さく、推論能力が不足している場合）</strong>
+§7 で挙げられている仮定が崩れる3つの場面は、A（スキーマが事前に不明）、B（観測時の関連性を見逃して状態に入れ損ねた）、C（履歴自体が目的）の3つである。D は §7 の3場面には含まれない。なお §5.7 のエラー分類では、小モデルの劣化は推論能力ではなく構造化出力への準拠に起因するとされており、D のような解釈は論文が否定している。</p>
+<p><strong>問2：C（SKILL.state を含む全ランタイムが失敗した）</strong>
+§5.4 の Table 3 では倉庫環境のシナリオ D（Canceled Order）が全ランタイム失敗、付録 D の Table 10 では Software Repository のシナリオ C（PR Closed）が全ランタイム失敗である。状態回復の仕組みは「世界が変わった後の正しい状態」を取り戻すためのもので、タスクの前提そのものが消滅する種類の失敗は解決できない。</p>
+<p><strong>問3：B（文法制約付きデコーディング（grammar-constrained decoding）を統合し、構文的な書式エラーを排除してモデルが意味的な状態遷移に集中できるようにすること）</strong>
+§7 の末尾より。失敗の68%が早期の状態上書き／削除、20%がスキーマ理解／型強制、12%が JSON 構文／書式のミスであり、弱点は推論能力ではなく構造化出力への準拠にあるため、論文は文法制約付きデコーディングの統合を今後の方向として挙げている。A は論文が否定している解釈、C・D は論文の設計思想（履歴を捨てる、検証はランタイム側）に反する。</p>
+<hr />
+<h2 id="d5-_4">根拠にした章</h2>
+<ul>
+<li><a href="fulltext/06-conclusion.html">§6 Conclusion</a></li>
+<li><a href="fulltext/07-limitations.html">§7 Limitations</a></li>
+<li><a href="fulltext/05-experiments-and-results.html">§5.7 オープンウェイトモデルのエラー分類</a></li>
+<li><a href="fulltext/11-appendix-d-additional-results.html">Appendix D. Additional Results</a></li>
+<li><a href="fulltext/05-experiments-and-results.html">§5.2〜§5.6 実験結果の総括</a></li>
+</ul></article></section><section class="panel hidden" id="fulltext"><article><h2>全文対訳（章ごと）</h2><ul><li><a href="fulltext/00-abstract.html">Abstract（要旨）</a></li><li><a href="fulltext/01-introduction.html">1 Introduction（序論）</a></li><li><a href="fulltext/02-related-work.html">2 Related Work（関連研究）</a></li><li><a href="fulltext/03-skill-state.html">3 SKILL.state（手法）</a></li><li><a href="fulltext/04-evaluation-benchmarks.html">4 Evaluation Benchmarks（評価ベンチマーク）</a></li><li><a href="fulltext/05-experiments-and-results.html">5 Experiments and Results（実験と結果）</a></li><li><a href="fulltext/06-conclusion.html">6 Conclusion（結論）</a></li><li><a href="fulltext/07-limitations.html">7 Limitations（限界）</a></li><li><a href="fulltext/08-appendix-a-runtime-prompts.html">Appendix A. Runtime Prompts（付録A：ランタイムプロンプト）</a></li><li><a href="fulltext/09-appendix-b-skillexecbench-implementation.html">Appendix B. SkillExecBench Implementation Details（付録B：SkillExecBench の実装詳細）</a></li><li><a href="fulltext/10-appendix-c-noise-construction.html">Appendix C. Noise Construction (Experiment 2)（付録C：ノイズの構成（実験2））</a></li><li><a href="fulltext/11-appendix-d-additional-results.html">Appendix D. Additional Results（付録D：追加結果）</a></li><li><a href="fulltext/99-references.html">References（参考文献一覧）</a></li><li><a href="fulltext/README.html">全文対訳（作成予定）</a></li></ul></article></section><section class="panel hidden" id="impl"><article><div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#impl-skillstate">SKILL.state — 実装の観点のまとめ（初版）</a><ul>
+<li><a href="#impl-_1">公式実装</a></li>
+<li><a href="#impl-_2">再現するときの要点</a><ul>
+<li><a href="#impl-algorithm-1">実行ループ（Algorithm 1）</a></li>
+<li><a href="#impl-a4">プロンプトの実物（付録 A.4）</a></li>
+<li><a href="#impl-_3">状態更新のセマンティクス</a></li>
+<li><a href="#impl-_4">スキーマ設計</a></li>
+</ul>
+</li>
+<li><a href="#impl-_5">データと前処理</a><ul>
+<li><a href="#impl-skillexecbench4b">SkillExecBench（合成ベンチマーク、§4・付録B）</a></li>
+<li><a href="#impl-55">公開ベンチマーク（§5.5）</a></li>
+</ul>
+</li>
+<li><a href="#impl-51">主要ハイパーパラメータと実験設定（§5.1）</a></li>
+<li><a href="#impl-_6">つまずきどころ</a></li>
+<li><a href="#impl-day-57">限界と適用範囲（Day 5、§7）</a></li>
+<li><a href="#impl-_7">根拠にした章</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div><h1 id="impl-skillstate">SKILL.state — 実装の観点のまとめ（初版）</h1>
+<p><strong>論文：</strong> SKILL.state: Scalable Long-Horizon Agent Skills（Badhe et al., arXiv:2608.26263v2）
+<strong>状態：</strong> 完成版（Day 5・2026-12-07 総括）。Day 3 初版に Day 4・Day 5 の内容を反映して完成させた。
+<strong>根拠：</strong> 各項目の出典は <code>fulltext/</code> の対訳ファイルにリンクする。数値はすべて論文原文と照合済み。</p>
+<h2 id="impl-_1">公式実装</h2>
+<ul>
+<li>論文の全文対訳（Abstract〜§7、付録A〜D、参考文献）を確認した限り、<strong>公式GitHubリポジトリへのリンクの記載はない</strong>。そのため本ファイルには実装リンクを載せていない。ただし付録Aに4ランタイム分のプロンプトが原文のまま載っており、プロンプト・レベルでの再現はそこから可能。</li>
+<li>参照：<a href="https://arxiv.org/abs/2608.26263">arXiv:2608.26263</a>（HTML版を正本として照合）</li>
+</ul>
+<h2 id="impl-_2">再現するときの要点</h2>
+<h3 id="impl-algorithm-1">実行ループ（Algorithm 1）</h3>
+<p>1ステップは次の9操作の繰り返し（<a href="fulltext/03-skill-state.html">§3</a>、Algorithm 1）。</p>
+<ol>
+<li>手順仕様 <code>P</code> と初期状態 <code>Σ₀</code> を受け取る</li>
+<li><code>t = 0, …, T</code> で繰り返す</li>
+<li>最新の観測 <code>O_t</code> を受け取る</li>
+<li>プロンプト <code>(P, Σ_t, O_t)</code> を構築する</li>
+<li>LLM に <code>(R_t, ΔΣ_t, a_t)</code> を生成させる</li>
+<li><code>ΔΣ_t</code> を検証する（決定的検証）</li>
+<li><code>Σ_{t+1} ← Σ_t ⊕ ΔΣ_t</code></li>
+<li><code>a_t</code> を実行する</li>
+<li>ループへ戻る</li>
+</ol>
+<p>核となる制約は、プロンプトに含めるのが <strong><code>(P, Σ_t, O_t)</code> の3つだけ</strong> という点。過去の観測・行動・推論トレースは渡さない。</p>
+<h3 id="impl-a4">プロンプトの実物（付録 A.4）</h3>
+<p>SKILL.state 用のプロンプトテンプレートは次の通り（<a href="fulltext/08-appendix-a-runtime-prompts.html">付録A</a>）。</p>
+<pre><code>Instructions: {skill.instructions}
+Skill Execution State: ```json
+{json.dumps(state, separators=(',', ':'))}
+Latest Observation: {observation}
+Provide your response with:
+1. Step-by-step reasoning (will be discarded after execution)
+2. A JSON block fenced with ```json ... ``` containing both your State Patch and your Action.
+   The JSON block MUST have exactly these two keys:
+   { &quot;state_patch&quot;: { &lt;dict: your state updates, set keys to null to delete&gt; },
+     &quot;action&quot;: &quot;&lt;string: the exact command you want to execute&gt;&quot; }
+</code></pre>
+<ul>
+<li>JSON ブロックはちょうど2キー（<code>state_patch</code> と <code>action</code>）だけ。余計なキーは許されない設計。</li>
+<li>推論は「破棄される」ことがプロンプト内で LLM 自身に明示されている。</li>
+<li><code>{skill.instructions}</code> にはタスク固有のシステムプロンプト（ペルソナ、使えるアクション、環境ルール）が動的に注入される。4ランタイムすべてに同じベース指示が与えられるため、比較されているのは純粋に「文脈管理の方法」だけである。</li>
+</ul>
+<h3 id="impl-_3">状態更新のセマンティクス</h3>
+<ul>
+<li><code>Σ_{t+1} = Σ_t ⊕ ΔΣ_t</code>（式 (4)）。<code>⊕</code> は null 削除セマンティクス付きの辞書マージ演算子。</li>
+<li>削除は「キーの値を <code>null</code> にする」パッチで行う。例：<code>"shelf_42": null</code> で shelf_42 から item_12 がなくなったことを反映する（<a href="fulltext/09-appendix-b-skillexecbench-implementation.html">付録B.3</a>）。</li>
+<li>推論トレース <code>R_t</code> はステップ内では完全に使われるが、検証・適用後は永久に破棄され、後続のプロンプトには現れない。</li>
+<li><code>ΔΣ_t</code> は適用前にランタイムが決定的に検証する。壊れたパッチは状態を汚さず、ロールバック・リトライになる（§7「限界」より）。</li>
+</ul>
+<h3 id="impl-_4">スキーマ設計</h3>
+<ul>
+<li>スキーマは<strong>タスクごとではなくドメインごとに一度だけ作る</strong>。スキーマの所有権はモデルではなくランタイム側にある。</li>
+<li>例：InterCode CTF では100件すべての課題で単一の静的5フィールド・スキーマを再利用する（<code>discovered_flags</code>, <code>tested_hypotheses</code>, <code>active_files</code>, <code>working_dir</code>, <code>cmd_summary</code>）。</li>
+<li>倉庫環境では、状態は500棚（shelf_0〜shelf_499）の在庫マッピングで、各棚はアイテムID文字列1つか <code>null</code>。</li>
+</ul>
+<h2 id="impl-_5">データと前処理</h2>
+<h3 id="impl-skillexecbench4b">SkillExecBench（合成ベンチマーク、<a href="fulltext/04-evaluation-benchmarks.html">§4</a>・<a href="fulltext/09-appendix-b-skillexecbench-implementation.html">付録B</a>）</h3>
+<table>
+<thead>
+<tr>
+<th>環境</th>
+<th>状態</th>
+<th>行動空間</th>
+<th>観測</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>倉庫管理</td>
+<td>500棚の在庫マッピング（各棚はアイテムID1つか <code>null</code>）</td>
+<td><code>Store &lt;item_id&gt; &lt;empty_shelf_id&gt;</code> / <code>Ship &lt;item_id&gt; &lt;shelf_id&gt;</code> / <code>Move &lt;item_id&gt; &lt;old_shelf_id&gt; &lt;new_shelf_id&gt;</code> / <code>Wait</code></td>
+<td>到着・注文・メンテナンスのアラート文</td>
+</tr>
+<tr>
+<td>ソフトウェアリポジトリ</td>
+<td>ブランチ履歴・ファイル内容・PR・CIテストステータスの模擬Git</td>
+<td><code>Commit(branch, file)</code> / <code>CreatePR(branch)</code> / <code>Merge(pr_id)</code> / <code>FixCI(branch)</code> / <code>Wait</code></td>
+<td>CI/CD webhook通知、レビューコメント、issue割当</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>タスク生成は決定論的乱数生成器で、<strong>seed 42</strong>（Algorithm 2）。全ベースラインがまったく同じイベント列を経験するため、公平な比較になる。</li>
+<li>成功基準（倉庫）：正解の決定論的シミュレーションに一致した有効行動の比率（Score = Successful Actions / Total Actionable Events）。</li>
+<li>無効な行動（例：占有された棚への格納）はローカルなエラー観測を返し、状態遷移を拒否する。</li>
+<li>ノイズ実験（<a href="fulltext/10-appendix-c-noise-construction.html">付録C</a>）：1ターンあたり5 / 20 / 50件の妨害イベント（システムテレメトリ、無関係なgit活動、ルール上書き）を注入する。</li>
+</ul>
+<h3 id="impl-55">公開ベンチマーク（<a href="fulltext/05-experiments-and-results.html">§5.5</a>）</h3>
+<ul>
+<li>InterCode CTF（100課題）、Sierra τ-Bench（Retail / Airline）。</li>
+<li>SKILL.state の結果（Gemini-3-Flash）：InterCode CTF pass@1 54.2%、τ-Bench Retail 58.3%、Airline 32.4%。いずれも3ベンチマークで首位。</li>
+</ul>
+<h2 id="impl-51">主要ハイパーパラメータと実験設定（<a href="fulltext/05-experiments-and-results.html">§5.1</a>）</h2>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基盤モデル</td>
+<td>Gemini-3-Flash、Gemma-4-31B-it、Qwen-3-8B-it</td>
+</tr>
+<tr>
+<td>デコーディング</td>
+<td>temperature <strong>0.0</strong>、top-p <strong>1.0</strong>（全実行で決定論的再現性を確保）</td>
+</tr>
+<tr>
+<td>実行ホライズン</td>
+<td>T = 10〜200 ステップ</td>
+</tr>
+<tr>
+<td>合成実験のシード</td>
+<td>5つの異なる procedural generator seed、平均 ± 標本標準偏差で報告</td>
+</tr>
+<tr>
+<td>有意性</td>
+<td>T ≥ 50 での差は paired t-test で p &lt; 0.01</td>
+</tr>
+<tr>
+<td>プロンプトサイズ（倉庫）</td>
+<td>SKILL.state は約1,736〜1,905トークンで平坦（Tによらず有界）</td>
+</tr>
+<tr>
+<td>累積トークン（T=200、倉庫）</td>
+<td>SKILL.state 122,384・精度0.94 ／ ReAct 2,608,755・精度0.74</td>
+</tr>
+</tbody>
+</table>
+<h2 id="impl-_6">つまずきどころ</h2>
+<ol>
+<li><strong>状態パッチの上書きミスが最大の失敗要因。</strong> オープンウェイトモデル（Gemma-4-31B、T=100、スコア0.42）のエラー分類（<a href="fulltext/05-experiments-and-results.html">§5.7</a>）：早期の状態上書き・削除 68%、スキーマ理解・型強制の不一致 20%、JSON構文・書式ミス 12%。「既存キーを省略してしまう」のではなく「差分（パッチ）として出す」実装にすること。将来の改善方向として constrained decoding（制約付きデコーディング）が示唆されている。</li>
+<li><strong>スキーマは事前に決めておくこと。</strong> スキーマが事前に決められないドメインや、観測時の関連性に気づかず状態に入れ損ねた場合は、計算量の保証の前提（Σ_t が十分統計量であること）が崩れる（§3.3、<a href="fulltext/07-limitations.html">§7</a>）。これが Day 5 で確認した本論文の限界の核心である。</li>
+<li><strong>検証はランタイム側、提案はモデル側。</strong> LLM の出力をそのまま状態にしないこと。スキーマ外のキーや型不一致は検証で弾き、ロールバック・リトライする設計にする。</li>
+<li><strong>履歴を「補助」として残さないこと。</strong> LangGraph 風（Stateful）も構造化状態を持つが、会話履歴の全文も併せて渡すため、履歴が推論の基盤に残る。SKILL.state の効果は「状態を履歴の代わりにし、履歴そのものを捨てる」ところにある（<a href="fulltext/08-appendix-a-runtime-prompts.html">付録A</a> の A.3 との比較）。</li>
+<li><strong>比較実験ではイベント列を固定すること。</strong> ベースライン比較の公平性は seed 42 の決定論的タスク生成に依存する。シードを変えるとイベント列が変わる。</li>
+<li><strong>ノイズは状態パッチ生成時に落とす。</strong> 妨害イベント（無関係なテレメトリ等）は <code>ΔΣ_t</code> に入れなければ後続プロンプトに入らない、というのがノイズ頑健性（T=50で ≥0.97 を維持）の仕組み。観測をそのまま履歴に残す設計ではこの効果は出ない。</li>
+</ol>
+<h2 id="impl-day-57">限界と適用範囲（Day 5、<a href="fulltext/07-limitations.html">§7</a>）</h2>
+<p>SKILL.state の設計は「実行状態を将来の実行に対する十分統計量にできる」という仮定の上に立つ。成り立てば履歴破棄は無損失だが、次の3つの場面では崩れる。</p>
+<ol>
+<li><strong>スキーマが事前に不明</strong>：関連する状態構造を実行中に動的に発見しなければならない場合。</li>
+<li><strong>観測時の関連性を見逃した</strong>：最初に観測された時点で関連性が認識されず、状態にコミットされなかった初期の観測が、後で必要になる場合。ノイズ除去のフィルタリングは両刃の剣で、捨てた情報は取り戻せない。</li>
+<li><strong>履歴自体が目的</strong>：監査、出所のデバッグ、過去の行動の説明のように、相互作用履歴が目標出力そのものである場合。</li>
+</ol>
+<p>その他の適用範囲の注意点：</p>
+<ul>
+<li><strong>タスクの前提そのものが消滅する失敗は救えない。</strong> 倉庫のシナリオ D（Canceled Order）と Software Repository のシナリオ C（PR Closed）は SKILL.state を含む全ランタイムが失敗（<a href="fulltext/05-experiments-and-results.html">§5.4</a>、<a href="fulltext/11-appendix-d-additional-results.html">付録D</a>）。状態回復は「正しい状態」を取り戻す仕組みで、「タスクの意味」を取り戻す仕組みではない。</li>
+<li><strong>現在の実装は単一エージェントのみ。</strong> マルチエージェントへの拡張は発想として自然（共有状態を中心的な調整基盤にする）だが、同時書き込みに対するマージ演算子 $\oplus$ の決定論的な競合解決セマンティクスは未検証。</li>
+<li><strong>小モデルの弱点は推論能力ではなく構造化出力への準拠。</strong> Gemma-4-31B-it のエラー分類（T=100、スコア 0.42）：早期の状態上書き／削除 68%、スキーマ理解／型強制 20%、JSON 構文／書式ミス 12%。今後の方向として文法制約付きデコーディング（grammar-constrained decoding）の統合が示されている。</li>
+<li><strong>小モデルでは精度の絶対値が大きく落ちる。</strong> 付録 D の Table 7（Gemma-4-31B-it、倉庫、T=100）では SKILL.state のスコアは 0.42 と Stateful と並び、Table 8（Qwen-3-8B-it、倉庫、T=100）では 0.34 が最良だが全体に低い。トークン削減の効果は保たれるが、精度面の優位は小さい。</li>
+</ul>
+<h2 id="impl-_7">根拠にした章</h2>
+<ul>
+<li><a href="fulltext/06-conclusion.html">§6 Conclusion</a> — 結論の3点（$\mathcal{O}(1)$ プロンプト、$\mathcal{O}(T)$ 累積トークン、精度改善とコスト削減の両立）</li>
+<li><a href="fulltext/07-limitations.html">§7 Limitations</a> — 十分統計量の仮定が崩れる3場面、単一エージェントの範囲、制約付きデコーディング</li>
+<li><a href="fulltext/03-skill-state.html">§3 SKILL.state（手法）</a> — 実行ループ、状態更新、計算量</li>
+<li><a href="fulltext/04-evaluation-benchmarks.html">§4 評価ベンチマーク</a> — SkillExecBench の2環境</li>
+<li><a href="fulltext/05-experiments-and-results.html">§5 実験と結果</a> — 実験設定、ハイパーパラメータ、結果、エラー分類</li>
+<li><a href="fulltext/08-appendix-a-runtime-prompts.html">付録A Runtime Prompts</a> — プロンプト実物（A.4）</li>
+<li><a href="fulltext/09-appendix-b-skillexecbench-implementation.html">付録B SkillExecBench 実装詳細</a> — 環境設計、タスク生成（seed 42）、実行例</li>
+<li><a href="fulltext/10-appendix-c-noise-construction.html">付録C ノイズ構築</a> — 妨害イベントの作り方</li>
+</ul></article></section><section class="panel hidden" id="info"><article><div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#info-skillstate-scalable-long-horizon-agent-skills">SKILL.state: Scalable Long-Horizon Agent Skills</a><ul>
+<li><a href="#info-_1">進捗</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div><h1 id="info-skillstate-scalable-long-horizon-agent-skills">SKILL.state: Scalable Long-Horizon Agent Skills</h1>
+<ul>
+<li>著者: Badhe (Google) / Tiwari / Chung (Purdue)</li>
+<li>arXiv: 2608.26263v2</li>
+<li>正本: arXiv HTML（数値・数式の照合先）</li>
+<li>日程: 2026-12-03〜12-07（5日構成）</li>
+</ul>
+<h2 id="info-_1">進捗</h2>
+<ul>
+<li>Day 1（12-03）全体説明 — 完了（解説はスペース「論文解説」に収録、画像: images/day1-overview.svg）</li>
+<li>Day 2（12-04）問題設定と背景 — 完了（解説はスペースに収録、画像: images/day2-problem-setting.svg）</li>
+<li>Day 3（12-05）手法の詳細 — 完了（days/day3-method.md、画像: images/day3-method.svg）</li>
+<li>Day 4（12-06）実験の深掘り — 完了（days/day4-experiments.md、画像: images/day4-experiments.svg）</li>
+<li>Day 5（12-07）エラー分析・限界・総括 — 完了（days/day5-conclusion-limits.md、画像: images/day5-conclusion-limits.svg）</li>
+<li>全文対訳（fulltext/）— 完了（2026-12-05）。Abstract〜§7＋付録A〜D＋参考文献の全13ファイル。章ごとに「英文全体 → 直訳全体 → 章まとめ」。数値は arXiv HTML と PDF の両方で照合済み</li>
+</ul></article></section></div></main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。MDが正本、HTMLは生成物です。</footer>
+<script>
+(function(){
+ var root=document.documentElement;
+ try{var t=localStorage.getItem('papers-theme');if(t)root.dataset.theme=t;}catch(e){}
+ document.querySelectorAll('.theme-btn').forEach(function(b){
+  b.addEventListener('click',function(){
+   var next=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=next;
+   try{localStorage.setItem('papers-theme',next);}catch(e){}});});
+ // tabs
+ document.querySelectorAll('[data-tabs]').forEach(function(group){
+  var tabs=group.querySelectorAll('.tab[data-target]');
+  function show(id){
+   tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.target===id?'true':'false');});
+   group.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('hidden',p.id!==id);});
+   if(history.replaceState)history.replaceState(null,'','#'+id);}
+  tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.target);});});
+  var h=location.hash.replace('#','');
+  if(h&&group.querySelector('#'+CSS.escape(h)+'.panel'))show(h);});
+ // card filter: search + chips
+ var search=document.querySelector('.search');
+ var activeChip={};
+ function applyFilter(){
+  var q=search?search.value.trim().toLowerCase():'';
+  document.querySelectorAll('[data-filter-item]').forEach(function(el){
+   var ok=!q||el.dataset.search.indexOf(q)>=0;
+   Object.keys(activeChip).forEach(function(k){
+    if(activeChip[k]&&el.dataset[k]!==undefined&&
+       (' '+el.dataset[k]+' ').indexOf(' '+activeChip[k]+' ')<0)ok=false;});
+   el.classList.toggle('hidden',!ok);});}
+ if(search)search.addEventListener('input',applyFilter);
+ document.querySelectorAll('.chip[data-filter-key]').forEach(function(chip){
+  chip.addEventListener('click',function(){
+   var k=chip.dataset.filterKey,v=chip.dataset.filterValue;
+   activeChip[k]=(activeChip[k]===v)?'':v;
+   document.querySelectorAll('.chip[data-filter-key="'+k+'"]').forEach(function(c){
+    c.setAttribute('aria-pressed',c.dataset.filterValue===activeChip[k]?'true':'false');});
+   applyFilter();});});
+})();
+</script>
+</body>
+</html>

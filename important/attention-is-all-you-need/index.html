@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attention Is All You Need — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#14202e;--sub:#3d5266;--blue:#1b5fa8;--line:#d7e6f5;--yuzu:#f2c230;
+--bg:#fffdf7;--card:#ffffff;--soft:#f7fbff;--pink:#fdeef2;--mint:#eaf7f0}
+html[data-theme=dark]{--bg:#101826;--card:#ffffff;--soft:#1b2940;--line:#33507a}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+ font-size:18px;line-height:1.8}
+html[data-theme=dark] body{color:#eaf2fb}
+a{color:var(--blue)}
+.wrap{max-width:1020px;margin:0 auto;padding:0 20px}
+header.hero{background:linear-gradient(120deg,#eaf3fb,#fff7dd 55%,#fdeef2);
+ border-bottom:4px solid var(--yuzu);padding:30px 0 22px;color:#14202e}
+.hero-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.hero h1{font-size:32px;line-height:1.35;margin:0}
+.hero p{margin:6px 0 0;color:#3d5266;font-size:16px}
+.mascots{margin-left:auto;display:flex;gap:6px;align-items:flex-end}
+.mascots img{width:74px;height:74px;object-fit:contain}
+nav.crumb{font-size:15px;margin-bottom:8px}
+nav.crumb a{color:var(--blue)}
+.theme-btn{border:2px solid var(--line);background:#fff;color:#14202e;border-radius:999px;
+ padding:4px 14px;font-size:15px;cursor:pointer;font-family:inherit}
+main{padding:22px 0 52px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tab{border:2px solid var(--line);background:#fff;color:#14202e;border-radius:999px;
+ padding:6px 18px;font-size:17px;cursor:pointer;font-family:inherit;font-weight:600}
+.tab[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tab.day[aria-selected=true]{background:#e8a90c;border-color:#e8a90c;color:#14202e}
+.tab:disabled{opacity:.45;cursor:default}
+.search{width:100%;max-width:520px;padding:10px 16px;font-size:17px;border:2px solid var(--line);
+ border-radius:999px;font-family:inherit;background:#fff;color:#14202e}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1.5px solid var(--line);background:var(--soft);color:#14202e;border-radius:999px;
+ padding:2px 12px;font-size:14px;cursor:pointer;font-family:inherit}
+html[data-theme=dark] .chip{color:#eaf2fb}
+.chip[aria-pressed=true]{background:var(--yuzu);border-color:var(--yuzu);color:#14202e;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{background:var(--card);color:#14202e;border:1.5px solid var(--line);border-radius:20px;
+ padding:18px 20px;box-shadow:0 3px 10px rgba(20,60,110,.06)}
+.card h3{margin:4px 0 6px;font-size:20px;line-height:1.45}
+.card h3 a{text-decoration:none}
+.card .meta{font-size:14px;color:#3d5266;line-height:1.6}
+.card .thumb{width:64px;height:64px;object-fit:contain;float:right;margin:0 0 6px 10px}
+.badge{display:inline-block;border-radius:999px;padding:0 12px;font-size:13px;font-weight:700;
+ background:#eaf3fb;color:#1b5fa8}
+.badge.gen{background:#fff3cf;color:#8a6400}.badge.nlp{background:var(--pink);color:#a83a5c}
+.badge.field{background:var(--mint);color:#1e6b4a}
+.tag{display:inline-block;font-size:13px;color:#3d5266;background:#f2f6fb;border-radius:999px;
+ padding:0 10px;margin:2px 2px 0 0}
+.days{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.days a,.days span{border-radius:10px;padding:2px 10px;font-size:14px;font-weight:700;
+ text-decoration:none;background:#eaf3fb;color:#1b5fa8}
+.days span{background:#f0f0f0;color:#9aa7b4}
+article{background:#ffffff;color:#14202e;border:1.5px solid var(--line);border-radius:20px;
+ padding:10px 30px 30px}
+article h1{font-size:29px;line-height:1.45}
+article h2{font-size:24px;border-bottom:2px solid var(--line);padding-bottom:4px;margin-top:36px}
+article h3{font-size:20px;margin-top:28px}
+article img{max-width:100%;height:auto;background:#fff;border-radius:10px}
+article table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6;display:block;overflow-x:auto}
+article th,article td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+article th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid var(--yuzu);margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid var(--line);border-radius:14px;padding:10px 20px;margin:18px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid var(--yuzu);padding:12px 16px;margin-top:32px;
+ border-radius:0 12px 12px 0;color:#14202e}
+.empty{text-align:center;padding:36px 10px;color:#3d5266}
+.empty img{width:110px;height:110px;object-fit:contain}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:18px 0;flex-wrap:wrap}
+.pager a{background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 18px;
+ text-decoration:none;font-weight:600;color:#14202e}
+footer{color:var(--sub);font-size:14px;padding:0 0 34px}
+html[data-theme=dark] footer{color:#b9cadd}
+.hidden{display:none!important}
+@media(max-width:640px){.hero h1{font-size:25px}.mascots img{width:54px;height:54px}
+ article{padding:6px 16px 22px}body{font-size:17px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<nav class="crumb"><a href="../../index.html">本棚</a> ／ 重要 ／ <button class="theme-btn" type="button">ダーク／ライト</button></nav>
+<div class="hero-row"><div><h1>Attention Is All You Need</h1><p>Attention Is All You Need</p></div>
+<div class="mascots"><img src="../../mascot-yuzu.svg" alt=""><img src="../../mascot-mofurin.svg" alt=""><img src="../../mascot-otomodachi.svg" alt=""></div></div>
+</div></header>
+<main class="wrap"><p><span class="badge">重要</span> <span class="tag">Transformer</span><span class="tag">注意機構</span><span class="tag">機械翻訳</span></p><div data-tabs><div class="tabs" role="tablist"><button class="tab day" role="tab" data-target="day1" aria-selected="true">Day 1 全体</button><button class="tab day" role="tab" data-target="day2" aria-selected="false">Day 2 背景</button><button class="tab day" role="tab" data-target="day3" aria-selected="false">Day 3 手法</button><button class="tab day" role="tab" data-target="day4" aria-selected="false">Day 4 実験</button><button class="tab day" role="tab" data-target="day5" aria-selected="false">Day 5 限界・総括</button><button class="tab" role="tab" data-target="fulltext" aria-selected="false">全文対訳</button><button class="tab" role="tab" data-target="impl" aria-selected="false">実装</button><button class="tab" role="tab" data-target="info" aria-selected="false">論文情報</button></div><section class="panel" id="day1"><article><div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#d1-attention-is-all-you-need-day-1">Attention Is All You Need Day 1：全体説明 — 「注意だけ」で翻訳する</a><ul>
+<li><a href="#d1-_1">今日の問い</a></li>
+<li><a href="#d1-1-abstract">1. 論文の全体像：何を提案したのか（Abstract）</a></li>
+<li><a href="#d1-2-rnn-1">2. 問題設定：RNN の限界 — 逐次計算という足かせ（§1）</a></li>
+<li><a href="#d1-3-2">3. 背景：畳み込みで並列化を試みた先行研究と、その限界（§2）</a></li>
+<li><a href="#d1-4-3">4. アーキテクチャの全体像（§3）</a><ul>
+<li><a href="#d1-41-31">4.1 エンコーダ・デコーダの骨格（§3.1）</a></li>
+<li><a href="#d1-42-32">4.2 注意の仕組み（§3.2）</a></li>
+<li><a href="#d1-43-ffn3335">4.3 位置ごとの FFN、埋め込み、位置エンコーディング（§3.3〜§3.5）</a></li>
+</ul>
+</li>
+<li><a href="#d1-5-34">5. なぜ自己注意なのか — 3つの軸での比較（§4）</a></li>
+<li><a href="#d1-6-56">6. 学習と結果の概観（§5・§6）</a><ul>
+<li><a href="#d1-61-5">6.1 学習の設定（§5）</a></li>
+<li><a href="#d1-62-61">6.2 翻訳の結果（§6.1）</a></li>
+<li><a href="#d1-63-6263">6.3 モデルバリエーションと構文解析（§6.2・§6.3）</a></li>
+</ul>
+</li>
+<li><a href="#d1-7-7">7. 結論とこの先（§7）</a></li>
+<li><a href="#d1-8-5">8. 5日間の読み方</a></li>
+<li><a href="#d1-_2">今日のまとめ</a></li>
+<li><a href="#d1-_3">理解度チェック</a><ul>
+<li><a href="#d1-_4">解答・解説</a></li>
+</ul>
+</li>
+<li><a href="#d1-_5">根拠にした章</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div><h1 id="d1-attention-is-all-you-need-day-1">Attention Is All You Need Day 1：全体説明 — 「注意だけ」で翻訳する</h1>
+<p>論文：Attention Is All You Need（Vaswani et al., Google Brain / Google Research / University of Toronto）
+arXiv:1706.03762（v7）
+位置づけ：本流（重要カテゴリー）・5日構成の1日目
+公式リポジトリ：https://github.com/tensorflow/tensor2tensor</p>
+<p><img alt="説明画像" src="images/day1-overview.svg" /></p>
+<h2 id="d1-_1">今日の問い</h2>
+<p>2017年まで、系列変換（sequence transduction）の最先端は RNN か CNN でした。翻訳といえば、文を左から右へ1語ずつ読む再帰ネットワークが当たり前だった。そこに現れたこの論文の主張は、驚くほど単純です。<strong>再帰も畳み込みも捨てて、「注意（attention）」だけで作る。</strong>それでいて、翻訳の精度は従来の最先端を上回り、学習は圧倒的に速い。なぜ「注意だけ」でうまくいくのか。今日は論文全体を一望し、この主張の全体像を掴みます。結論を先に言えば、Transformer の新規性は「新しい部品の発明」ではなく、<strong>既存の部品（注意）を唯一の構成要素に据えるという設計の決断</strong>にあります。</p>
+<h2 id="d1-1-abstract">1. 論文の全体像：何を提案したのか（Abstract）</h2>
+<p>Abstract の要点は、次の3点に集約されます（Abstract）。</p>
+<p><strong>提案：</strong>「支配的な系列変換モデルは、エンコーダとデコーダを含む複雑な再帰ニューラルネットワークあるいは畳み込みニューラルネットワークに基づいている。我々は、注意機構のみに基づく新しい単純なネットワークアーキテクチャ Transformer を提案し、再帰と畳み込みを完全に排する」——これが論文の核心です。Transformer は「注意だけでできた」モデルです。</p>
+<p><strong>成果（翻訳）：</strong>WMT 2014 英独翻訳で <strong>28.4 BLEU</strong> を達成し、アンサンブルを含む既存の最良結果を 2 BLEU 以上上回りました。WMT 2014 英仏翻訳では、単一モデルとして最先端の <strong>41.8 BLEU</strong> を、8台の GPU で 3.5 日の学習で達成しました。これは「最良のモデルの学習コストのごく一部」にあたります（Abstract）。</p>
+<p><strong>汎化：</strong>Transformer は翻訳以外にも汎化することを、英語の構成素解析（English constituency parsing）に、大量の訓練データでも限られた訓練データでも成功裏に適用して示しています（Abstract）。</p>
+<p>著者は Ashish Vaswani、Noam Shazeer、Niki Parmar、Jakob Uszkoreit、Llion Jones、Aidan N. Gomez、Łukasz Kaiser、Illia Polosukhin の8名（Google Brain / Google Research / トロント大学）。掲載は第31回 NeurIPS（NIPS 2017）です。なお、著者全員が「等しく貢献（equal contribution）」で、掲載順はランダムと明記されています。</p>
+<p>この論文が「重要」カテゴリーに置かれた理由は、ここにあります。Transformer はその後の BERT（Day 1〜5 で読んだばかりの論文）の土台であり、GPT をはじめとする現代の言語モデルの出発点です。BERT の §3 が「Vaswani et al. (2017) の Transformer エンコーダをほぼそのまま使う」と述べていたことを思い出してください。<strong>この5日間は、BERT の前提になっていた論文そのものを読む旅</strong>です。</p>
+<h2 id="d1-2-rnn-1">2. 問題設定：RNN の限界 — 逐次計算という足かせ（§1）</h2>
+<p>§1 は、RNN が抱える根本的な制約から始まります。</p>
+<p>RNN、特に LSTM と GRU は、言語モデリングや機械翻訳のような系列モデリングと変換の問題で最先端のアプローチとして確立されてきました（§1）。しかし、再帰モデルは「入力と出力の系列の記号位置に沿って計算を分解する」という性質を持ちます。位置を計算時間のステップに対応させ、前の隠れ状態 $h_{t-1}$ と位置 $t$ の入力から隠れ状態 $h_t$ を生成する。<strong>この本質的に逐次的な性質が、訓練例内での並列化を妨げます。</strong>系列が長くなるほど、この制約は深刻になります。メモリの制約が例をまたいだバッチ処理を制限するからです（§1）。</p>
+<p>つまり、RNN の問題は「精度が低い」ことではなく、「速く学習できない」ことです。計算を分解する方向が「時間」に縛られているため、GPU の並列計算能力を活かしきれない。因子分解のトリックや条件付き計算で効率は改善されてきましたが、「逐次計算という根本的な制約は残る」と論文は述べています（§1）。</p>
+<p>一方、注意機構はすでに様々なタスクで「距離に関わらず依存関係をモデル化できる」ものとして、系列モデリングと変換モデルの不可欠な一部になっていました（§1）。ただし、ごく一部の例外を除き、注意は再帰ネットワークと組み合わせて使われていたのです。<strong>この論文の問いは、「注意を RNN の補助としてではなく、主役にしたらどうなるか」です。</strong></p>
+<p>そして §1 の結びの一文が、論文全体の約束になります。「我々は Transformer を提案する。再帰を排し、代わりに entirely on an attention mechanism（注意機構のみ）に頼って、入力と出力の間の全体的な依存関係を描き出すモデルアーキテクチャである。Transformer は大幅な並列化を可能にし、8台の P100 GPU でわずか 12 時間の学習で、翻訳品質における新しい最先端に到達できる」（§1）。</p>
+<h2 id="d1-3-2">3. 背景：畳み込みで並列化を試みた先行研究と、その限界（§2）</h2>
+<p>§2 は、RNN の逐次性を回避しようとした先行研究を整理します。</p>
+<p>逐次計算を減らすという目標は、Extended Neural GPU、ByteNet、ConvS2S といった、畳み込みニューラルネットワークを基本的な構成要素とするモデルにも共通しています。これらのモデルは、すべての入出力位置について隠れ表現を並列に計算します（§2）。しかし、ここに落とし穴があります。<strong>任意の2つの入出力位置の信号を関連付けるのに必要な操作数は、位置間の距離とともに増えます。</strong>ConvS2S では線形に、ByteNet では対数的に増えるため、離れた位置の間の依存関係を学習するのがより困難になります（§2）。</p>
+<p>Transformer では、この操作数が「定数」に減ります。ただし、注意で重み付けされた位置を平均化することによる「実効的な解像度の低下」という代償があり、マルチヘッド注意でこれに対抗すると述べられています（§2）。この「代償と対抗策」の関係は、Day 3 の §3.2 で詳しく見ます。</p>
+<p>§2 はさらに、自己注意（self-attention、intra-attention とも呼ばれる）の先行利用を整理します。自己注意は、単一の系列の異なる位置を関連付けて系列の表現を計算する注意機構で、読解、抽象的要約、テキスト含意、タスク非依存の文表現の学習などで成功裏に使われてきました（§2）。そして決定的な一文が続きます。「我々の知る限り、Transformer は、系列に沿った RNN や畳み込みを用いずに、自己注意のみに頼って入力と出力の表現を計算する、初めての変換モデルである」（§2）。</p>
+<p>つまり、自己注意そのものは新しい部品ではありません。<strong>新しいのは、「自己注意だけで変換モデルを作る」という構成です。</strong>部品の発明ではなく、構成の決断。それがこの論文の位置づけです。</p>
+<h2 id="d1-4-3">4. アーキテクチャの全体像（§3）</h2>
+<h3 id="d1-41-31">4.1 エンコーダ・デコーダの骨格（§3.1）</h3>
+<p>多くの競合する神経系列変換モデルと同様、Transformer もエンコーダ・デコーダ構造を持ちます（§3）。エンコーダは入力の記号表現の系列 $(x_1, ..., x_n)$ を連続表現の系列 $\mathbf{z}=(z_1, ..., z_n)$ に写像し、デコーダは $\mathbf{z}$ を受けて出力の記号系列 $(y_1, ..., y_m)$ を1要素ずつ生成します。各ステップでモデルは自己回帰的（auto-regressive）で、次を生成する際にそれまでに生成された記号を追加の入力として消費します（§3）。</p>
+<p>骨格の数値は次の通りです（§3.1）。</p>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>エンコーダの層数 $N$</td>
+<td>6（同一の層の積み重ね）</td>
+</tr>
+<tr>
+<td>デコーダの層数 $N$</td>
+<td>6（同一の層の積み重ね）</td>
+</tr>
+<tr>
+<td>モデル次元 $d_{\text{model}}$</td>
+<td>512（すべてのサブ層と埋め込み層の出力次元）</td>
+</tr>
+<tr>
+<td>エンコーダの各層</td>
+<td>（1）マルチヘッド自己注意、（2）位置ごとのフィードフォワードネットワーク</td>
+</tr>
+<tr>
+<td>デコーダの各層</td>
+<td>上記2つに加え、（3）エンコーダ出力に対するマルチヘッド注意</td>
+</tr>
+<tr>
+<td>各サブ層の周り</td>
+<td>残差接続＋層正規化。出力は $\mathrm{LayerNorm}(x+\mathrm{Sublayer}(x))$</td>
+</tr>
+</tbody>
+</table>
+<p>デコーダの自己注意には、重要な細工があります。<strong>後の位置への注意を防ぐためのマスキング</strong>です。このマスキングと、出力埋め込みが1位置ずれていることの組み合わせにより、位置 $i$ の予測が $i$ より小さい既知の出力にのみ依存することが保証されます（§3.1）。つまり、デコーダは「未来を見ない」ようになっています。これが自己回帰性を守る仕組みです。</p>
+<h3 id="d1-42-32">4.2 注意の仕組み（§3.2）</h3>
+<p>注意関数は、クエリとキー・値ペアの集合を出力に写像するものとして記述できます。出力は値の重み付き和として計算され、各値への重みは、クエリと対応するキーとの適合性関数で計算されます（§3）。</p>
+<p><strong>スケール付き内積注意（§3.2.1）。</strong>Transformer の注意は "Scaled Dot-Product Attention" と呼ばれます。クエリとキーの次元は $d_k$、値の次元は $d_v$ です。クエリとすべてのキーの内積を計算し、それぞれを $\sqrt{d_k}$ で割り、ソフトマックスを適用して値に対する重みを得ます。行列でまとめると、次の式になります（§3.2.1）。</p>
+<p>$$\mathrm{Attention}(Q,K,V)=\mathrm{softmax}(\frac{QK^{T}}{\sqrt{d_{k}}})V \tag{1}$$</p>
+<p>$\frac{1}{\sqrt{d_k}}$ というスケーリングが、なぜ必要なのか。論文はこう説明しています。$d_k$ が大きい値の場合、内積は大きさが大きくなり、ソフトマックスを「勾配が極めて小さい領域」へ押しやってしまう。$q$ と $k$ の成分が平均 0・分散 1 の独立な確率変数だと仮定すると、内積 $q\cdot k$ の分散は $d_k$ になるため、$\frac{1}{\sqrt{d_k}}$ で割ってこの効果を打ち消すのです（§3.2.1、脚注1）。</p>
+<p><strong>マルチヘッド注意（§3.2.2）。</strong>$d_{\text{model}}$ 次元のキー・値・クエリで1回の注意関数を行う代わりに、クエリ・キー・値を $h$ 回、異なる学習された線形射影で $d_k$・$d_k$・$d_v$ 次元に射影し、それぞれで注意関数を並列に実行し、出力を連結して再び射影します（§3.2.2）。</p>
+<p>$$\mathrm{MultiHead}(Q,K,V)=\mathrm{Concat}(\mathrm{head_{1}},...,\mathrm{head_{h}})W^{O}$$
+$$\text{where } \mathrm{head_{i}}=\mathrm{Attention}(QW^{Q}<em>{i},KW^{K}</em>{i},VW^{V}_{i})$$</p>
+<p>本研究では $h=8$ の並列な注意層（ヘッド）を使い、それぞれ $d_k=d_v=d_{\text{model}}/h=64$ とします。各ヘッドの次元が小さいため、全体の計算コストは、完全な次元での単一ヘッド注意と同程度です（§3.2.2）。マルチヘッド注意により、モデルは「異なる表現部分空間における異なる位置の情報に共同で注意を向ける」ことができます。単一の注意ヘッドでは、平均化がこれを阻害してしまうのです（§3.2.2）。</p>
+<p><strong>3つの使い方（§3.2.3）。</strong>Transformer はマルチヘッド注意を3つの異なる方法で使います。</p>
+<table>
+<thead>
+<tr>
+<th>使い方</th>
+<th>クエリの出所</th>
+<th>キー・値の出所</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>エンコーダ・デコーダ注意</td>
+<td>前のデコーダ層</td>
+<td>エンコーダの出力</td>
+</tr>
+<tr>
+<td>エンコーダの自己注意</td>
+<td>前のエンコーダ層の出力</td>
+<td>同じく前のエンコーダ層の出力</td>
+</tr>
+<tr>
+<td>デコーダの自己注意（マスク付き）</td>
+<td>デコーダの当該位置まで</td>
+<td>同じくデコーダの当該位置まで</td>
+</tr>
+</tbody>
+</table>
+<p>エンコーダ・デコーダ注意により、デコーダのすべての位置が入力系列のすべての位置に注意を向けることができます。デコーダの自己注意は、自己回帰性を保つためにマスクされ、未来への情報の流れを防ぎます（§3.2.3）。</p>
+<h3 id="d1-43-ffn3335">4.3 位置ごとの FFN、埋め込み、位置エンコーディング（§3.3〜§3.5）</h3>
+<p><strong>位置ごとのフィードフォワードネットワーク（§3.3）。</strong>注意サブ層に加え、エンコーダとデコーダの各層は、全結合フィードフォワードネットワークを含みます。各位置に別々に、同一に適用されます。ReLU 活性化を挟んだ2つの線形変換です（§3.3）。</p>
+<p>$$\mathrm{FFN}(x)=\max(0,xW_{1}+b_{1})W_{2}+b_{2} \tag{2}$$</p>
+<p>入力と出力の次元は $d_{\text{model}}=512$、内層の次元は $d_{ff}=2048$ です。位置ごとに同じ線形変換ですが、層ごとにパラメータは異なります。これは「カーネルサイズ 1 の2つの畳み込み」とも記述できます（§3.3）。</p>
+<p><strong>埋め込みとソフトマックス（§3.4）。</strong>学習された埋め込みで入力トークンと出力トークンを $d_{\text{model}}$ 次元のベクトルに変換し、学習された線形変換とソフトマックスでデコーダ出力を次トークンの確率に変換します。2つの埋め込み層と、ソフトマックス前の線形変換の間で、同じ重み行列を共有します。埋め込み層では、その重みを $\sqrt{d_{\text{model}}}$ 倍します（§3.4）。</p>
+<p><strong>位置エンコーディング（§3.5）。</strong>モデルは再帰も畳み込みも含まないため、系列の順序を利用するには、トークンの位置に関する情報を注入しなければなりません。そこで、エンコーダとデコーダのスタックの底部で、入力埋め込みに「位置エンコーディング」を加えます。位置エンコーディングは埋め込みと同じ $d_{\text{model}}$ 次元で、両者を加算できます（§3.5）。</p>
+<p>本研究では、異なる周波数の sine 関数と cosine 関数を使います（§3.5）。</p>
+<p>$$PE_{(pos,2i)}=\sin(pos/10000^{2i/d_{\text{model}}})$$
+$$PE_{(pos,2i+1)}=\cos(pos/10000^{2i/d_{\text{model}}})$$</p>
+<p>ここで $pos$ は位置、$i$ は次元です。波長は $2\pi$ から $10000 \cdot 2\pi$ まで幾何級数的に並びます。この関数を選んだのは、任意の固定されたオフセット $k$ に対して $PE_{pos+k}$ が $PE_{pos}$ の線形関数として表せるため、モデルが相対位置に注意を向けることを容易に学習できると仮説を立てたからです（§3.5）。学習された位置埋め込みを使った実験も行われ、ほぼ同一の結果になりましたが（Table 3 の行 (E)）、正弦波版は訓練時に出会ったものより長い系列長へ外挿できる可能性があるため、こちらが選ばれました（§3.5）。</p>
+<h2 id="d1-5-34">5. なぜ自己注意なのか — 3つの軸での比較（§4）</h2>
+<p>§4 は、自己注意層を再帰層・畳み込み層と比較する節です。比較の軸は3つあります（§4）。</p>
+<ol>
+<li><strong>層あたりの総計算複雑性</strong></li>
+<li><strong>並列化できる計算量</strong>（逐次操作の最小数で測る）</li>
+<li><strong>長距離依存間の経路長</strong>（信号がネットワークを往復する経路の長さ。短いほど長距離依存を学習しやすい）</li>
+</ol>
+<p>Table 1 が、この比較を1枚にまとめています（§4）。</p>
+<table>
+<thead>
+<tr>
+<th>層の種類</th>
+<th>層あたりの計算量</th>
+<th>逐次操作数</th>
+<th>最大経路長</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自己注意</td>
+<td>$O(n^{2}\cdot d)$</td>
+<td>$O(1)$</td>
+<td>$O(1)$</td>
+</tr>
+<tr>
+<td>再帰</td>
+<td>$O(n\cdot d^{2})$</td>
+<td>$O(n)$</td>
+<td>$O(n)$</td>
+</tr>
+<tr>
+<td>畳み込み</td>
+<td>$O(k\cdot n\cdot d^{2})$</td>
+<td>$O(1)$</td>
+<td>$O(\log_{k}(n))$</td>
+</tr>
+<tr>
+<td>自己注意（制限付き）</td>
+<td>$O(r\cdot n\cdot d)$</td>
+<td>$O(1)$</td>
+<td>$O(n/r)$</td>
+</tr>
+</tbody>
+</table>
+<p>（$n$ は系列長、$d$ は表現次元、$k$ は畳み込みのカーネルサイズ、$r$ は制限付き自己注意における近傍のサイズ。）</p>
+<p>この表の読みどころは、自己注意の「$O(1)$、$O(1)$」という並びです。逐次操作数は $O(1)$（再帰の $O(n)$ に対して）、最大経路長も $O(1)$（再帰の $O(n)$、畳み込みの $O(\log_k(n))$ に対して）。<strong>すべての位置同士が、定数回の逐次操作で結ばれる。</strong>これが、並列化と長距離依存の学習の両方を同時に解決する、自己注意の核心的な利点です。</p>
+<p>ただし、計算量 $O(n^{2}\cdot d)$ は系列長の2乗に比例します。自己注意が再帰より速いのは、系列長 $n$ が表現次元 $d$ より小さい場合で、機械翻訳で使われる文表現ではほとんどの場合そうだと述べられています（§4）。非常に長い系列については、近傍サイズ $r$ に制限した自己注意が検討されており、最大経路長は $O(n/r)$ になります（§4）。この「2乗の代償」は、論文の限界として Day 5 で改めて扱います。</p>
+<p>なお、§4 の末尾では、自己注意の副次的な利点として「より解釈可能なモデル」が挙げられています。注意分布を調べると、個々の注意ヘッドが明らかに異なるタスクを学習しており、文の統語的・意味的構造に関連する振る舞いを示すものが多いとされています（§4）。具体例は付録の Attention Visualizations（Figure 3〜5）で示されています。</p>
+<h2 id="d1-6-56">6. 学習と結果の概観（§5・§6）</h2>
+<h3 id="d1-61-5">6.1 学習の設定（§5）</h3>
+<ul>
+<li><strong>データ（§5.1）：</strong>WMT 2014 英独データセットは約450万文ペアで、バイトペア符号化（BPE）により約37,000トークンの共有語彙を使用。英仏は有意に大きい WMT 2014 英仏データセット（3,600万文）で、32,000 のワードピース語彙を使用。各訓練バッチは、約25,000ソーストークンと約25,000ターゲットトークンを含む文ペアの集合です。</li>
+<li><strong>ハードウェアと日程（§5.2）：</strong>8台の NVIDIA P100 GPU で学習。ベースモデルは1ステップ約0.4秒、合計100,000ステップ（12時間）。ビッグモデルは1ステップ1.0秒、300,000ステップ（3.5日）です。</li>
+<li><strong>最適化（§5.3）：</strong>Adam（$\beta_1=0.9$、$\beta_2=0.98$、$\epsilon=10^{-9}$）。学習率は、最初の $warmup_steps=4000$ ステップで線形に増加し、その後ステップ数の逆平方根に比例して減少します。</li>
+<li><strong>正則化（§5.4）：</strong>残差ドロップアウト（ベースモデルで $P_{drop}=0.1$）と、ラベル平滑化（$\epsilon_{ls}=0.1$）。ラベル平滑化はパープレキシティを悪化させますが、精度と BLEU スコアを改善します。</li>
+</ul>
+<h3 id="d1-62-61">6.2 翻訳の結果（§6.1）</h3>
+<p>Table 2 が、翻訳品質と学習コストを先行モデルと比較しています（§6.1）。</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>BLEU EN-DE</th>
+<th>BLEU EN-FR</th>
+<th>学習コスト（FLOPs）EN-DE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ByteNet</td>
+<td>23.75</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>GNMT + RL</td>
+<td>24.6</td>
+<td>39.92</td>
+<td>$2.3\cdot 10^{19}$</td>
+</tr>
+<tr>
+<td>ConvS2S</td>
+<td>25.16</td>
+<td>40.46</td>
+<td>$9.6\cdot 10^{18}$</td>
+</tr>
+<tr>
+<td>MoE</td>
+<td>26.03</td>
+<td>40.56</td>
+<td>$2.0\cdot 10^{19}$</td>
+</tr>
+<tr>
+<td>GNMT + RL Ensemble</td>
+<td>26.30</td>
+<td>41.16</td>
+<td>$1.8\cdot 10^{20}$</td>
+</tr>
+<tr>
+<td>ConvS2S Ensemble</td>
+<td>26.36</td>
+<td>41.29</td>
+<td>$7.7\cdot 10^{19}$</td>
+</tr>
+<tr>
+<td>Transformer (base model)</td>
+<td>27.3</td>
+<td>38.1</td>
+<td>$3.3\cdot 10^{18}$</td>
+</tr>
+<tr>
+<td>Transformer (big)</td>
+<td>28.4</td>
+<td>41.8</td>
+<td>$2.3\cdot 10^{19}$</td>
+</tr>
+</tbody>
+</table>
+<p>ビッグモデルは英独で 28.4 BLEU を達成し、アンサンブルを含む既存の最良モデルを 2.0 BLEU 以上上回りました。<strong>ベースモデルでさえ、既存のすべての公開モデルとアンサンブルを上回っています。</strong>しかも、学習コストは競合モデルの何分の1かです（§6.1）。推論では、ビームサイズ 4、長さペナルティ $\alpha=0.6$ のビームサーチを使い、ベースモデルは最後の5チェックポイント、ビッグモデルは最後の20チェックポイントを平均化しています（§6.1）。</p>
+<p>なお、数値の注意点が1つあります。Abstract と Table 2 ではビッグモデルの英仏 BLEU は <strong>41.8</strong> ですが、§6.1 の本文では「我々のビッグモデルは BLEU スコア 41.0 を達成する」と述べられています（英仏のビッグモデルはドロップアウト率 $P_{drop}=0.1$ を使用）。原論文自体の表記ゆれのため、両方をそのまま記録しておきます。見出しの数字としては Abstract・Table 2 の 41.8 を採用します。Day 4 の実験の深掘りで、この食い違いを改めて確認します。</p>
+<h3 id="d1-63-6263">6.3 モデルバリエーションと構文解析（§6.2・§6.3）</h3>
+<p><strong>モデルバリエーション（§6.2、Table 3）。</strong>ベースモデルを様々に変えて、英独翻訳の開発セット（newstest2013）での性能変化を測定しました。ベースモデルは PPL 4.92、BLEU（dev）25.8、パラメータ数 65M。ビッグモデルは PPL 4.33、BLEU 26.4、213M です。主な知見は次の通りです。</p>
+<ul>
+<li>(A) 単一ヘッドの注意は最良の設定より 0.9 BLEU 悪いが、ヘッドが多すぎても品質は低下する</li>
+<li>(B) 注意キーのサイズ $d_k$ を小さくすると品質が低下する（適合性の判定は容易ではない）</li>
+<li>(C)(D) 予想通り、大きいモデルほど良く、ドロップアウトは過学習の回避に非常に役立つ</li>
+<li>(E) 正弦波の位置エンコーディングを学習された位置埋め込みに置き換えても、ほぼ同一の結果（PPL 4.92、BLEU 25.7）</li>
+</ul>
+<p><strong>英語構成素解析（§6.3、Table 4）。</strong>Transformer が他のタスクに汎化するかを評価するため、英語構成素解析の実験を行いました。出力は強い構造的制約を受け、入力より大幅に長いという、翻訳とは異なる課題があります。4層の Transformer（$d_{model}=1024$）を、Penn Treebank の Wall Street Journal（約40K訓練文）で学習し、半教師あり設定では約1,700万文のコーパスも使いました。結果は、WSJ のみで F1 91.3、半教師ありで <strong>F1 92.7</strong> で、Recurrent Neural Network Grammar（93.3）を除く、既存のすべてのモデルを上回りました（§6.3）。タスク固有のチューニングをほとんど行わずにこの結果が出たことが、Transformer の汎化能力の証拠とされています。</p>
+<h2 id="d1-7-7">7. 結論とこの先（§7）</h2>
+<p>§7 の結論は短く、明確です。「本研究では、Transformer を提示した。これは entirely on attention（注意のみ）に基づく初めての系列変換モデルであり、エンコーダ・デコーダアーキテクチャで最も一般的に使われる再帰層を、マルチヘッド自己注意で置き換えたものである。翻訳タスクにおいて、Transformer は再帰層や畳み込み層に基づくアーキテクチャより大幅に速く学習でき、WMT 2014 英独・英仏翻訳タスクの両方で新しい最先端を達成した。前者のタスクでは、我々の最良モデルは既存のアンサンブルすべてをも上回る」（§7）。</p>
+<p>今後の展望として、テキスト以外の入出力モダリティへの拡張、画像・音声・動画のような大きな入出力を効率的に扱うための局所的・制限付き注意機構の調査、そして「生成をより逐次的でなくすること」が挙げられています（§7）。</p>
+<h2 id="d1-8-5">8. 5日間の読み方</h2>
+<p>この論文は BERT（5日間）と比べると短く、章立ては7章＋付録です。5日間の配分は次の通りです。</p>
+<table>
+<thead>
+<tr>
+<th>日</th>
+<th>範囲</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Day 1（今日）</td>
+<td>全体</td>
+<td>全体説明＋全文対訳＋解説スライド</td>
+</tr>
+<tr>
+<td>Day 2（12-09）</td>
+<td>§1・§2</td>
+<td>問題設定と背景（RNN の限界、CNN 系先行研究）</td>
+</tr>
+<tr>
+<td>Day 3（12-10）</td>
+<td>§3</td>
+<td>手法の詳細（注意の数式、3つの使い方、位置エンコーディング）＋ implementation.md 初版</td>
+</tr>
+<tr>
+<td>Day 4（12-11）</td>
+<td>§5・§6</td>
+<td>実験の深掘り（学習レシピ、Table 2・3・4 の数値、41.0／41.8 の食い違い）</td>
+</tr>
+<tr>
+<td>Day 5（12-12）</td>
+<td>§4・§7</td>
+<td>バリエーション分析・限界・総括（§4 の比較の再読、2乗コスト、付録の注意可視化）＋ implementation.md 完成</td>
+</tr>
+</tbody>
+</table>
+<p>なお、この論文には BERT の §5 のような「エラー分析」の章はありません。Day 5 では、Table 3 のバリエーション分析と §4 の比較、付録の注意可視化を材料に、Transformer の限界（系列長の2乗コスト、デコーダの逐次生成など）を総括します。</p>
+<h2 id="d1-_2">今日のまとめ</h2>
+<ul>
+<li>Transformer は、再帰と畳み込みを完全に排し、注意機構のみに基づく系列変換モデルである（Abstract）</li>
+<li>提案の動機は RNN の逐次性（§1）。位置を計算時間に対応させるため、訓練例内の並列化が妨げられる。CNN 系の先行研究（ByteNet・ConvS2S）は並列だが、経路長が距離とともに増える（§2）</li>
+<li>骨格はエンコーダ・デコーダで、各6層・$d_{\text{model}}=512$。各層は残差接続＋層正規化 $\mathrm{LayerNorm}(x+\mathrm{Sublayer}(x))$ で包まれる。デコーダの自己注意は未来を見ないようマスクされる（§3.1）</li>
+<li>注意の核は $\mathrm{Attention}(Q,K,V)=\mathrm{softmax}(\frac{QK^{T}}{\sqrt{d_{k}}})V$。$\frac{1}{\sqrt{d_k}}$ は、内積が大きくなってソフトマックスの勾配が消えるのを防ぐ（§3.2.1）</li>
+<li>マルチヘッド注意は $h=8$、$d_k=d_v=64$。異なる表現部分空間に共同で注意を向ける。使い方はエンコーダ・デコーダ注意、エンコーダ自己注意、デコーダ自己注意（マスク付き）の3つ（§3.2.2・§3.2.3）</li>
+<li>位置ごとの FFN は $\mathrm{FFN}(x)=\max(0,xW_{1}+b_{1})W_{2}+b_{2}$、$d_{ff}=2048$。位置情報は sine／cosine の位置エンコーディングで注入し、$PE_{pos+k}$ は $PE_{pos}$ の線形関数になる（§3.3・§3.5）</li>
+<li>自己注意は逐次操作数 $O(1)$・最大経路長 $O(1)$ で、再帰の $O(n)$・$O(n)$ と畳み込みの $O(1)$・$O(\log_k(n))$ を上回る。ただし計算量は $O(n^{2}\cdot d)$ で、$n&lt;d$ の場合に再帰より速い（§4）</li>
+<li>学習は 8台の P100 GPU で、ベース 12時間（100,000ステップ）、ビッグ 3.5日（300,000ステップ）。Adam、ウォームアップ 4000 ステップ、残差ドロップアウト 0.1、ラベル平滑化 0.1（§5）</li>
+<li>結果は英独 28.4 BLEU・英仏 41.8 BLEU（Abstract・Table 2）。ベースモデルでさえ既存のアンサンブルを上回り、学習コストは桁違いに小さい。構文解析でも半教師ありで F1 92.7（§6）</li>
+<li>§6.1 の本文では英仏 BLEU を 41.0 とする記述があり、Abstract・Table 2 の 41.8 と食い違う。原論文自体の表記ゆれとして記録し、Day 4 で確認する</li>
+</ul>
+<p>明日（Day 2）は §1・§2 を精読し、RNN の逐次性がなぜ問題なのか、CNN 系の先行研究がどこで躓いたのかを、Transformer の設計判断と結びつけて読み解きます。</p>
+<h2 id="d1-_3">理解度チェック</h2>
+<p>Q1. Transformer のエンコーダの構成として、§3.1 の記述と一致するものはどれですか？
+- (a) $N=6$ の同一の層の積み重ねで、各層はマルチヘッド自己注意と位置ごとのフィードフォワードネットワークの2つのサブ層を持ち、各サブ層は残差接続と層正規化で包まれる
+- (b) $N=12$ の層の積み重ねで、各層は畳み込みと自己注意を交互に持つ
+- (c) $N=6$ の層で、各層は自己注意だけを持ち、フィードフォワードネットワークはない
+- (d) エンコーダは1層だけで、デコーダが6層である</p>
+<p>Q2. スケール付き内積注意で内積を $\sqrt{d_k}$ で割る理由として、§3.2.1 の記述と一致するものはどれですか？
+- (a) 計算量を $O(n^{2}\cdot d)$ から $O(n\cdot d)$ に減らすため
+- (b) $d_k$ が大きいと内積が大きくなり、ソフトマックスが勾配の極めて小さい領域に入ってしまうため、それを打ち消すため
+- (c) クエリとキーの次元を揃えるため
+- (d) 注意の重みをスパースにするため</p>
+<p>Q3. マルチヘッド注意の設定として、§3.2.2 の記述と一致するものはどれですか？
+- (a) ヘッド数 $h=8$、各ヘッドで $d_k=d_v=64$。各ヘッドの次元が小さいため、全体の計算コストは完全な次元の単一ヘッド注意と同程度
+- (b) ヘッド数 $h=16$、各ヘッドで $d_k=d_v=512$
+- (c) ヘッド数 $h=1$ で、$d_k=d_v=512$ の単一の注意関数を使う
+- (d) ヘッド数 $h=8$ だが、各ヘッドは同じ射影行列を共有する</p>
+<h3 id="d1-_4">解答・解説</h3>
+<ul>
+<li>Q1: (a)。§3.1 の通り、エンコーダは $N=6$ の同一の層の積み重ねで、各層はマルチヘッド自己注意と位置ごとのフィードフォワードネットワークの2つのサブ層を持ち、残差接続の後に層正規化が続きます（$\mathrm{LayerNorm}(x+\mathrm{Sublayer}(x))$）。(b) の畳み込みは Transformer にはありません。</li>
+<li>Q2: (b)。§3.2.1 の通り、$d_k$ が大きい値の場合、内積は大きさが大きくなり、ソフトマックス関数を勾配が極めて小さい領域へ押しやってしまうため、$\frac{1}{\sqrt{d_k}}$ で割ってこの効果を打ち消します。</li>
+<li>Q3: (a)。§3.2.2 の通り、$h=8$ の並列な注意層（ヘッド）を使い、それぞれ $d_k=d_v=d_{\text{model}}/h=64$ とします。各ヘッドの次元が小さいため、全体の計算コストは単一ヘッド注意と同程度です。</li>
+</ul>
+<h2 id="d1-_5">根拠にした章</h2>
+<ul>
+<li><a href="fulltext/00-abstract.html">Abstract</a> — Transformer の提案、28.4 BLEU（英独）・41.8 BLEU（英仏）、3.5日で学習、構文解析への汎化</li>
+<li><a href="fulltext/01-introduction.html">§1 Introduction</a> — RNN の逐次性による並列化の制約、注意を主役にする提案、8台の P100 GPU で 12 時間</li>
+<li><a href="fulltext/02-background.html">§2 Background</a> — Extended Neural GPU・ByteNet・ConvS2S の経路長の問題、自己注意の先行利用、「自己注意のみの初めての変換モデル」</li>
+<li><a href="fulltext/03-model-architecture.html">§3 Model Architecture</a> — エンコーダ・デコーダ構造、Figure 1</li>
+<li><a href="fulltext/03-model-architecture.html">§3.1 Encoder and Decoder Stacks</a> — $N=6$、$d_{\text{model}}=512$、残差接続と層正規化、デコーダのマスク</li>
+<li><a href="fulltext/03-model-architecture.html">§3.2 Attention</a> — 注意関数の定義、スケール付き内積注意（式1）、マルチヘッド注意、3つの使い方、Figure 2</li>
+<li><a href="fulltext/03-model-architecture.html">§3.3 Position-wise Feed-Forward Networks</a> — FFN（式2）、$d_{ff}=2048$</li>
+<li><a href="fulltext/03-model-architecture.html">§3.4 Embeddings and Softmax</a> — 重み行列の共有、$\sqrt{d_{\text{model}}}$ 倍</li>
+<li><a href="fulltext/03-model-architecture.html">§3.5 Positional Encoding</a> — sine／cosine の位置エンコーディング、$PE_{pos+k}$ の線形性、学習版との比較</li>
+<li><a href="fulltext/04-why-self-attention.html">§4 Why Self-Attention</a> — 3つの比較軸、Table 1、$n&lt;d$ での速度、解釈可能性</li>
+<li><a href="fulltext/05-training.html">§5 Training</a> — WMT 2014 データ、8台の P100 GPU、Adam と学習率スケジュール、正則化</li>
+<li><a href="fulltext/06-results.html">§6 Results</a> — Table 2（翻訳結果と学習コスト）、Table 3（モデルバリエーション）、Table 4（構文解析）</li>
+<li><a href="fulltext/07-conclusion.html">§7 Conclusion</a> — 注意のみに基づく初めての系列変換モデル、今後の展望、tensor2tensor へのリンク</li>
+<li><a href="fulltext/99-references.html">References</a> — 引用文献 [1]〜[40]</li>
+</ul></article></section><section class="panel hidden" id="day2"><article><div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#d2-attention-is-all-you-need-day-2">Attention Is All You Need Day 2：問題設定と背景 — なぜ「逐次」を捨てるのか</a><ul>
+<li><a href="#d2-_1">今日の問い</a></li>
+<li><a href="#d2-1">1. 前日からのつながり</a></li>
+<li><a href="#d2-2-1rnn">2. §1：RNN は最先端だった — だが「逐次」という足かせがあった</a><ul>
+<li><a href="#d2-21-rnn">2.1 出発点：RNN の地位</a></li>
+<li><a href="#d2-22">2.2 逐次性の仕組み：計算を「位置」に沿って分解する</a></li>
+<li><a href="#d2-23">2.3 なぜ並列化できないことが問題なのか</a></li>
+<li><a href="#d2-24">2.4 注意はすでにあった — ただし「脇役」として</a></li>
+</ul>
+</li>
+<li><a href="#d2-3-2cnn">3. §2：CNN で並列化を試みた先行研究 — 速いが「遠いと手間がかかる」</a><ul>
+<li><a href="#d2-31-cnn">3.1 CNN 系モデルの共通の目標</a></li>
+<li><a href="#d2-32">3.2 経路長：遠い位置を結ぶのに必要な演算数</a></li>
+<li><a href="#d2-33">3.3 代償と対抗策：解像度の低下とマルチヘッド注意</a></li>
+</ul>
+</li>
+<li><a href="#d2-4-2">4. 自己注意は「既存の部品」だった（§2 後半）</a></li>
+<li><a href="#d2-5">5. 今日の読みの核心：「初めて」の意味 — 新規性は構成の決断</a></li>
+<li><a href="#d2-6">6. 今日のまとめ</a></li>
+<li><a href="#d2-_2">理解度チェック</a><ul>
+<li><a href="#d2-_3">解答・解説</a></li>
+</ul>
+</li>
+<li><a href="#d2-_4">根拠にした章</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div><h1 id="d2-attention-is-all-you-need-day-2">Attention Is All You Need Day 2：問題設定と背景 — なぜ「逐次」を捨てるのか</h1>
+<p>論文：Attention Is All You Need（Vaswani et al., Google Brain / Google Research / University of Toronto）
+arXiv:1706.03762（v7）
+位置づけ：本流（重要カテゴリー）・5日構成の2日目
+公式リポジトリ：https://github.com/tensorflow/tensor2tensor</p>
+<p><img alt="説明画像" src="images/day2-problem-background.svg" /></p>
+<h2 id="d2-_1">今日の問い</h2>
+<p>Day 1 では、Transformer の全体像を掴みました。「再帰も畳み込みも捨てて、注意だけで作る」という設計の決断です。では、なぜ 2017 年の最先端だった RNN を捨てる必要があったのか。そして、同じ問題に CNN で挑んだ先行研究は、どこで躓いたのか。今日は §1（Introduction）と §2（Background）を精読し、Transformer が生まれた「問題設定」を掘り下げます。結論を先に言えば、<strong>RNN の問題は精度ではなく「速く学習できないこと」であり、CNN は速くても「遠い位置同士を結ぶのに手間がかかること」だった</strong>——Transformer は、この2つの欠点を同時に解消する設計として生まれました。</p>
+<h2 id="d2-1">1. 前日からのつながり</h2>
+<p>Day 1 のまとめを一行で振り返ると、「Transformer は注意機構のみに基づく系列変換モデルで、WMT 2014 英独 28.4 BLEU・英仏 41.8 BLEU を、8台の P100 GPU でわずか 12 時間の学習で達成した」でした。今日は、その主張の出発点である §1 と §2 を読みます。§1 は「何が問題だったのか」、§2 は「誰がどう挑み、どこまで行けたのか」を整理する節です。</p>
+<h2 id="d2-2-1rnn">2. §1：RNN は最先端だった — だが「逐次」という足かせがあった</h2>
+<h3 id="d2-21-rnn">2.1 出発点：RNN の地位</h3>
+<p>§1 は、まず当時の常識を確認するところから始まります。「回帰型ニューラルネットワーク、とりわけ長短期記憶（LSTM）[13]とゲート付き回帰型（GRU）[7]ニューラルネットワークは、言語モデリングや機械翻訳といった系列モデリングと変換の問題において、最先端のアプローチとして確固たる地位を築いてきた」（§1）。つまり、Transformer の提案は「弱いベースラインを倒した」という話ではありません。<strong>最先端の座にあった RNN を、正面から置き換えようとする提案</strong>です。この構図を押さえておくと、論文の主張の強さが分かります。</p>
+<h3 id="d2-22">2.2 逐次性の仕組み：計算を「位置」に沿って分解する</h3>
+<p>RNN の制約の核心は、計算の分解の仕方にあります。「回帰モデルは通常、計算を入力系列と出力系列のシンボル位置に沿って分解する（factor computation）。位置を計算時間のステップに対応づけ、位置 $t$ の入力と前の隠れ状態 $h_{t-1}$ の関数として、隠れ状態の系列 $h_t$ を生成する」（§1）。</p>
+<p>これを具体的に言い換えると、こうなります。文が $n$ 語からなる場合、RNN は $h_1$ を計算してからでないと $h_2$ を計算できず、$h_2$ がなければ $h_3$ を計算できない。<strong>位置 $t$ の計算は、位置 $t-1$ の計算が終わるのを待たなければならない。</strong>計算の順序が、文の語順に縛られているのです。</p>
+<p>ここで重要なのは、これが「実装の都合」ではなく「モデルの定義そのもの」だという点です。$h_t$ の定義に $h_{t-1}$ が入っている以上、どれだけ速いハードウェアを用意しても、$h_1 \to h_2 \to \cdots \to h_n$ という依存の鎖を断ち切ることはできません。GPU は「同じ計算を大量に並列にこなす」ことが得意なハードウェアですが、RNN の計算は「次が前の結果を待つ」形をしているため、GPU の並列計算能力を活かしきれないのです。</p>
+<h3 id="d2-23">2.3 なぜ並列化できないことが問題なのか</h3>
+<p>§1 は、この逐次性がもたらす問題を2つの側面から述べています。</p>
+<p><strong>第一に、訓練例の「内部」での並列化ができないこと。</strong>「この本質的に逐次的な性質により、訓練例の内部での並列化が妨げられるが、これは系列長が長くなるほど重大になる。メモリの制約により、例をまたいだバッチ化が制限されるからである」（§1）。</p>
+<p>この一文には、2つの補い合う制約が詰まっています。訓練を速くするには、ふつう「1つの例の中の計算を並列化する」か、「複数の例をまとめてバッチ処理する」かのどちらかを使います。RNN では前者が逐次性で塞がれています。では後者（バッチ化）で補えばよいかというと、系列が長くなると1例あたりのメモリ使用量が増えるため、同時に処理できる例の数が制限されてしまう。<strong>系列が長いほど、2つの逃げ道が両方とも狭くなる。</strong>これが、§1 が「系列長が長くなるほど重大になる」と述べる理由です。機械翻訳では、長い文ほどこの問題が深刻になります。</p>
+<p><strong>第二に、効率化の工夫では根本が解決しないこと。</strong>「最近の研究では、因数分解のトリック [21] や条件付き計算 [32] により計算効率が大幅に改善され、後者についてはモデルの性能も改善された。しかし、逐次計算という根本的な制約は残ったままである」（§1）。</p>
+<p>ここで論文がしているのは、「既存の改善策を認めたうえで、それでも足りない」と言うことです。因数分解のトリックや条件付き計算は、1ステップあたりの計算を軽くしたり、必要な計算だけを選んだりする工夫です。しかし、$h_t$ が $h_{t-1}$ を待つという依存の鎖そのものは残ります。<strong>1ステップをいくら速くしても、ステップ数が $n$ 個直列に並ぶ構造は変わらない。</strong>だからこそ、論文は「逐次計算そのものをやめる」という、一段と思い切った方向へ進むのです。</p>
+<h3 id="d2-24">2.4 注意はすでにあった — ただし「脇役」として</h3>
+<p>§1 の後半は、注意機構の当時の位置づけを整理します。「注意機構は、様々なタスクにおける優れた系列モデリングと変換モデルの不可欠な一部となっており、入力系列や出力系列内での距離にかかわらず依存関係をモデル化することを可能にする [2, 19]。しかし、ごく少数の場合 [27] を除いて、このような注意機構は回帰ネットワークと組み合わせて用いられる」（§1）。</p>
+<p>ここが、今日の読みの要点の1つです。注意機構は 2017 年時点で既に「距離によらず依存関係をモデル化できる」部品として認められていました。翻訳で言えば、文の冒頭の単語と文末の単語の関係を、距離に関係なく直接結びつけられる。RNN が苦手としていた「遠い位置同士の関係」を、注意は得意としていたのです。にもかかわらず、注意は RNN の「補助」として使われるのが普通でした。デコーダが次に何を出すかを決めるときに、エンコーダのどこを見るかを注意が決める——そういう使い方です。</p>
+<p><strong>論文の問いは、ここから生まれます。「注意は RNN の補助ではなく、主役になれないのか」。</strong>注意が距離によらない依存関係を扱えるなら、逐次計算を担っていた RNN そのものを、注意で置き換えられるのではないか。§1 の結びの一文が、この問いへの答えの予告になります。「本研究では、回帰を排し、代わりに注意機構のみに依拠して入力と出力の間の大域的な依存関係（global dependencies）を引き出すモデルアーキテクチャ、Transformer を提案する。Transformer は大幅な並列化を可能にし、8基の P100 GPU でわずか 12 時間の訓練で、翻訳品質における新たな最先端に到達できる」（§1）。</p>
+<h2 id="d2-3-2cnn">3. §2：CNN で並列化を試みた先行研究 — 速いが「遠いと手間がかかる」</h2>
+<h3 id="d2-31-cnn">3.1 CNN 系モデルの共通の目標</h3>
+<p>§2 は、RNN の逐次性を回避しようとしたもう1つの流れを整理します。「逐次計算を減らすという目標は、Extended Neural GPU [16]、ByteNet [18]、ConvS2S [9] の基礎にもなっている。これらはすべて畳み込みニューラルネットワークを基本的な構成要素として用い、すべての入出力位置について隠れ表現を並列に計算する」（§2）。</p>
+<p>CNN は、位置ごとの計算が互いに独立なため、すべての位置を同時に計算できます。RNN の「$h_{t-1}$ を待つ」という鎖がありません。つまり、<strong>並列化の問題だけを見れば、CNN は既に解決していた</strong>のです。では、なぜ Transformer が必要だったのか。答えは、並列化の次に来る問題、「遠い位置同士をどう結ぶか」にあります。</p>
+<h3 id="d2-32">3.2 経路長：遠い位置を結ぶのに必要な演算数</h3>
+<p>§2 の核心は、次の比較です。「これらのモデルでは、任意の2つの入出力位置からの信号を関連づけるのに必要な演算の数が、位置間の距離とともに増大する。ConvS2S では線形に、ByteNet では対数的に増大する。このため、離れた位置間の依存関係を学習することがより困難になる [12]。Transformer では、これは定数回の演算に削減される」（§2）。</p>
+<p>これを図で考えてみましょう。文の1語目と 100 語目の関係を学習したいとします。</p>
+<ul>
+<li><strong>ConvS2S（線形）</strong>：畳み込みは近くの位置同士しか直接結べません。1層で結べるのはカーネル幅の範囲だけなので、100 語離れた2語を結ぶには、層を何段も重ねて少しずつ「伝言」していく必要があります。必要な演算数は距離に比例して増えます。</li>
+<li><strong>ByteNet（対数）</strong>：畳み込みの間隔を広げる（dilated convolution のような）工夫で、距離に対する増加を対数に抑えています。ConvS2S よりはましですが、それでも距離が伸びれば必要な演算は増えます。</li>
+<li><strong>Transformer（定数）</strong>：自己注意では、すべての位置同士が直接結ばれます。1語目と 100 語目の関係も、1語目と 2 語目の関係も、同じ1回の注意計算で扱えます。距離に関係なく、必要な演算数は変わりません。</li>
+</ul>
+<p>この「任意の2位置を結ぶのに必要な演算数」を、論文は §4 で「最大経路長（maximum path length）」と呼び、Table 1 で定量化します（Day 1 で見た通り、自己注意は $O(1)$、再帰は $O(n)$、畳み込みは $O(\log_k(n))$）。Day 5 で §4 を再読するときに、この §2 の議論が Table 1 の読み方そのものになっていることが分かります。</p>
+<h3 id="d2-33">3.3 代償と対抗策：解像度の低下とマルチヘッド注意</h3>
+<p>ただし、§2 は Transformer の利点を無条件に褒めるのではなく、代償も正直に述べています。「ただし、注意で重み付けされた位置を平均化することによる実効的な解像度の低下という代償を伴う。この効果は、第3.2節で述べる Multi-Head Attention によって相殺する」（§2）。</p>
+<p>自己注意では、ある位置の表現は、他のすべての位置の表現の「重み付き平均」として作られます。平均を取るということは、個々の位置の情報が混ざって薄まるということです。たとえば、100 語の文で1つの位置が他の 99 位置から情報を集めると、1語ごとの細かい違いが平均の中に埋もれてしまう。これが「実効的な解像度の低下」です。</p>
+<p>対抗策が、Day 3 で詳しく見るマルチヘッド注意（§3.2）です。注意を $h=8$ 個のヘッドに分け、それぞれが異なる表現部分空間に注意を向けることで、「平均化で薄まる」問題を補います。1つのヘッドが平均化で失う情報を、別のヘッドが別の角度から拾う。<strong>§2 のこの一文は、Day 3 の §3.2 の設計判断の「理由」を先に述べている</strong>のです。Day 3 では、この対抗策が数式としてどう実現されているかを確認します。</p>
+<h2 id="d2-4-2">4. 自己注意は「既存の部品」だった（§2 後半）</h2>
+<p>§2 の後半は、自己注意そのものの来歴を整理します。「自己注意（self-attention）は、自己内注意（intra-attention）と呼ばれることもあり、系列の表現を計算するために、単一の系列の異なる位置同士を関連づける注意機構である。自己注意は、読解、抽象型要約、テキスト含意、タスクに依存しない文表現の学習を含む様々なタスクで成功裏に用いられてきた [4, 27, 28, 22]」（§2）。</p>
+<p>つまり、自己注意という部品自体は、この論文の発明ではありません。読解や要約といったタスクで、すでに実績のある部品でした。さらに §2 は、関連するもう1つの流れにも触れています。「エンドツーエンドのメモリネットワーク（end-to-end memory networks）は、系列に沿った回帰の代わりに回帰的な注意機構に基づいており、平易な言語の質問応答と言語モデリングのタスクで良い性能を示すことが分かっている [34]」（§2）。メモリネットワークも、「回帰の代わりに注意を使う」という方向の先行研究でした。ただし、そこでは注意機構自体が「回帰的（recurrent）」な形で使われており、系列に沿った逐次性が完全には排されていませんでした。</p>
+<p>そして §2 は、論文の新規性を1文で宣言します。「しかし我々の知る限り、Transformer は、系列に沿った RNN や畳み込みを用いることなく、入力と出力の表現を計算するのに完全に自己注意に依拠する、初めての変換モデルである」（§2）。</p>
+<p>ここでいう「変換モデル（transduction model）」とは、入力系列を出力系列へ変換するモデル、つまり翻訳のような系列変換タスクのモデルです。自己注意は読解や要約で使われていたが、<strong>系列変換のモデル全体を自己注意だけで作ったものはなかった</strong>——それが Transformer の「初めて」です。</p>
+<h2 id="d2-5">5. 今日の読みの核心：「初めて」の意味 — 新規性は構成の決断</h2>
+<p>§1 と §2 を合わせて読むと、この論文の新規性の所在がはっきりします。</p>
+<table>
+<thead>
+<tr>
+<th>要素</th>
+<th>新しいか</th>
+<th>§1・§2 の記述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>注意機構そのもの</td>
+<td>既存</td>
+<td>距離によらない依存関係のモデリングが可能で、様々なタスクで不可欠な一部になっていた（§1）</td>
+</tr>
+<tr>
+<td>自己注意（intra-attention）</td>
+<td>既存</td>
+<td>読解・要約・含意・文表現学習で成功裏に使われていた（§2）</td>
+</tr>
+<tr>
+<td>CNN による並列化</td>
+<td>既存</td>
+<td>Extended Neural GPU・ByteNet・ConvS2S が並列に隠れ表現を計算していた（§2）</td>
+</tr>
+<tr>
+<td><strong>自己注意だけで変換モデルを作る構成</strong></td>
+<td><strong>新しい</strong></td>
+<td>系列に沿った RNN や畳み込みを用いず、完全に自己注意に依拠する初めての変換モデル（§2）</td>
+</tr>
+</tbody>
+</table>
+<p>つまり、Transformer の新規性は「新しい部品の発明」ではなく、<strong>既存の部品を唯一の構成要素に据えるという設計の決断</strong>にあります。Day 1 でも同じことを述べましたが、§1・§2 を精読すると、その決断が「RNN の逐次性」と「CNN の経路長」という2つの具体的な欠点に対する、筋の通った回答になっていることが分かります。</p>
+<ul>
+<li>RNN の欠点（逐次性 → 並列化できない）に対しては、自己注意の「全位置を並列に計算できる」性質が答えになる。</li>
+<li>CNN の欠点（経路長が距離とともに増える）に対しては、自己注意の「任意の2位置を定数回の演算で結べる」性質が答えになる。</li>
+</ul>
+<p>2つの欠点を同時に解消する部品が、たまたま同じ「自己注意」だった。だからこそ、論文は「注意だけ」でモデルを作るという決断に踏み切れたのです。この読み方は、Day 3 の §3（手法の詳細）を読むときの土台になります。§3 の各要素（マルチヘッド注意、位置エンコーディング、マスク付きデコーダ自己注意）は、すべてここで挙がった問題への具体的な回答として読むことができます。</p>
+<h2 id="d2-6">6. 今日のまとめ</h2>
+<ul>
+<li>RNN（LSTM・GRU）は系列モデリングと変換の最先端だったが、計算をシンボル位置に沿って分解するため、$h_t$ は $h_{t-1}$ を待たなければならず、訓練例の内部での並列化ができない。系列が長くなるほど、メモリ制約で例をまたいだバッチ化も制限され、問題は深刻になる（§1）</li>
+<li>因数分解のトリックや条件付き計算で効率は改善されたが、逐次計算という根本的な制約は残った（§1）</li>
+<li>注意機構は距離によらず依存関係をモデル化できたが、ごく少数の例外を除き、RNN と組み合わせて使われるのが普通だった（§1）</li>
+<li>CNN 系の先行研究（Extended Neural GPU・ByteNet・ConvS2S）は全位置を並列に計算できたが、任意の2位置を結ぶ演算数が距離とともに増大した（ConvS2S は線形、ByteNet は対数）。Transformer では定数回に削減される（§2）</li>
+<li>ただし、注意で重み付けされた位置を平均化することによる実効的な解像度の低下という代償があり、マルチヘッド注意（§3.2）で相殺する（§2）</li>
+<li>自己注意（intra-attention）は読解・要約・含意・文表現学習で実績のある既存の部品だった。エンドツーエンドメモリネットワークも回帰的な注意機構を用いていた（§2）</li>
+<li>Transformer は、系列に沿った RNN や畳み込みを用いず、完全に自己注意に依拠する初めての変換モデルである（§2）。新規性は部品の発明ではなく、構成の決断</li>
+</ul>
+<p>明日（Day 3）は §3 を精読し、手法の詳細（注意の数式、3つの使い方、位置エンコーディング）を見ます。あわせて implementation.md の初版を作ります。</p>
+<h2 id="d2-_2">理解度チェック</h2>
+<p>Q1. §1 の記述と一致するものはどれですか？
+- (a) RNN は、計算を入力と出力の系列のシンボル位置に沿って分解し、位置 $t$ の隠れ状態 $h_t$ を前の隠れ状態 $h_{t-1}$ と位置 $t$ の入力の関数として生成するため、訓練例の内部での並列化が本質的に妨げられる
+- (b) RNN は、すべての位置の隠れ状態を並列に計算できるため、訓練例の内部での並列化には問題がない
+- (c) RNN の逐次性は、系列が短い場合にのみ問題になり、長い系列ではメモリ制約が緩和されるため問題にならない
+- (d) 因数分解のトリックと条件付き計算により、RNN の逐次計算という根本的な制約は完全に解消された</p>
+<p>Q2. §2 の CNN 系先行研究に関する記述として、正しいものはどれですか？
+- (a) Extended Neural GPU・ByteNet・ConvS2S は、すべての入出力位置について隠れ表現を並列に計算するが、任意の2位置を関連づけるのに必要な演算数は位置間の距離とともに増大する（ConvS2S は線形、ByteNet は対数）
+- (b) ConvS2S では、任意の2位置を関連づけるのに必要な演算数は距離によらず定数である
+- (c) ByteNet では、任意の2位置を関連づけるのに必要な演算数は距離とともに線形に増大し、ConvS2S では対数的に増大する
+- (d) CNN 系モデルは並列化できないため、RNN と同じ逐次性の問題を抱えている</p>
+<p>Q3. §2 の自己注意と Transformer の新規性に関する記述として、正しいものはどれですか？
+- (a) 自己注意はこの論文で初めて提案された全く新しい機構であり、それまでどのタスクでも使われたことがなかった
+- (b) 自己注意は読解・抽象型要約・テキスト含意・文表現学習などで既に成功裏に使われていたが、Transformer は、系列に沿った RNN や畳み込みを用いず、完全に自己注意に依拠する初めての変換モデルである
+- (c) Transformer は、自己注意と RNN を組み合わせた初めての変換モデルである
+- (d) エンドツーエンドメモリネットワークは、系列に沿った回帰を完全に排した自己注意のみの変換モデルであり、Transformer はその改良版である</p>
+<h3 id="d2-_3">解答・解説</h3>
+<ul>
+<li>Q1: (a)。§1 の通り、RNN は位置を計算時間のステップに対応づけ、$h_t$ を $h_{t-1}$ と位置 $t$ の入力の関数として生成するため、この本質的に逐次的な性質が訓練例の内部での並列化を妨げます。系列が長くなるほど重大になり、メモリ制約が例をまたいだバッチ化を制限します。(d) は逆で、因数分解のトリックや条件付き計算で効率は改善されたものの「逐次計算という根本的な制約は残った」と述べられています。</li>
+<li>Q2: (a)。§2 の通り、Extended Neural GPU・ByteNet・ConvS2S はすべての入出力位置について隠れ表現を並列に計算しますが、任意の2位置の信号を関連づけるのに必要な演算数は位置間の距離とともに増大し、ConvS2S では線形、ByteNet では対数です。(c) は線形と対数が入れ替わっていて誤りです。</li>
+<li>Q3: (b)。§2 の通り、自己注意は読解・要約・含意・文表現学習などで既に使われていた既存の部品です。Transformer の新規性は、系列に沿った RNN や畳み込みを用いず、完全に自己注意に依拠する初めての変換モデルである点にあります。(d) のメモリネットワークは「回帰的な注意機構」に基づくもので、系列に沿った回帰を完全に排したものではありません。</li>
+</ul>
+<h2 id="d2-_4">根拠にした章</h2>
+<ul>
+<li><a href="fulltext/01-introduction.html">§1 Introduction</a> — RNN（LSTM・GRU）の最先端としての地位、計算の位置沿いの分解と逐次性、訓練例内部の並列化の制約、メモリ制約によるバッチ化の制限、因数分解のトリックと条件付き計算、注意機構の位置づけ、Transformer の提案と 8台の P100 GPU で 12 時間</li>
+<li><a href="fulltext/02-background.html">§2 Background</a> — Extended Neural GPU・ByteNet・ConvS2S の並列計算と経路長の問題（ConvS2S は線形、ByteNet は対数）、Transformer での定数回への削減、実効的な解像度の低下とマルチヘッド注意による相殺、自己注意（intra-attention）の定義と先行利用、エンドツーエンドメモリネットワーク、「完全に自己注意に依拠する初めての変換モデル」</li>
+</ul></article></section><section class="panel hidden" id="day3"><article><div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#d3-attention-is-all-you-need-day-3-transformer">Attention Is All You Need Day 3：手法の詳細 — 注意の数式と Transformer の中身</a><ul>
+<li><a href="#d3-_1">今日の問い</a></li>
+<li><a href="#d3-1">1. 前日からのつながり</a></li>
+<li><a href="#d3-2-3">2. 全体の骨格：エンコーダ・デコーダ構造と自己回帰性（§3）</a><ul>
+<li><a href="#d3-21">2.1 骨格は従来通り、部品が新しい</a></li>
+<li><a href="#d3-22-6231">2.2 エンコーダ：6層の同一層、2つのサブ層（§3.1）</a></li>
+<li><a href="#d3-23-6331">2.3 デコーダ：6層、第3のサブ層、そしてマスキング（§3.1）</a></li>
+</ul>
+</li>
+<li><a href="#d3-3-32321">3. 注意の数式：スケール付きドット積注意（§3.2〜§3.2.1）</a><ul>
+<li><a href="#d3-31-32">3.1 注意関数の定義（§3.2）</a></li>
+<li><a href="#d3-32-1mathrmattentionqkvmathrmsoftmaxfracqktsqrtd_kv321">3.2 式（1）：$\mathrm{Attention}(Q,K,V)=\mathrm{softmax}(\frac{QK^{T}}{\sqrt{d_{k}}})V$（§3.2.1）</a></li>
+<li><a href="#d3-33-frac1sqrtd_k-321">3.3 なぜ $\frac{1}{\sqrt{d_{k}}}$ で割るのか（§3.2.1）</a></li>
+</ul>
+</li>
+<li><a href="#d3-4-day-2-322">4. マルチヘッド注意：Day 2 の宿題への回答（§3.2.2）</a><ul>
+<li><a href="#d3-41-8322">4.1 仕組み：8個のヘッドに分けて並列に注意する（§3.2.2）</a></li>
+<li><a href="#d3-42-day-2-322">4.2 なぜマルチヘッドなのか：Day 2 の「解像度の低下」への回答（§3.2.2）</a></li>
+<li><a href="#d3-43-322">4.3 計算コストは単一ヘッドと同程度（§3.2.2）</a></li>
+</ul>
+</li>
+<li><a href="#d3-5-3323">5. 注意の3つの使い方（§3.2.3）</a></li>
+<li><a href="#d3-6-33">6. 位置ごとのフィードフォワードネットワーク（§3.3）</a></li>
+<li><a href="#d3-7-34">7. 埋め込みとソフトマックス（§3.4）</a></li>
+<li><a href="#d3-8-35">8. 位置エンコーディング：順序をどう取り戻すか（§3.5）</a><ul>
+<li><a href="#d3-81-35">8.1 なぜ位置エンコーディングが必要なのか（§3.5）</a></li>
+<li><a href="#d3-82-35">8.2 正弦・余弦関数による位置エンコーディング（§3.5）</a></li>
+<li><a href="#d3-83-35">8.3 学習された位置埋め込みとの比較（§3.5）</a></li>
+</ul>
+</li>
+<li><a href="#d3-9-31">9. 今日の読みの核心：3種類の部品と1つの次元</a></li>
+<li><a href="#d3-10">10. 今日のまとめ</a></li>
+<li><a href="#d3-_2">理解度チェック</a><ul>
+<li><a href="#d3-_3">解答・解説</a></li>
+</ul>
+</li>
+<li><a href="#d3-_4">根拠にした章</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div><h1 id="d3-attention-is-all-you-need-day-3-transformer">Attention Is All You Need Day 3：手法の詳細 — 注意の数式と Transformer の中身</h1>
+<p>論文：Attention Is All You Need（Vaswani et al., Google Brain / Google Research / University of Toronto）
+arXiv:1706.03762（v7）
+位置づけ：本流（重要カテゴリー）・5日構成の3日目
+公式リポジトリ：https://github.com/tensorflow/tensor2tensor</p>
+<p><img alt="説明画像" src="images/day3-method.svg" /></p>
+<h2 id="d3-_1">今日の問い</h2>
+<p>Day 2 では、Transformer が生まれた理由を見ました。RNN の逐次性と、CNN の経路長の長さ——2つの欠点を同時に解消する部品として、自己注意が選ばれたのでした。今日は §3（Model Architecture）を精読し、その「注意だけで作る」モデルが、具体的にどういう部品で、どういう数式でできているのかを掘り下げます。結論を先に言えば、<strong>Transformer は「注意・フィードフォワード・位置エンコーディング」という3種類の部品だけでできており、しかもその全体を $d_{\text{model}}=512$ という1つの次元で貫いている</strong>——この単純さこそが、後の BERT や GPT へそのまま受け継がれた理由です。</p>
+<h2 id="d3-1">1. 前日からのつながり</h2>
+<p>Day 2 のまとめを一行で振り返ると、「RNN の問題は精度ではなく速く学習できないことであり、CNN は速くても遠い位置同士を結ぶのに手間がかかることだった——Transformer は、この2つの欠点を同時に解消する設計として生まれた」でした。Day 2 の最後に、§2 が残した宿題が1つありました。注意で重み付けされた位置を平均化することによる「実効的な解像度の低下」という代償があり、それをマルチヘッド注意（§3.2）で相殺する、という一文です。今日は、そのマルチヘッド注意をはじめとする §3 の各要素が、Day 2 で挙がった問題への具体的な回答になっていることを確認しながら読みます。</p>
+<h2 id="d3-2-3">2. 全体の骨格：エンコーダ・デコーダ構造と自己回帰性（§3）</h2>
+<h3 id="d3-21">2.1 骨格は従来通り、部品が新しい</h3>
+<p>§3 は、まず全体の骨格を確認します。「最も競争力のあるニューラル系列変換モデルのほとんどは、エンコーダ・デコーダ構造を持つ。ここでエンコーダは、シンボル表現の入力系列 $(x_{1},...,x_{n})$ を連続表現の系列 $\mathbf{z}=(z_{1},...,z_{n})$ に写像する。$\mathbf{z}$ が与えられると、デコーダは次にシンボルの出力系列 $(y_{1},...,y_{m})$ を一度に1要素ずつ生成する。各ステップにおいてモデルは自己回帰的（auto-regressive）であり、次を生成する際に、既に生成されたシンボルを追加の入力として消費する」（§3）。</p>
+<p>ここで押さえたいのは、Transformer が骨格そのものを変えたわけではない、という点です。入力を連続表現に写像するエンコーダと、出力系列を1要素ずつ生成するデコーダ、そして自己回帰性——この枠組みは従来の系列変換モデルと同じです。新しいのは、<strong>この骨格の中身を「積み重ねられた自己注意と位置ごとの全結合層」で作った</strong>ことです。「Transformer はこの全体的なアーキテクチャに従い、エンコーダとデコーダの両方に、積み重ねられた自己注意（stacked self-attention）と位置ごとの全結合層（point-wise, fully connected layers）を用いる。これらは図1の左半分と右半分にそれぞれ示されている」（§3）。図1の左半分がエンコーダ、右半分がデコーダです（図1の切り抜きは fulltext の §3 にあります）。</p>
+<p>つまり、Transformer の革新は「骨格の置き換え」ではなく「骨格の中身の置き換え」です。RNN が担っていた「系列を順に読む」役割を自己注意が、RNN の隠れ状態の更新をフィードフォワードネットワークが引き継ぐ。Day 2 で見た「構成の決断」が、ここで具体的な部品の形を取ります。</p>
+<h3 id="d3-22-6231">2.2 エンコーダ：6層の同一層、2つのサブ層（§3.1）</h3>
+<p>エンコーダの構造は、次のように述べられています。「エンコーダは、$N=6$ 層の同一の層の積み重ねから構成される。各層は2つのサブ層を持つ。1つ目はマルチヘッド自己注意機構であり、2つ目はシンプルな位置ごとの全結合フィードフォワードネットワークである。我々は2つのサブ層のそれぞれの周りに残差接続（residual connection）を用い、その後に層正規化（layer normalization）を行う。すなわち、各サブ層の出力は $\mathrm{LayerNorm}(x+\mathrm{Sublayer}(x))$ であり、ここで $\mathrm{Sublayer}(x)$ はそのサブ層自身が実装する関数である。これらの残差接続を容易にするために、モデル内のすべてのサブ層は、埋め込み層と同様に、次元 $d_{\text{model}}=512$ の出力を生成する」（§3.1）。</p>
+<p>この一節には、Transformer を実装するうえでの重要な決断が3つ詰まっています。</p>
+<p><strong>第一に、「同一の層を6回積み重ねる」という設計です。</strong>6層はそれぞれ異なるパラメータを持ちますが、構造は同一です。深さを「層の種類を増やす」のではなく「同じ層を繰り返す」ことで作る。この単純さが、モデルを理解しやすくし、後の拡張（層を増やす・減らす）を容易にしています。BERT ではこの層数が12（BASE）や24（LARGE）になり、基本構造はそのままに深さだけが変わりました。</p>
+<p><strong>第二に、残差接続と層正規化の組み合わせです。</strong>各サブ層の出力は $\mathrm{LayerNorm}(x+\mathrm{Sublayer}(x))$ という形です。入力 $x$ をサブ層の出力に足し戻す（残差接続）ことで、勾配が深い層まで流れやすくなり、6層の積み重ねでも学習が安定します。残差接続は ResNet 由来の部品で、ここでも「既存の部品の組み合わせ」という論文の姿勢が表れています。</p>
+<p><strong>第三に、すべての次元を $d_{\text{model}}=512$ に統一していることです。</strong>「これらの残差接続を容易にするために、モデル内のすべてのサブ層は、埋め込み層と同様に、次元 $d_{\text{model}}=512$ の出力を生成する」（§3.1）。残差接続では $x$ と $\mathrm{Sublayer}(x)$ を足し合わせるため、両者の次元が一致している必要があります。すべてのサブ層の出力を512次元に統一することで、この足し算が常に可能になります。<strong>$d_{\text{model}}=512$ は、Transformer 全体を貫く「共通の太さ」です。</strong>この統一が、後の §3.2.2（マルチヘッド注意）や §3.3（FFN）の設計にも効いてきます。</p>
+<h3 id="d3-23-6331">2.3 デコーダ：6層、第3のサブ層、そしてマスキング（§3.1）</h3>
+<p>デコーダも、基本的にはエンコーダと同じ構造です。「デコーダもまた、$N=6$ 層の同一の層の積み重ねから構成される。エンコーダの各層の2つのサブ層に加えて、デコーダは第3のサブ層を挿入する。これはエンコーダスタックの出力に対するマルチヘッド注意を行う。エンコーダと同様に、我々は各サブ層の周りに残差接続を用い、その後に層正規化を行う」（§3.1）。</p>
+<p>デコーダの層は、エンコーダの2つのサブ層（自己注意＋FFN）に加えて、<strong>エンコーダの出力に対するマルチヘッド注意</strong>という第3のサブ層を持ちます。これが、デコーダが入力系列の情報を取り込む窓口です（§3.2.3 で詳述）。</p>
+<p>そして、デコーダにはもう1つ、自己回帰性を守るための重要な細工があります。「また、デコーダスタックの自己注意サブ層を変更し、位置がそれより後の位置に注意を向けることを防ぐ。このマスキングは、出力埋め込みが1位置だけオフセットされていることと組み合わさることで、位置 $i$ の予測が、$i$ より小さい位置における既知の出力にのみ依存することを保証する」（§3.1）。</p>
+<p>これを具体的に言い換えると、こうなります。翻訳で「私は猫が好きです」を生成しているとします。3語目「が」を予測するとき、デコーダは1語目「私」と2語目「猫」は見てよいのですが、4語目以降（まだ生成していない未来）を見てはいけません。もし未来が見えてしまえば、モデルは「答えをカンニング」して学習することになり、実際に1語ずつ生成する推論時には使えない情報を頼りにしてしまいます。<strong>マスキングは、学習時に「未来を見ない」ことを強制する仕組みです。</strong>出力埋め込みを1位置ずらして入力する（つまり、位置 $i$ の予測の入力は位置 $i-1$ までの出力）と組み合わせることで、位置 $i$ の予測が $i$ より前の出力にのみ依存することが保証されます。</p>
+<p>骨格の数値をまとめると、次の表の通りです（§3.1）。</p>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>エンコーダの層数 $N$</td>
+<td>6（同一の層の積み重ね）</td>
+</tr>
+<tr>
+<td>デコーダの層数 $N$</td>
+<td>6（同一の層の積み重ね）</td>
+</tr>
+<tr>
+<td>モデル次元 $d_{\text{model}}$</td>
+<td>512（すべてのサブ層と埋め込み層の出力次元）</td>
+</tr>
+<tr>
+<td>エンコーダの各層</td>
+<td>（1）マルチヘッド自己注意、（2）位置ごとのフィードフォワードネットワーク</td>
+</tr>
+<tr>
+<td>デコーダの各層</td>
+<td>上記2つに加え、（3）エンコーダ出力に対するマルチヘッド注意</td>
+</tr>
+<tr>
+<td>各サブ層の周り</td>
+<td>残差接続＋層正規化。出力は $\mathrm{LayerNorm}(x+\mathrm{Sublayer}(x))$</td>
+</tr>
+<tr>
+<td>デコーダ自己注意</td>
+<td>後続位置へのマスキング付き（自己回帰性の維持）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="d3-3-32321">3. 注意の数式：スケール付きドット積注意（§3.2〜§3.2.1）</h2>
+<h3 id="d3-31-32">3.1 注意関数の定義（§3.2）</h3>
+<p>§3.2 は、注意関数そのものを定義します。「注意関数（attention function）は、クエリとキー・バリューペアの集合を出力に写像するものとして記述できる。ここでクエリ、キー、バリュー、出力はすべてベクトルである。出力はバリューの重み付き和として計算され、各バリューに割り当てられる重みは、クエリと対応するキーとの適合性関数（compatibility function）によって計算される」（§3.2）。</p>
+<p>この定義を、図書館のたとえで言い換えてみましょう。クエリ（query）は「調べたいこと」、キー（key）は「本のタイトル」、バリュー（value）は「本の中身」です。調べたいこと（クエリ）と各本のタイトル（キー）の適合度を比べ、適合度の高い本ほど大きな重みで中身（バリュー）を取り出す。出力は、取り出した中身の重み付き和です。<strong>注意とは、「何を調べたいか」に応じて「どこから情報を取り出すか」を動的に決める仕組み</strong>です。RNN が「前の隠れ状態をそのまま引き継ぐ」のに対し、注意は「必要な情報を、その都度選び直す」ことができます。</p>
+<h3 id="d3-32-1mathrmattentionqkvmathrmsoftmaxfracqktsqrtd_kv321">3.2 式（1）：$\mathrm{Attention}(Q,K,V)=\mathrm{softmax}(\frac{QK^{T}}{\sqrt{d_{k}}})V$（§3.2.1）</h3>
+<p>Transformer の注意は「スケール付きドット積注意（Scaled Dot-Product Attention）」と呼ばれます。「入力は次元 $d_{k}$ のクエリとキー、次元 $d_{v}$ のバリューからなる。我々はクエリとすべてのキーとのドット積を計算し、それぞれを $\sqrt{d_{k}}$ で割り、ソフトマックス関数を適用してバリューに対する重みを得る」（§3.2.1）。</p>
+<p>実際には、クエリの集合を行列 $Q$ に、キーとバリューを行列 $K$・$V$ にまとめて、一度に計算します。出力の行列は次の式で与えられます（§3.2.1、式(1)）。</p>
+<p>$$\mathrm{Attention}(Q,K,V)=\mathrm{softmax}(\frac{QK^{T}}{\sqrt{d_{k}}})V \tag{1}$$</p>
+<p>この式を、計算の流れに沿って読むと、次の4ステップになります。</p>
+<ol>
+<li><strong>$QK^{T}$：適合度の計算。</strong>クエリとすべてのキーの内積（ドット積）を計算します。内積が大きいほど、クエリとキーが「似ている」＝適合度が高いことを意味します。行列積で一度に計算できるため、GPU の得意な計算です。</li>
+<li><strong>$/\sqrt{d_{k}}$：スケーリング。</strong>内積を $\sqrt{d_{k}}$ で割ります。これが「スケール付き」の由来で、次節で理由を詳しく見ます。</li>
+<li><strong>$\mathrm{softmax}$：重みへの変換。</strong>スケールされた内積をソフトマックスに通し、合計が1になる重み（注意重み）に変換します。</li>
+<li><strong>$\times V$：重み付き和。</strong>重みをバリューに掛けて合計し、出力を得ます。</li>
+</ol>
+<h3 id="d3-33-frac1sqrtd_k-321">3.3 なぜ $\frac{1}{\sqrt{d_{k}}}$ で割るのか（§3.2.1）</h3>
+<p>このスケーリングは、式(1)の中で最も「なぜ？」と思われる部分です。論文は、その理由を次のように説明しています。「最もよく用いられる2つの注意関数は、加算型注意（additive attention）とドット積（乗算型）注意である。ドット積注意は、$\frac{1}{\sqrt{d_{k}}}$ というスケーリング係数を除けば我々のアルゴリズムと同一である。加算型注意は、単一の隠れ層を持つフィードフォワードネットワークを用いて適合性関数を計算する。理論的な計算量は両者で類似しているが、ドット積注意は、高度に最適化された行列乗算コードを用いて実装できるため、実際にははるかに高速で、空間効率も良い」（§3.2.1）。</p>
+<p>つまり、適合性関数の候補は2つありました。1つは、クエリとキーをフィードフォワードネットワークに通して適合度を計算する加算型注意。もう1つは、クエリとキーの内積をそのまま適合度にするドット積注意です。理論的な計算量は似ていますが、ドット積注意は行列乗算だけで実装できるため、実際にははるかに高速でメモリ効率も良い。<strong>論文は、速さと効率を理由にドット積注意を選びました。</strong></p>
+<p>しかし、ドット積注意には問題があります。「$d_{k}$ が小さい値の場合、2つの機構の性能は似ているが、$d_{k}$ が大きい値の場合、加算型注意はスケーリングなしのドット積注意を上回る。我々は、$d_{k}$ が大きい値の場合、ドット積が大きくなり、ソフトマックス関数が勾配が極めて小さい領域へ押し込まれるのではないかと推測する（脚注1：ドット積が大きくなる理由を示すために、$q$ と $k$ の各成分が平均 $0$、分散 $1$ の独立な確率変数であると仮定する。すると、それらのドット積 $q\cdot k=\sum_{i=1}^{d_{k}}q_{i}k_{i}$ は平均 $0$、分散 $d_{k}$ を持つ）。この効果を相殺するために、我々はドット積を $\frac{1}{\sqrt{d_{k}}}$ でスケールする」（§3.2.1）。</p>
+<p>脚注1の議論を、もう少し丁寧に追ってみましょう。クエリ $q$ とキー $k$ の各成分が、平均0・分散1の独立な確率変数だとします。内積 $q\cdot k$ は $d_{k}$ 個の積 $q_i k_i$ の和です。各積の平均は0、分散は1なので、和の平均は0、分散は $d_{k}$ になります。つまり、<strong>内積の大きさ（標準偏差）は $\sqrt{d_{k}}$ に比例して大きくなる</strong>のです。$d_{k}=64$ なら標準偏差は8程度。内積の値が大きくなると、ソフトマックスの入力の差が大きくなり、ソフトマックスは「1つの要素だけが1に近く、他はほぼ0」という極端な分布になります。そうなると、ソフトマックスの勾配は極めて小さくなり（飽和）、学習が進まなくなります。<strong>$\frac{1}{\sqrt{d_{k}}}$ で割るのは、内積の分散を1に戻し、ソフトマックスを勾配の流れる領域に留めるための調整です。</strong></p>
+<p>この「$\sqrt{d_{k}}$ で割る」という一見ささいな工夫が、Transformer を学習可能にする鍵の1つです。加算型注意では、フィードフォワードネットワークが適合度を計算するため、この問題は起きにくいのですが、ドット積注意ではスケーリングが不可欠です。論文は、ドット積注意の速さを活かすために、スケーリングで弱点を補ったのです。</p>
+<h2 id="d3-4-day-2-322">4. マルチヘッド注意：Day 2 の宿題への回答（§3.2.2）</h2>
+<h3 id="d3-41-8322">4.1 仕組み：8個のヘッドに分けて並列に注意する（§3.2.2）</h3>
+<p>§3.2.2 は、Transformer の代名詞ともいえるマルチヘッド注意を導入します。「$d_{\text{model}}$ 次元のキー、バリュー、クエリを用いて単一の注意関数を行う代わりに、クエリ、キー、バリューを、異なる学習された線形射影を用いて $h$ 回線形に射影し、それぞれ $d_{k}$、$d_{k}$、$d_{v}$ 次元にすることが有益であることが分かった。これらの射影されたクエリ、キー、バリューの各版に対して、我々は次に注意関数を並列に行い、$d_{v}$ 次元の出力値を得る。これらを連結し、再び射影することで、図2に示すように最終的な値が得られる」（§3.2.2）。</p>
+<p>数式で書くと、次の通りです（§3.2.2）。</p>
+<p>$$\mathrm{MultiHead}(Q,K,V)=\mathrm{Concat}(\mathrm{head_{1}},...,\mathrm{head_{h}})W^{O}$$</p>
+<p>$$\text{where}~\mathrm{head_{i}}=\mathrm{Attention}(QW^{Q}<em>{i},KW^{K}</em>{i},VW^{V}_{i})$$</p>
+<p>各ヘッドは、$Q$・$K$・$V$ をそれぞれ異なる学習された射影行列 $W^{Q}<em>{i}$・$W^{K}</em>{i}$・$W^{V}<em>{i}$ で低次元に射影してから、式(1)の注意を行います。$h$ 個のヘッドの出力を連結し、さらに $W^{O}$ で射影して最終的な出力とします。射影行列の次元は、$W^{Q}</em>{i}\in\mathbb{R}^{d_{\text{model}}\times d_{k}}$、$W^{K}<em>{i}\in\mathbb{R}^{d</em>{\text{model}}\times d_{k}}$、$W^{V}<em>{i}\in\mathbb{R}^{d</em>{\text{model}}\times d_{v}}$、$W^{O}\in\mathbb{R}^{hd_{v}\times d_{\text{model}}}$ です（§3.2.2）。</p>
+<p>本研究では $h=8$ のヘッドを使い、それぞれ $d_{k}=d_{v}=d_{\text{model}}/h=64$ とします（§3.2.2）。512次元のクエリ・キー・バリューを、8個のヘッドに分けて、それぞれ64次元で注意を計算する。8個の64次元の出力を連結すれば512次元に戻り、$W^{O}$ で射影して最終出力とします。</p>
+<h3 id="d3-42-day-2-322">4.2 なぜマルチヘッドなのか：Day 2 の「解像度の低下」への回答（§3.2.2）</h3>
+<p>マルチヘッド注意の目的は、次のように述べられています。「マルチヘッド注意により、モデルは異なる位置における異なる表現部分空間からの情報に同時に参加できるようになる。単一の注意ヘッドでは、平均化がこれを妨げる」（§3.2.2）。</p>
+<p>ここで、Day 2 の §2 の一文を思い出してください。「ただし、注意で重み付けされた位置を平均化することによる実効的な解像度の低下という代償を伴う。この効果は、第3.2節で述べる Multi-Head Attention によって相殺する」（§2）。<strong>§3.2.2 は、§2 で予告された「相殺」の具体的な仕組みです。</strong></p>
+<p>単一の注意ヘッドでは、ある位置の表現は、他のすべての位置の表現の重み付き平均として作られます。平均を取ると、個々の位置の情報が混ざって薄まります。たとえば、文の主語と動詞の関係を見たいときと、形容詞と名詞の関係を見たいときでは、注目すべき位置が異なります。1つのヘッドで両方を見ようとすると、重みが分散して、どちらの関係もぼやけてしまいます。</p>
+<p>マルチヘッド注意では、8個のヘッドがそれぞれ異なる射影（異なる「見方」）で注意を計算します。ヘッド1は主語と動詞の関係を、ヘッド2は形容詞と名詞の関係を、ヘッド3は時制の情報を……というように、<strong>各ヘッドが異なる表現部分空間に注意を向ける</strong>ことができます。1つのヘッドが平均化で失う情報を、別のヘッドが別の角度から拾う。これが、マルチヘッド注意が「解像度の低下」を相殺する仕組みです。付録の Attention Visualizations（Figure 3〜5）では、実際に各ヘッドが異なる振る舞い（たとえば、あるヘッドは「its」から「law」へ強く注意を向けるなど）を示すことが可視化されています。Day 5 で詳しく見ます。</p>
+<h3 id="d3-43-322">4.3 計算コストは単一ヘッドと同程度（§3.2.2）</h3>
+<p>マルチヘッド注意を8個も並列に動かすと、計算コストが8倍になりそうに思えます。しかし、論文はこう述べています。「各ヘッドの次元が削減されているため、総計算コストは、完全な次元の単一ヘッド注意と類似している」（§3.2.2）。</p>
+<p>これは、次元の計算で確認できます。単一ヘッドで512次元の注意を行う場合、$QK^{T}$ の計算コストは $O(n^{2}\cdot 512)$ です（$n$ は系列長）。マルチヘッドでは、各ヘッドが64次元で注意を行うため、1ヘッドあたり $O(n^{2}\cdot 64)$、8ヘッドで $O(n^{2}\cdot 512)$ となり、合計は同じです。射影の計算も、$W^{Q}<em>{i}$ などが $512\times 64$ の行列を8個分で、合計 $512\times 512$ と同じ量です。<strong>ヘッドを増やしても、各ヘッドを細くすることで、総計算コストは変わらない。</strong>これが、マルチヘッド注意が「タダで」表現力を増やせる理由です。$d</em>{k}=d_{v}=d_{\text{model}}/h=64$ という設定は、まさにこの計算コストの釣り合いを保つための選び方です。</p>
+<h2 id="d3-5-3323">5. 注意の3つの使い方（§3.2.3）</h2>
+<p>Transformer は、マルチヘッド注意を3つの異なる方法で使います（§3.2.3）。同じ部品（マルチヘッド注意）を、Q・K・V の出所を変えることで3通りに使い分けるのが、この節の要点です。</p>
+<table>
+<thead>
+<tr>
+<th>使い方</th>
+<th>クエリの出所</th>
+<th>キー・値の出所</th>
+<th>役割</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>エンコーダ・デコーダ注意</td>
+<td>前のデコーダ層</td>
+<td>エンコーダの出力</td>
+<td>デコーダの各位置が、入力系列の全位置を参照する</td>
+</tr>
+<tr>
+<td>エンコーダの自己注意</td>
+<td>前のエンコーダ層の出力</td>
+<td>同じく前のエンコーダ層の出力</td>
+<td>エンコーダの各位置が、入力系列の全位置を参照する</td>
+</tr>
+<tr>
+<td>デコーダの自己注意（マスク付き）</td>
+<td>デコーダの当該位置まで</td>
+<td>同じくデコーダの当該位置まで</td>
+<td>生成済みの出力だけを参照し、未来を見ない</td>
+</tr>
+</tbody>
+</table>
+<p>それぞれを、もう少し詳しく見ます。</p>
+<p><strong>エンコーダ・デコーダ注意。</strong>「『エンコーダ・デコーダ注意』層では、クエリは前のデコーダ層から来て、メモリのキーとバリューはエンコーダの出力から来る。これにより、デコーダのすべての位置が入力系列のすべての位置に注意を向けることができる。これは[38, 2, 9]のような系列対系列モデルにおける典型的なエンコーダ・デコーダ注意機構を模倣するものである」（§3.2.3）。これは、従来の系列変換モデル（seq2seq）の注意機構と同じ役割です。翻訳で言えば、「今訳そうとしている出力側の単語（クエリ）が、入力文のどの単語（キー・バリュー）を参照すべきか」を決める部分です。従来のモデルにもあった部品で、Transformer ではマルチヘッド注意で実現されています。</p>
+<p><strong>エンコーダの自己注意。</strong>「エンコーダは自己注意層を含む。自己注意層では、キー、バリュー、クエリのすべてが同じ場所から来る。この場合、エンコーダにおける前の層の出力である。エンコーダの各位置は、エンコーダの前の層のすべての位置に注意を向けることができる」（§3.2.3）。ここが、RNN の置き換えの核心です。RNN では、ある位置の表現は「前の位置の隠れ状態」を引き継いで作られました。自己注意では、ある位置の表現は「系列のすべての位置の表現」を重み付き平均して作られます。<strong>「前から順に引き継ぐ」のではなく、「全体から選び直す」。</strong>これが、並列化（全位置を同時に計算できる）と、定数の経路長（任意の2位置を1回の注意で結べる）の両方を実現する仕組みです。Day 2 で見た §2 の議論が、ここで具体的な部品として現れています。</p>
+<p><strong>デコーダの自己注意（マスク付き）。</strong>「同様に、デコーダにおける自己注意層により、デコーダの各位置は、その位置を含めそれまでのデコーダのすべての位置に注意を向けることができる。自己回帰性を保つために、デコーダにおける左向きの情報の流れを防ぐ必要がある。我々はこれを、スケール付きドット積注意の内部で、違法な接続に対応するソフトマックスの入力のすべての値をマスクアウトする（$-\infty$ に設定する）ことで実装する。図2を参照」（§3.2.3）。</p>
+<p>マスキングの実装方法も、ここで明らかにされています。未来の位置への接続に対応するソフトマックスの入力を $-\infty$ に設定する。$-\infty$ をソフトマックスに通すと、その重みは0になります。つまり、<strong>未来の位置への注意重みを、計算の段階で0にしてしまう</strong>のです。マスクは「注意を向けない」ことを、重みのレベルで保証します。これが、§3.1 で述べた「位置 $i$ の予測が $i$ より小さい位置の出力にのみ依存する」ことの具体的な実装です。</p>
+<h2 id="d3-6-33">6. 位置ごとのフィードフォワードネットワーク（§3.3）</h2>
+<p>注意サブ層に加えて、エンコーダとデコーダの各層は、全結合フィードフォワードネットワーク（FFN）を含みます。「注意サブ層に加えて、エンコーダとデコーダの各層は全結合フィードフォワードネットワークを含み、これは各位置に別々に、かつ同一に適用される。これは間にReLU活性化関数を挟んだ2つの線形変換からなる」（§3.3）。</p>
+<p>$$\mathrm{FFN}(x)=\max(0,xW_{1}+b_{1})W_{2}+b_{2} \tag{2}$$</p>
+<p>「線形変換は異なる位置にわたって同じである一方で、層ごとに異なるパラメータを用いる。これを別の言い方で述べると、カーネルサイズ1の2つの畳み込みである。入力と出力の次元は $d_{\text{model}}=512$ であり、内側の層の次元は $d_{ff}=2048$ である」（§3.3）。</p>
+<p>FFN の役割を考えてみましょう。注意サブ層は「位置の間で情報を混ぜる」役割を果たします。一方、FFN は「各位置の表現を、その位置だけで変換する」役割です。注意が「位置間のやり取り」なら、FFN は「位置ごとの処理」です。2つのサブ層が交互に現れることで、モデルは「混ぜる→変換する→混ぜる→変換する」を繰り返し、表現を段階的に洗練させていきます。</p>
+<p>FFN の数値も、設計の意図が読み取れます。入力と出力は $d_{\text{model}}=512$ で、内側の層は $d_{ff}=2048$ と、4倍に広げてから元に戻す形です。512次元では表現しきれない複雑な変換を、一度2048次元に広げて行い、512次元に戻す。<strong>「広げて→変換して→戻す」という、フィードフォワードネットワークの典型的な形</strong>です。また、「カーネルサイズ1の2つの畳み込み」との言い換えは、FFN が畳み込みの一種としても見られることを示しています。ただし、カーネルサイズ1の畳み込みは、位置の間で情報を混ぜない（各位置を独立に処理する）ため、Transformer の「畳み込みを排する」という主張と矛盾しません。FFN は「位置ごとの処理」であり、位置間の情報のやり取りは注意だけが担うのです。</p>
+<h2 id="d3-7-34">7. 埋め込みとソフトマックス（§3.4）</h2>
+<p>§3.4 は、モデルの入口と出口を扱います。「他の系列変換モデルと同様に、我々は学習された埋め込みを用いて入力トークンと出力トークンを次元 $d_{\text{model}}$ のベクトルに変換する。また、通常の学習された線形変換とソフトマックス関数を用いて、デコーダ出力を予測される次のトークンの確率に変換する。我々のモデルでは、[30]と同様に、2つの埋め込み層とソフトマックス前の線形変換の間で、同じ重み行列を共有する。埋め込み層では、それらの重みに $\sqrt{d_{\text{model}}}$ を掛ける」（§3.4）。</p>
+<p>ここには、2つの工夫があります。</p>
+<p><strong>第一に、重み行列の共有です。</strong>入力の埋め込み層、出力の埋め込み層、そしてデコーダ出力を次トークンの確率に変換する線形変換（出力層）の3つが、同じ重み行列を共有します。入力トークンをベクトルに変換する行列と、ベクトルをトークンの確率に戻す行列が同じものを使う。パラメータ数を減らす効果があり、入力と出力の表現を一致させる効果もあります。BERT でも同じ重み共有（tied embeddings）が使われており、Transformer から受け継がれた設計です。</p>
+<p><strong>第二に、埋め込みに $\sqrt{d_{\text{model}}}$ を掛けることです。</strong>埋め込みの重みは、学習の初期には小さな値で初期化されることが多く、そのままだと位置エンコーディング（次節）に対して埋め込みの寄与が小さくなりすぎます。$\sqrt{d_{\text{model}}}$ を掛けることで、埋め込みの大きさを位置エンコーディングと釣り合う程度に調整します。$d_{\text{model}}=512$ の場合、$\sqrt{512}\approx 22.6$ 倍です。この調整がないと、位置エンコーディングが埋め込みの情報を「かき消して」しまう恐れがあります。</p>
+<h2 id="d3-8-35">8. 位置エンコーディング：順序をどう取り戻すか（§3.5）</h2>
+<h3 id="d3-81-35">8.1 なぜ位置エンコーディングが必要なのか（§3.5）</h3>
+<p>Transformer には、再帰も畳み込みもありません。自己注意は、すべての位置を同時に見ますが、位置の「順序」そのものは知りません。クエリとキーの内積は、位置の順序によらず、内容の類似度だけで決まります。つまり、<strong>自己注意だけでは「猫が私を好き」と「私が猫を好き」を区別できない</strong>のです。順序の情報がなければ、翻訳は成り立ちません。</p>
+<p>そこで、位置の情報を入力に「注入」します。「我々のモデルは回帰も畳み込みも含まないため、モデルが系列の順序を利用できるようにするためには、系列中のトークンの相対的あるいは絶対的な位置に関する何らかの情報を注入しなければならない。この目的のため、我々はエンコーダスタックとデコーダスタックの下部にある入力埋め込みに『位置エンコーディング』（positional encodings）を加える。位置エンコーディングは、埋め込みと同じ次元 $d_{\text{model}}$ を持ち、そのため両者を合計できる。位置エンコーディングには、学習されたものと固定されたもの[9]など、多くの選択肢がある」（§3.5）。</p>
+<p>位置エンコーディングは、埋め込みと同じ512次元のベクトルで、入力埋め込みに足し算されます。足し算で済むのは、両者が同じ次元だからです（ここでも $d_{\text{model}}=512$ の統一が効いています）。位置エンコーディングは、エンコーダとデコーダの「スタックの下部」、つまり最初の層の入力にだけ加えられます。一度加えられた位置情報は、その後の層の注意や FFN を通じて、表現の中に引き継がれていきます。</p>
+<h3 id="d3-82-35">8.2 正弦・余弦関数による位置エンコーディング（§3.5）</h3>
+<p>本研究では、異なる周波数の正弦（sine）と余弦（cosine）関数を使います（§3.5）。</p>
+<p>$$PE_{(pos,2i)}=\sin(pos/10000^{2i/d_{\text{model}}})$$</p>
+<p>$$PE_{(pos,2i+1)}=\cos(pos/10000^{2i/d_{\text{model}}})$$</p>
+<p>ここで $pos$ は位置、$i$ は次元です。「すなわち、位置エンコーディングの各次元は正弦波（sinusoid）に対応する。波長は $2\pi$ から $10000\cdot 2\pi$ までの等比数列をなす。我々はこの関数を選んだ。なぜなら、任意の固定したオフセット $k$ に対して、$PE_{pos+k}$ が $PE_{pos}$ の線形関数として表せるため、モデルが相対位置によって注意することを容易に学べるだろうと仮説を立てたからである」（§3.5）。</p>
+<p>この式を、もう少し具体的に読んでみましょう。位置エンコーディングは512次元のベクトルで、次元 $2i$ が $\sin$、次元 $2i+1$ が $\cos$ です。$i=0$ の次元（最も速い波）は、波長 $2\pi$ の正弦波で、位置が1進むごとに大きく変化します。$i$ が大きくなるにつれて波長は長くなり、$i=255$ の次元（最も遅い波）は、波長 $10000\cdot 2\pi$ の正弦波で、位置が大きく進んでもゆっくりとしか変化しません。<strong>速い波と遅い波を組み合わせることで、位置を一意に表す「指紋」のようなベクトルができます。</strong>時計の秒針・分針・時針の組み合わせで時刻を表すのと、似た考え方です。</p>
+<p>そして、この正弦波の選び方には、もう1つ重要な性質があります。三角関数の加法定理により、$PE_{pos+k}$（位置 $pos+k$ のエンコーディング）は、$PE_{pos}$ の線形関数として表せます。つまり、<strong>「$k$ だけ離れた位置」という相対的な関係が、線形変換で表せる</strong>のです。モデルが「3つ先の単語に注意する」という相対位置の関係を学ぶとき、線形変換で済むため、学習が容易になる。これが、正弦波を選んだ理由です。論文は「仮説を立てた」と述べており、理論的な保証ではなく、設計の直観として提示しています。</p>
+<h3 id="d3-83-35">8.3 学習された位置埋め込みとの比較（§3.5）</h3>
+<p>論文は、学習された位置埋め込みを使う代替案も実験しています。「我々は代わりに学習された位置埋め込み[9]を用いることも実験し、2つの版がほぼ同一の結果を生むことを発見した（Table 3の行(E)を参照）。正弦波の版を選んだのは、訓練中に遭遇したものより長い系列長へ外挿できる可能性があるためである」（§3.5）。</p>
+<p>Table 3 の行(E)では、ベースモデル（PPL 4.92、BLEU 25.8）に対し、学習された位置埋め込みでは PPL 4.92、BLEU 25.7 とほぼ同一の結果になっています（§6.2）。つまり、<strong>位置エンコーディングを「学習するか」「固定するか」は、翻訳の精度にはほとんど影響しません。</strong>それでも正弦波版が選ばれたのは、訓練時より長い系列への外挿ができる「可能性」があるためです。学習された位置埋め込みは、訓練で見た長さまでの位置しか学べませんが、正弦波は式で定義されているため、訓練時より長い系列にもそのまま使えます。精度は同じでも、将来への備えとして正弦波が選ばれたのです。</p>
+<p>なお、この選択は、後の BERT では変わります。BERT は学習された位置埋め込みを使い、系列長は最大512トークンに固定されました。Transformer の正弦波が「外挿の可能性」を重視した選択だったのに対し、BERT は「固定長で十分」という判断をした。同じ Transformer の流れを汲みながら、位置の扱いが変わっている点も、Day 5 の総括で振り返ります。</p>
+<h2 id="d3-9-31">9. 今日の読みの核心：3種類の部品と1つの次元</h2>
+<p>§3 を通して読むと、Transformer の設計の単純さが際立ちます。部品は、大きく分けて3種類しかありません。</p>
+<table>
+<thead>
+<tr>
+<th>部品</th>
+<th>役割</th>
+<th>数式・数値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>マルチヘッド注意（§3.2）</td>
+<td>位置の間で情報を混ぜる</td>
+<td>式(1)：$\mathrm{Attention}(Q,K,V)=\mathrm{softmax}(\frac{QK^{T}}{\sqrt{d_{k}}})V$、$h=8$、$d_{k}=d_{v}=64$</td>
+</tr>
+<tr>
+<td>位置ごとの FFN（§3.3）</td>
+<td>各位置の表現を変換する</td>
+<td>式(2)：$\mathrm{FFN}(x)=\max(0,xW_{1}+b_{1})W_{2}+b_{2}$、$d_{ff}=2048$</td>
+</tr>
+<tr>
+<td>位置エンコーディング（§3.5）</td>
+<td>順序の情報を注入する</td>
+<td>$PE_{(pos,2i)}=\sin(pos/10000^{2i/d_{\text{model}}})$、$PE_{(pos,2i+1)}=\cos(pos/10000^{2i/d_{\text{model}}})$</td>
+</tr>
+</tbody>
+</table>
+<p>そして、これらの部品はすべて $d_{\text{model}}=512$ という1つの次元で貫かれています。埋め込みも、注意の入出力も、FFN の入出力も、位置エンコーディングも、すべて512次元です。残差接続が常に成立し、部品の組み合わせが単純になります。<strong>「注意・FFN・位置エンコーディング」の3種類の部品と、「$d_{\text{model}}=512$」という1つの次元。</strong>この単純さが、Transformer を理解しやすくし、BERT や GPT へそのまま受け継がれる土台になりました。</p>
+<p>また、Day 2 の問題設定との対応も、はっきりしました。</p>
+<ul>
+<li>RNN の逐次性（並列化できない）への回答：自己注意は全位置を並列に計算できる（§3.2.3 のエンコーダ自己注意）</li>
+<li>CNN の経路長（遠い位置を結ぶのに手間がかかる）への回答：自己注意は任意の2位置を1回の注意で結べる（§3.2.3）</li>
+<li>注意の平均化による解像度の低下への回答：マルチヘッド注意で、異なる表現部分空間に同時に注意を向ける（§3.2.2）</li>
+<li>順序の情報の欠如への回答：位置エンコーディングで、順序を入力に注入する（§3.5）</li>
+</ul>
+<p>§3 の各要素は、すべて Day 2 で挙がった問題への具体的な回答になっています。明日（Day 4）は §5・§6 を精読し、学習のレシピと実験結果（Table 2・3・4 の数値、41.0／41.8 の食い違い）を深掘りします。</p>
+<h2 id="d3-10">10. 今日のまとめ</h2>
+<ul>
+<li>Transformer はエンコーダ・デコーダ構造で、デコーダは自己回帰的に1要素ずつ生成する。骨格は従来通りで、中身を「積み重ねられた自己注意と位置ごとの全結合層」で作ったのが新しい（§3）</li>
+<li>エンコーダは $N=6$ 層の同一層の積み重ねで、各層はマルチヘッド自己注意＋位置ごとの FFN の2サブ層。各サブ層の周りに残差接続＋層正規化（$\mathrm{LayerNorm}(x+\mathrm{Sublayer}(x))$）があり、すべてのサブ層と埋め込みの出力次元は $d_{\text{model}}=512$（§3.1）</li>
+<li>デコーダも $N=6$ 層で、エンコーダ出力へのマルチヘッド注意を第3サブ層として追加。デコーダの自己注意は後続位置へのマスキング付きで、出力埋め込みの1位置オフセットと組み合わせて、位置 $i$ の予測が $i$ より前の出力にのみ依存する（§3.1）</li>
+<li>注意関数は、クエリとキー・バリューペアの集合を出力に写像するもの。出力はバリューの重み付き和で、重みはクエリとキーの適合性関数で決まる（§3.2）</li>
+<li>スケール付きドット積注意（式(1)）：$\mathrm{Attention}(Q,K,V)=\mathrm{softmax}(\frac{QK^{T}}{\sqrt{d_{k}}})V$。ドット積注意は行列乗算で高速・省メモリだが、$d_{k}$ が大きいと内積が大きくなりソフトマックスの勾配が極小になるため、$\frac{1}{\sqrt{d_{k}}}$ でスケールする（脚注1：$q\cdot k$ の分散は $d_{k}$）（§3.2.1）</li>
+<li>マルチヘッド注意：Q・K・V を $h=8$ 回、異なる学習された線形射影で $d_{k}=d_{v}=64$ に射影し、並列に注意を行って連結・再射影する。異なる表現部分空間への同時参加が可能になり、単一ヘッドの平均化による解像度の低下を相殺する。各ヘッドの次元が小さいため総計算コストは単一ヘッドと同程度（§3.2.2）</li>
+<li>注意の3つの使い方：エンコーダ・デコーダ注意（Q はデコーダ、K・V はエンコーダ出力）、エンコーダ自己注意（Q・K・V すべて前のエンコーダ層の出力）、デコーダ自己注意（マスク付きで、未来の位置への接続をソフトマックスの入力で $-\infty$ に設定）（§3.2.3）</li>
+<li>位置ごとの FFN（式(2)）：$\mathrm{FFN}(x)=\max(0,xW_{1}+b_{1})W_{2}+b_{2}$。位置ごとに同一だが層ごとにパラメータが異なる。カーネルサイズ1の畳み込み2層と等価。$d_{\text{model}}=512$、$d_{ff}=2048$（§3.3）</li>
+<li>埋め込み：2つの埋め込み層とソフトマックス前の線形変換で重み行列を共有。埋め込み層では重みに $\sqrt{d_{\text{model}}}$ を掛ける（§3.4）</li>
+<li>位置エンコーディング：正弦・余弦関数（$PE_{(pos,2i)}=\sin(pos/10000^{2i/d_{\text{model}}})$、$PE_{(pos,2i+1)}=\cos(pos/10000^{2i/d_{\text{model}}})$）。波長は $2\pi$ から $10000\cdot 2\pi$ までの等比数列。固定オフセット $k$ に対し $PE_{pos+k}$ は $PE_{pos}$ の線形関数になるため、相対位置への注意を学びやすい。学習された位置埋め込みとはほぼ同一の結果（Table 3 行(E)）だが、訓練時より長い系列への外挿を期待して正弦波版を採用（§3.5）</li>
+</ul>
+<h2 id="d3-_2">理解度チェック</h2>
+<p>Q1. §3.1 のエンコーダとデコーダの構造に関する記述として、正しいものはどれですか？
+- (a) エンコーダは $N=6$ 層の同一の層の積み重ねで、各層はマルチヘッド自己注意と位置ごとのフィードフォワードネットワークの2つのサブ層を持ち、各サブ層の周りに残差接続と層正規化がある。すべてのサブ層と埋め込み層の出力次元は $d_{\text{model}}=512$ である
+- (b) エンコーダは $N=12$ 層の積み重ねで、各層はマルチヘッド自己注意だけを持ち、フィードフォワードネットワークはない
+- (c) デコーダはエンコーダと同じ2つのサブ層だけを持ち、エンコーダの出力に対する注意は行わない
+- (d) デコーダの自己注意にはマスキングがなく、位置 $i$ の予測は $i$ より後の出力にも依存してよい</p>
+<p>Q2. §3.2.1 のスケール付きドット積注意に関する記述として、正しいものはどれですか？
+- (a) $\mathrm{Attention}(Q,K,V)=\mathrm{softmax}(\frac{QK^{T}}{\sqrt{d_{k}}})V$ であり、$\frac{1}{\sqrt{d_{k}}}$ でスケールするのは、$d_{k}$ が大きいとドット積が大きくなりソフトマックスの勾配が極めて小さい領域へ押し込まれるためである。脚注1によれば、$q$ と $k$ の成分が平均0・分散1の独立な確率変数なら、内積 $q\cdot k$ の分散は $d_{k}$ になる
+- (b) スケール係数は $\frac{1}{d_{k}}$ であり、ドット積を $d_{k}$ で割って正規化する
+- (c) ドット積注意は加算型注意より理論的な計算量が大きく、行列乗算では実装できないため、実際には低速である
+- (d) $d_{k}$ が小さい場合でも加算型注意はドット積注意を大きく上回り、スケーリングなしのドット積注意は $d_{k}$ が大きい場合に最も優れている</p>
+<p>Q3. §3.2.2 と §3.5 に関する記述として、正しいものはどれですか？
+- (a) マルチヘッド注意では $h=8$ のヘッドを使い、それぞれ $d_{k}=d_{v}=d_{\text{model}}/h=64$ とする。各ヘッドの次元が小さいため総計算コストは単一ヘッド注意と同程度であり、異なる表現部分空間からの情報に同時に参加できる。位置エンコーディングは正弦・余弦関数で、波長は $2\pi$ から $10000\cdot 2\pi$ までの等比数列をなし、学習された位置埋め込みとはほぼ同一の結果だが、訓練時より長い系列への外挿を期待して正弦波版が選ばれた
+- (b) マルチヘッド注意では $h=16$ のヘッドを使い、それぞれ $d_{k}=d_{v}=128$ とする。総計算コストは単一ヘッド注意の8倍になる
+- (c) 位置エンコーディングは学習された埋め込みしか使えず、正弦波版は精度が大きく劣るため採用されなかった
+- (d) マルチヘッド注意の目的は計算コストの削減だけであり、単一ヘッドの平均化による解像度の低下とは関係がない</p>
+<h3 id="d3-_3">解答・解説</h3>
+<ul>
+<li>Q1: (a)。§3.1 の通り、エンコーダは $N=6$ 層の同一の層の積み重ねで、各層はマルチヘッド自己注意と位置ごとのフィードフォワードネットワークの2つのサブ層を持ち、各サブ層の周りに残差接続と層正規化（$\mathrm{LayerNorm}(x+\mathrm{Sublayer}(x))$）があります。すべてのサブ層と埋め込み層の出力次元は $d_{\text{model}}=512$ です。デコーダは $N=6$ 層で、エンコーダ出力へのマルチヘッド注意を第3のサブ層として追加し、デコーダの自己注意は後続位置へのマスキング付きです。(b) は層数と構成が誤り、(c) は第3サブ層がないとする誤り、(d) はマスキングがないとする誤りです。</li>
+<li>Q2: (a)。§3.2.1 の通り、式(1)は $\mathrm{Attention}(Q,K,V)=\mathrm{softmax}(\frac{QK^{T}}{\sqrt{d_{k}}})V$ です。$d_{k}$ が大きいとドット積が大きくなりソフトマックスの勾配が極めて小さい領域へ押し込まれるため、$\frac{1}{\sqrt{d_{k}}}$ でスケールします。脚注1では、$q$ と $k$ の成分が平均0・分散1の独立な確率変数なら、内積 $q\cdot k$ の分散は $d_{k}$ になると説明されています。(b) はスケール係数が誤り、(c) はドット積注意の速度と実装の記述が逆、(d) は $d_{k}$ が小さい場合の性能比較とスケーリングなしの評価が逆です。</li>
+<li>Q3: (a)。§3.2.2 の通り、$h=8$、$d_{k}=d_{v}=d_{\text{model}}/h=64$ で、各ヘッドの次元が小さいため総計算コストは単一ヘッド注意と同程度です。マルチヘッド注意により、異なる表現部分空間からの情報に同時に参加できます。§3.5 の通り、位置エンコーディングは正弦・余弦関数で、波長は $2\pi$ から $10000\cdot 2\pi$ までの等比数列をなし、学習された位置埋め込みとはほぼ同一の結果（Table 3 行(E)）ですが、訓練時より長い系列への外挿を期待して正弦波版が選ばれました。(b) はヘッド数・次元・計算コストが誤り、(c) は正弦波版の採用理由が逆、(d) はマルチヘッド注意の目的の記述が誤りです。</li>
+</ul>
+<h2 id="d3-_4">根拠にした章</h2>
+<ul>
+<li><a href="fulltext/03-model-architecture.html">§3 Model Architecture</a> — エンコーダ・デコーダ構造と自己回帰性、エンコーダ $N=6$・2サブ層・残差接続＋層正規化・$d_{\text{model}}=512$、デコーダ $N=6$・第3サブ層・マスキングと1位置オフセット、注意関数の定義、スケール付きドット積注意と式(1)、$\frac{1}{\sqrt{d_{k}}}$ の理由と脚注1の分散の議論、加算型注意との比較、マルチヘッド注意（$h=8$、$d_{k}=d_{v}=64$、計算コスト）、注意の3つの使い方、位置ごとの FFN と式(2)（$d_{ff}=2048$）、埋め込みの重み共有と $\sqrt{d_{\text{model}}}$ 倍、位置エンコーディングの正弦・余弦関数と相対位置への線形性、学習された位置埋め込みとの比較</li>
+<li><a href="fulltext/02-background.html">§2 Background</a> — 注意で重み付けされた位置を平均化することによる実効的な解像度の低下と、マルチヘッド注意（§3.2）による相殺の予告</li>
+<li><a href="fulltext/05-training.html">§5 Training</a> — 訓練データとバッチ化、ハードウェアと日程、Adam と学習率の式(3)、残差ドロップアウトとラベル平滑化（implementation.md 初版の出典）</li>
+<li><a href="fulltext/06-results.html">§6 Results</a> — Table 3 のベースモデルとビッグモデルの構成値（implementation.md 初版の出典）</li>
+</ul></article></section><section class="panel hidden" id="day4"><article><div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#d4-attention-is-all-you-need-day-4">Attention Is All You Need Day 4：実験の深掘り — 速く学習して、精度でも勝つ</a><ul>
+<li><a href="#d4-_1">今日の問い</a></li>
+<li><a href="#d4-1">1. 前日からのつながり</a></li>
+<li><a href="#d4-2-5">2. 訓練レシピ（§5）</a><ul>
+<li><a href="#d4-21-51">2.1 データとバッチ化（§5.1）</a></li>
+<li><a href="#d4-22-52">2.2 ハードウェアと日程（§5.2）</a></li>
+<li><a href="#d4-23-adam-53">2.3 最適化：Adam と学習率スケジュール（§5.3）</a></li>
+<li><a href="#d4-24-54">2.4 正則化（§5.4）</a></li>
+</ul>
+</li>
+<li><a href="#d4-3-61table-2">3. 機械翻訳の結果（§6.1、Table 2）</a><ul>
+<li><a href="#d4-31-20-bleu">3.1 英独：アンサンブルを2.0 BLEU以上上回る</a></li>
+<li><a href="#d4-32-418410">3.2 英仏：41.8と41.0の表記ゆれ</a></li>
+<li><a href="#d4-33">3.3 推論の工夫：チェックポイント平均化とビームサーチ</a></li>
+</ul>
+</li>
+<li><a href="#d4-4-63table-4">4. 構文解析への汎化（§6.3、Table 4）</a></li>
+<li><a href="#d4-5">5. 今日の読みの核心：効率と精度の両立</a></li>
+<li><a href="#d4-6">6. 今日のまとめ</a></li>
+<li><a href="#d4-_2">理解度チェック</a><ul>
+<li><a href="#d4-_3">解答・解説</a></li>
+</ul>
+</li>
+<li><a href="#d4-_4">根拠にした章</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div><h1 id="d4-attention-is-all-you-need-day-4">Attention Is All You Need Day 4：実験の深掘り — 速く学習して、精度でも勝つ</h1>
+<p>論文：Attention Is All You Need（Vaswani et al., Google Brain / Google Research / University of Toronto）
+arXiv:1706.03762（v7）
+位置づけ：本流（重要カテゴリー）・5日構成の4日目
+公式リポジトリ：https://github.com/tensorflow/tensor2tensor</p>
+<p><img alt="説明画像" src="images/day4-experiments.svg" /></p>
+<h2 id="d4-_1">今日の問い</h2>
+<p>Day 3 では、Transformer が「マルチヘッド注意・位置ごとの FFN・位置エンコーディング」という3種類の部品と、$d_{\text{model}}=512$ という1つの次元でできていることを見ました。今日は §5（Training）と §6.1・§6.3（Results）を精読し、その設計が実験で何を証明したのかを掘り下げます。結論を先に言えば、<strong>Transformer の実験結果の核心は「精度が高い」ことだけではなく、「単一モデルが、従来のアンサンブルを、ごく一部の訓練コストで上回った」こと</strong>にあります。Day 2 で見た「RNN は速く学習できない」という問題設定への回答が、ここで数値として示されます。</p>
+<h2 id="d4-1">1. 前日からのつながり</h2>
+<p>Day 3 のまとめは、「部品は3種類、次元は1つ」という設計の単純さでした。ただし、設計が単純でも、学習できなければ意味がありません。今日の §5 は、その単純な部品をどう学習させるかという「レシピ」であり、§6 は、そのレシピで焼き上がったモデルの成績表です。レシピと成績をセットで読むことで、「なぜこの結果が衝撃だったのか」が分かります。</p>
+<h2 id="d4-2-5">2. 訓練レシピ（§5）</h2>
+<h3 id="d4-21-51">2.1 データとバッチ化（§5.1）</h3>
+<p>訓練データは2つの機械翻訳タスクです（§5.1）。</p>
+<table>
+<thead>
+<tr>
+<th>タスク</th>
+<th>データ</th>
+<th>トークン化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WMT 2014 英独</td>
+<td>約450万文ペア</td>
+<td>バイトペアエンコーディング（BPE）、約37,000トークンの共有ソース・ターゲット語彙</td>
+</tr>
+<tr>
+<td>WMT 2014 英仏</td>
+<td>3,600万文</td>
+<td>32,000のワードピース語彙</td>
+</tr>
+</tbody>
+</table>
+<p>文ペアはおおよその系列長でバッチ化され、各訓練バッチは約25,000ソーストークン＋約25,000ターゲットトークンを含みます（§5.1）。「文の数」ではなく「トークン数」でバッチをそろえるのは、系列長のばらつきによる計算量の偏りを避ける工夫です。長い文ばかりのバッチと短い文ばかりのバッチでは、1ステップの計算量が大きく変わってしまいます。</p>
+<h3 id="d4-22-52">2.2 ハードウェアと日程（§5.2）</h3>
+<p>訓練は8基の NVIDIA P100 GPU を搭載した1台のマシンで行われました（§5.2）。</p>
+<table>
+<thead>
+<tr>
+<th>モデル</th>
+<th>1ステップ</th>
+<th>ステップ数</th>
+<th>訓練時間</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ベースモデル</td>
+<td>約0.4秒</td>
+<td>100,000</td>
+<td>12時間</td>
+</tr>
+<tr>
+<td>ビッグモデル</td>
+<td>1.0秒</td>
+<td>300,000</td>
+<td>3.5日</td>
+</tr>
+</tbody>
+</table>
+<p>ここが Day 2 の問題設定と直結します。RNN は系列を順に処理するため、GPU の並列計算を活かしきれません。自己注意は全位置を並列に計算できるため、8基の GPU を効率よく使えます。<strong>「12時間でベースモデルが学習できる」という日程そのものが、並列化の恩恵の証拠</strong>です。</p>
+<h3 id="d4-23-adam-53">2.3 最適化：Adam と学習率スケジュール（§5.3）</h3>
+<p>最適化手法は Adam（$\beta_{1}=0.9$、$\beta_{2}=0.98$、$\epsilon=10^{-9}$）です（§5.3）。$\beta_{2}=0.98$ は一般的なデフォルト値 0.999 ではない点に注意が必要です。</p>
+<p>学習率は式(3)に従って変化させます（§5.3）。</p>
+<p>$$lrate=d_{\text{model}}^{-0.5}\cdot\min({step_num}^{-0.5},{step_num}\cdot{warmup_steps}^{-1.5}) \tag{3}$$</p>
+<p>これは、最初の $warmup_steps=4000$ ステップで学習率を線形に増加させ、その後はステップ数の逆平方根に比例して減少させるスケジュールです。学習の序盤はパラメータがランダムに近い状態なので、小さな学習率から始めて徐々に上げる（ウォームアップ）ことで、学習の発散を防ぎます。ピークを過ぎたら、徐々に学習率を下げて細かい調整に入ります。<strong>この「上げてから下げる」スケジュールは、後の BERT や GPT の学習でも標準的な形として受け継がれました。</strong></p>
+<h3 id="d4-24-54">2.4 正則化（§5.4）</h3>
+<p>正則化は3種類と述べられていますが、§5.4 で具体的に説明されるのは次の2つです（3つ目は §6.3 で言及される注意ドロップアウトです）。</p>
+<p><strong>残差ドロップアウト。</strong>各サブ層の出力（サブ層入力に加算され正規化される前）と、エンコーダ・デコーダ両スタックでの埋め込み＋位置エンコーディングの和にドロップアウトを適用します。ベースモデルでは $P_{drop}=0.1$ です（§5.4）。</p>
+<p><strong>ラベル平滑化。</strong>$\epsilon_{ls}=0.1$ のラベル平滑化を用います。論文は「これは、モデルがより不確かになることを学ぶため、パープレキシティを悪化させるが、精度と BLEU スコアを改善する」と明記しています（§5.4）。正解に100%の確率を割り当てず、少しだけ他の選択肢にも確率を配ることで、モデルの過信を防ぎます。<strong>パープレキシティ（PPL）だけを見ると悪化して見えるのに、翻訳品質（BLEU）は上がる</strong>——この逆転は、Day 5 の Table 3 の読み方にも効いてきます。</p>
+<h2 id="d4-3-61table-2">3. 機械翻訳の結果（§6.1、Table 2）</h2>
+<h3 id="d4-31-20-bleu">3.1 英独：アンサンブルを2.0 BLEU以上上回る</h3>
+<p>Table 2 は、WMT 2014 英独・英仏の newstest2014 テストにおける BLEU と訓練コスト（FLOPs）の比較です（§6.1）。</p>
+<table>
+<thead>
+<tr>
+<th>モデル</th>
+<th>BLEU（英独）</th>
+<th>BLEU（英仏）</th>
+<th>訓練コスト（英独）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ByteNet</td>
+<td>23.75</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>GNMT + RL</td>
+<td>24.6</td>
+<td>39.92</td>
+<td>$2.3\cdot 10^{19}$</td>
+</tr>
+<tr>
+<td>ConvS2S</td>
+<td>25.16</td>
+<td>40.46</td>
+<td>$9.6\cdot 10^{18}$</td>
+</tr>
+<tr>
+<td>MoE</td>
+<td>26.03</td>
+<td>40.56</td>
+<td>$2.0\cdot 10^{19}$</td>
+</tr>
+<tr>
+<td>GNMT + RL Ensemble</td>
+<td>26.30</td>
+<td>41.16</td>
+<td>$1.8\cdot 10^{20}$</td>
+</tr>
+<tr>
+<td>ConvS2S Ensemble</td>
+<td>26.36</td>
+<td>41.29</td>
+<td>$7.7\cdot 10^{19}$</td>
+</tr>
+<tr>
+<td><strong>Transformer（base）</strong></td>
+<td><strong>27.3</strong></td>
+<td><strong>38.1</strong></td>
+<td>$3.3\cdot 10^{18}$</td>
+</tr>
+<tr>
+<td><strong>Transformer（big）</strong></td>
+<td><strong>28.4</strong></td>
+<td><strong>41.8</strong></td>
+<td>$2.3\cdot 10^{19}$</td>
+</tr>
+</tbody>
+</table>
+<p>英独では、ビッグモデルが「これまでに報告された最良のモデル（アンサンブルを含む）を2.0 BLEU以上上回り、新しい最先端の BLEU スコア28.4を確立した」と述べられています（§6.1）。従来最良のアンサンブル（ConvS2S Ensemble、26.36）との差は約2.0 BLEU です。訓練は8基の P100 GPU で3.5日間でした（§6.1）。</p>
+<p>さらに重要なのは、ベースモデルでも「競争力のあるモデルのいずれの訓練コストのごく一部で、以前に発表されたすべてのモデルとアンサンブルを上回る」ことです（§6.1）。ベースモデルの英独 BLEU は27.3で、従来最良アンサンブルの26.36を上回り、訓練コストは $3.3\cdot 10^{18}$ FLOPs——ConvS2S Ensemble の $7.7\cdot 10^{19}$ の約23分の1です。</p>
+<p><strong>ここが実験結果の核心です。</strong>アンサンブルは、複数のモデルを訓練して組み合わせることで精度を上げる手法ですが、訓練コストはモデルの数だけ膨らみます。Transformer は単一モデルでそのアンサンブルを上回り、しかも訓練コストはごく一部でした。「精度」と「効率」の両方で勝ったことが、Transformer がその後の標準になった理由です。</p>
+<h3 id="d4-32-418410">3.2 英仏：41.8と41.0の表記ゆれ</h3>
+<p>英仏では、ビッグモデルが Table 2 で41.8 BLEU を記録しています。しかし §6.1 の本文では「我々のビッグモデルは BLEU スコア41.0を達成し、以前の最先端モデルの訓練コストの1/4未満で、以前に発表されたすべての単一モデルを上回った」と述べられています。</p>
+<p><strong>41.8（Abstract・Table 2）と41.0（§6.1本文）の食い違いは、原論文自体の表記ゆれです。</strong>どちらが「正しい」かは論文内では決着しません。Day 1 の全文対訳でも、この点は確認メモとして記録しました。数値を引用するときは、出典（Table 2 か本文か）を明示するのが安全です。なお、英仏用ビッグモデルはドロップアウト率 $P_{drop}=0.1$（英独ビッグモデルの0.3ではなく）を用いています（§6.1）。データ量が大きい（3,600万文）ため、過学習の心配が小さく、ドロップアウトを弱めたものと読めます。</p>
+<p>また、ベースモデルの英仏 BLEU は38.1で、これは従来モデル（39.92〜41.29）を下回ります。<strong>ベースモデルが「すべてのモデルとアンサンブルを上回る」のは英独での話であり、英仏ではビッグモデルが必要です。</strong>論文の主張は、タスクごとに条件が違うことを押さえて読む必要があります。</p>
+<h3 id="d4-33">3.3 推論の工夫：チェックポイント平均化とビームサーチ</h3>
+<p>結果の数値には、推論時の工夫も含まれています（§6.1）。</p>
+<ul>
+<li>ベースモデル：10分間隔で書き出された最後の5チェックポイントを平均した単一モデル</li>
+<li>ビッグモデル：最後の20チェックポイントを平均</li>
+<li>ビームサーチ：ビームサイズ4、長さペナルティ $\alpha=0.6$（開発セットでの実験後に選択）</li>
+<li>推論時の最大出力長：入力長＋50（可能な場合は早期終了）</li>
+</ul>
+<p>チェックポイント平均化は、訓練の終盤に得られた複数のパラメータの平均を取ることで、単一モデルのまま精度を安定させる手法です。アンサンブルが「複数のモデルを同時に使う」のに対し、こちらは「1つのモデルに平均してしまう」ため、推論コストは増えません。</p>
+<p>訓練コスト（FLOPs）の見積もり方法も明示されています。訓練時間×GPU数×各 GPU の持続的な単精度浮動小数点能力で計算し、K80・K40・M40・P100 についてそれぞれ2.8、3.7、6.0、9.5 TFLOPS の値を用いています（§6.1、脚注2）。異なるハードウェアで訓練されたモデル同士を、FLOPs という共通の物差しで比較するための工夫です。</p>
+<h2 id="d4-4-63table-4">4. 構文解析への汎化（§6.3、Table 4）</h2>
+<p>§6.3 は、Transformer が翻訳以外のタスクにも汎化するかを確認します。課題は英語構成素構文解析で、「出力は強い構造的制約を受け、入力よりも大幅に長い」という特有の難しさがあります（§6.3）。また、RNN の系列対系列モデルは少量データの体制では最先端の結果を達成できていませんでした（§6.3）。</p>
+<p>実験設定は、$d_{model}=1024$ の4層 Transformer を、Penn Treebank の Wall Street Journal（WSJ）部分（約4万の訓練文）で訓練し、半教師あり設定では約1,700万文のコーパスも用います。語彙は WSJ のみで16Kトークン、半教師ありで32Kトークンです。タスク固有の調整は、開発セット（Section 22）上でドロップアウト・学習率・ビームサイズを選ぶ少数の実験のみで、他のパラメータは英独ベース翻訳モデルから変更していません。推論時は最大出力長を入力長＋300、ビームサイズ21、$\alpha=0.3$ です（§6.3）。</p>
+<p>結果（WSJ Section 23、Table 4）は次の通りです。</p>
+<table>
+<thead>
+<tr>
+<th>設定</th>
+<th>F1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Transformer（4層）、WSJ のみ</td>
+<td>91.3</td>
+</tr>
+<tr>
+<td>Transformer（4層）、半教師あり</td>
+<td>92.7</td>
+</tr>
+<tr>
+<td>参考：Dyer et al. (2016) の Recurrent Neural Network Grammar（生成モデル）</td>
+<td>93.3</td>
+</tr>
+</tbody>
+</table>
+<p>論文は「タスク固有のチューニングが欠けているにもかかわらず、モデルが驚くほど良い性能を示し、Recurrent Neural Network Grammar を除く、以前に報告されたすべてのモデルよりも良い結果をもたらす」と述べています（§6.3）。特に、約4万文の WSJ のみで訓練しても BerkeleyParser を上回る点は、RNN 系列対系列モデルとの対照として強調されています（§6.3）。</p>
+<p><strong>この実験の意味は、「翻訳専用の設計ではない」ことの証明です。</strong>構造的制約が強く出力が長い構文解析でも、ほぼ調整なしで最先端に迫る。後の BERT が事前学習モデルとして多様なタスクに転用される流れの、最初の兆しと読めます。</p>
+<h2 id="d4-5">5. 今日の読みの核心：効率と精度の両立</h2>
+<p>§5・§6.1・§6.3 を通して読むと、実験の主張は3層になっています。</p>
+<ol>
+<li><strong>学習できる（§5）</strong>：ウォームアップ付き学習率スケジュール、残差ドロップアウト、ラベル平滑化というレシピで、注意だけのモデルが安定して学習できる。ベースモデルは12時間、ビッグモデルは3.5日。</li>
+<li><strong>精度で勝つ（§6.1）</strong>：英独28.4 BLEU でアンサンブルを含む従来最良を2.0 BLEU以上上回り、ベースモデルでも27.3でアンサンブル超え。訓練コストはごく一部。</li>
+<li><strong>汎化する（§6.3）</strong>：構文解析でも、タスク固有の調整ほぼなしで F1 91.3（WSJ のみ）／92.7（半教師あり）。</li>
+</ol>
+<p>Day 2 の問題設定——「RNN は並列化できず速く学習できない、CNN は遠い位置を結ぶのに手間がかかる」——への回答が、ここで「12時間の訓練」「単一モデルでアンサンブル超え」という数値になりました。明日（Day 5）は Table 3 のバリエーション分析（§6.2）を精読し、どの部品がどれだけ効いているかと、論文の限界・総括を扱います。</p>
+<h2 id="d4-6">6. 今日のまとめ</h2>
+<ul>
+<li>訓練データ：WMT 2014 英独は約450万文ペア（BPE、約37,000トークンの共有語彙）、英仏は3,600万文（32,000ワードピース語彙）。バッチは約25,000ソーストークン＋約25,000ターゲットトークン（§5.1）</li>
+<li>ハードウェアと日程：8基の NVIDIA P100 GPU。ベースモデルは1ステップ約0.4秒・100,000ステップ・12時間、ビッグモデルは1ステップ1.0秒・300,000ステップ・3.5日（§5.2）</li>
+<li>最適化：Adam（$\beta_{1}=0.9$、$\beta_{2}=0.98$、$\epsilon=10^{-9}$）。学習率は式(3)で、最初の4,000ステップで線形に増加し、その後は逆平方根で減少（§5.3）</li>
+<li>正則化：残差ドロップアウト（ベースモデル $P_{drop}=0.1$）とラベル平滑化（$\epsilon_{ls}=0.1$。PPL は悪化するが BLEU は改善）（§5.4）</li>
+<li>英独（Table 2）：ビッグモデル28.4 BLEU でアンサンブルを含む従来最良（26.36）を2.0 BLEU以上上回る。ベースモデル27.3でもアンサンブル超えで、訓練コストは $3.3\cdot 10^{18}$ FLOPs とごく一部（§6.1）</li>
+<li>英仏：ビッグモデルは Table 2 で41.8 BLEU、§6.1本文では41.0と表記ゆれがある。英仏ビッグモデルの $P_{drop}=0.1$。ベースモデルの英仏38.1は従来モデルを下回る（§6.1）</li>
+<li>推論：最後の5（ベース）／20（ビッグ）チェックポイントの平均、ビームサイズ4・長さペナルティ $\alpha=0.6$、最大出力長は入力長＋50。FLOPs は訓練時間×GPU数×GPU能力で見積もり（P100 は9.5 TFLOPS）（§6.1）</li>
+<li>構文解析（Table 4）：4層・$d_{model}=1024$ の Transformer が WSJ のみ（約4万文）で F1 91.3、半教師あり（約1,700万文）で92.7。Recurrent Neural Network Grammar（93.3）を除く既存モデルを上回る（§6.3）</li>
+</ul>
+<h2 id="d4-_2">理解度チェック</h2>
+<p>Q1. §5 の訓練レシピに関する記述として、正しいものはどれですか？
+- (a) 訓練は8基の NVIDIA P100 GPU で行われ、ベースモデルは100,000ステップ・12時間、ビッグモデルは300,000ステップ・3.5日かかった。最適化は Adam（$\beta_{1}=0.9$、$\beta_{2}=0.98$、$\epsilon=10^{-9}$）で、学習率は最初の4,000ステップで線形に増加し、その後はステップ数の逆平方根に比例して減少する
+- (b) ベースモデルは300,000ステップ・3.5日、ビッグモデルは100,000ステップ・12時間かかった
+- (c) 学習率は最初から一定で、ウォームアップは行われていない
+- (d) ラベル平滑化（$\epsilon_{ls}=0.1$）はパープレキシティと BLEU の両方を改善する</p>
+<p>Q2. §6.1 と Table 2 の機械翻訳結果に関する記述として、正しいものはどれですか？
+- (a) 英独ではビッグモデルが28.4 BLEU で、アンサンブルを含む従来最良（ConvS2S Ensemble の26.36）を2.0 BLEU以上上回った。ベースモデルも27.3 BLEU でアンサンブルを上回り、訓練コストは $3.3\cdot 10^{18}$ FLOPs とごく一部だった。英仏のビッグモデルは Table 2 で41.8 BLEU だが、§6.1本文では41.0と述べられており、原論文に表記ゆれがある
+- (b) 英独のビッグモデルは26.36 BLEU で、従来のアンサンブルと同程度だった
+- (c) ベースモデルは英仏でも38.1 BLEU で、従来のすべてのモデルとアンサンブルを上回った
+- (d) 英仏用ビッグモデルはドロップアウト率 $P_{drop}=0.3$ を用いた</p>
+<p>Q3. §6.3 の英語構成素構文解析に関する記述として、正しいものはどれですか？
+- (a) $d_{model}=1024$ の4層 Transformer を WSJ（約4万文）で訓練すると F1 91.3、半教師あり（約1,700万文）では92.7となり、Recurrent Neural Network Grammar（93.3）を除く既存モデルを上回った。タスク固有の調整はドロップアウト・学習率・ビームサイズを選ぶ少数の実験のみだった
+- (b) 構文解析では Transformer は既存モデルを大きく下回り、汎化しないことが示された
+- (c) WSJ のみの設定では F1 92.7、半教師ありでは91.3だった
+- (d) 構文解析用に、翻訳モデルからすべてのパラメータを変更して大規模な調整を行った</p>
+<h3 id="d4-_3">解答・解説</h3>
+<ul>
+<li>Q1: (a)。§5.2 の通り、8基の P100 GPU でベースモデルは100,000ステップ・12時間、ビッグモデルは300,000ステップ・3.5日です。§5.3 の通り、Adam は $\beta_{1}=0.9$、$\beta_{2}=0.98$、$\epsilon=10^{-9}$ で、学習率は式(3)に従い最初の4,000ステップで線形に増加し、その後は逆平方根で減少します。(b) はベースとビッグの日程が逆、(c) はウォームアップがないとする誤り、(d) は §5.4 の通りラベル平滑化はパープレキシティを悪化させるため誤りです。</li>
+<li>Q2: (a)。§6.1 と Table 2 の通り、英独ビッグモデルは28.4 BLEU で従来最良アンサンブル26.36を2.0 BLEU以上上回り、ベースモデル27.3もアンサンブル超えで訓練コストは $3.3\cdot 10^{18}$ FLOPs です。英仏ビッグモデルは Table 2 で41.8、本文で41.0と表記ゆれがあります。(b) は数値の取り違え、(c) はベースモデルの英仏38.1が従来モデルを下回るため誤り、(d) は英仏ビッグモデルの $P_{drop}$ が0.1であるため誤りです。</li>
+<li>Q3: (a)。§6.3 と Table 4 の通り、4層・$d_{model}=1024$ の Transformer は WSJ のみで F1 91.3、半教師ありで92.7となり、Recurrent Neural Network Grammar（93.3）を除く既存モデルを上回りました。タスク固有の調整は少数の実験のみです。(b) は結果の逆、(c) は2つの設定の数値が逆、(d) は調整の程度が誤りです。</li>
+</ul>
+<h2 id="d4-_4">根拠にした章</h2>
+<ul>
+<li><a href="fulltext/05-training.html">§5 Training</a> — 訓練データ（英独約450万文ペア・BPE約37,000トークン、英仏3,600万文・32,000ワードピース）とトークン数でのバッチ化、8基の P100 GPU とベース12時間／ビッグ3.5日の日程、Adam（$\beta_{1}=0.9$、$\beta_{2}=0.98$、$\epsilon=10^{-9}$）と学習率の式(3)・ウォームアップ4,000ステップ、残差ドロップアウトとラベル平滑化</li>
+<li><a href="fulltext/06-results.html">§6 Results</a> — Table 2 の英独・英仏 BLEU と訓練コスト、英独28.4とアンサンブル超え、英仏41.8／41.0の表記ゆれ、英仏ビッグモデルの $P_{drop}=0.1$、チェックポイント平均化とビームサーチ、FLOPs の見積もり方法、Table 4 の構文解析 F1（91.3／92.7）と実験設定</li>
+</ul></article></section><section class="panel hidden" id="day5"><article><div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#d5-attention-is-all-you-need-day-5">Attention Is All You Need Day 5：バリエーション分析・限界・総括 — どの部品が効き、何が残されたか</a><ul>
+<li><a href="#d5-_1">今日の問い</a></li>
+<li><a href="#d5-1">1. 前日からのつながり</a></li>
+<li><a href="#d5-2-62">2. バリエーション分析の読み方（§6.2）</a></li>
+<li><a href="#d5-3-table-3-62">3. Table 3 の結果（§6.2）</a><ul>
+<li><a href="#d5-31-a">3.1 (A) ヘッド数：分けすぎても、分けなさすぎても駄目</a></li>
+<li><a href="#d5-32-b-d_k">3.2 (B) キー次元 $d_k$：適合性の判定は易しくない</a></li>
+<li><a href="#d5-33-c">3.3 (C) モデルサイズ：大きいほど良い。ただし層数には頭打ちの兆し</a></li>
+<li><a href="#d5-34-d-ppl-bleu">3.4 (D) 正則化：ドロップアウトは必須、ラベル平滑化は PPL と BLEU が逆転</a></li>
+<li><a href="#d5-35-e">3.5 (E) 位置エンコーディング：方式はほぼ効かない</a></li>
+</ul>
+</li>
+<li><a href="#d5-4-4">4. なぜ自己注意か：§4 の理論的整理</a></li>
+<li><a href="#d5-5-4">5. 注意の可視化：解釈可能性の兆し（§4 末尾・付録）</a></li>
+<li><a href="#d5-6">6. 限界：何が残されたか</a></li>
+<li><a href="#d5-7-5">7. 総括：5日間で読んだこと</a></li>
+<li><a href="#d5-8">8. 今日のまとめ</a></li>
+<li><a href="#d5-_2">理解度チェック</a><ul>
+<li><a href="#d5-_3">解答・解説</a></li>
+</ul>
+</li>
+<li><a href="#d5-_4">根拠にした章</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div><h1 id="d5-attention-is-all-you-need-day-5">Attention Is All You Need Day 5：バリエーション分析・限界・総括 — どの部品が効き、何が残されたか</h1>
+<p>論文：Attention Is All You Need（Vaswani et al., Google Brain / Google Research / University of Toronto）
+arXiv:1706.03762（v7）
+位置づけ：本流（重要カテゴリー）・5日構成の5日目（最終日）
+公式リポジトリ：https://github.com/tensorflow/tensor2tensor</p>
+<p><img alt="説明画像" src="images/day5-variation-limits.svg" /></p>
+<h2 id="d5-_1">今日の問い</h2>
+<p>Day 4 では、Transformer が単一モデルで従来のアンサンブルを上回り（英独28.4 BLEU）、訓練コストもごく一部だったことを見ました（§6.1）。今日は最終日として、Table 3 のバリエーション分析（§6.2）で「どの部品がどれだけ効いているか」を確かめ、§4（Why Self-Attention）と付録の注意可視化、§7（Conclusion）から限界と総括を行います。なお、この論文には BERT のようなエラー分析の章はありません。失敗例の定性分析ではなく、<strong>部品を1つずつ変えたときの数値の動き</strong>が、この論文の「効き方の証拠」です。結論を先に言えば、<strong>マルチヘッド・十分な $d_k$・モデルサイズ・ドロップアウトはどれも効く一方、位置エンコーディングの方式はほぼ効かず、残された課題は系列長の2乗コストとデコーダの逐次生成</strong>です。</p>
+<h2 id="d5-1">1. 前日からのつながり</h2>
+<p>Day 4 の成績表（Table 2・Table 4）は「勝った」という結果でした。ただし、勝因がどの部品にあるのかは、成績表だけでは分かりません。Table 3 はベースモデルを1か所ずつ変えて測り直すことで、その内訳を示します。Day 3 で見た設計の主張——「ヘッドを分ける」「$d_k$ で割る」「正弦波で位置を与える」——が、ここで数値として検証されます。</p>
+<h2 id="d5-2-62">2. バリエーション分析の読み方（§6.2）</h2>
+<p>Table 3 の条件を先に押さえます（§6.2）。</p>
+<ul>
+<li>対象は英独翻訳の<strong>開発セット newstest2013</strong>。Day 4 の Table 2（テストセット newstest2014、英独ベース27.3／ビッグ28.4）とは評価セットが違うため、数値を直接比べないこと</li>
+<li>ビームサーチは §6.1 と同じだが、<strong>チェックポイント平均化は行っていない</strong></li>
+<li>記載のない値はベースモデルと同一。ベースモデルは $N=6$、$d_{\text{model}}=512$、$d_{ff}=2048$、$h=8$、$d_k=d_v=64$、$P_{drop}=0.1$、$\epsilon_{ls}=0.1$、100Kステップで、PPL（dev）4.92、BLEU（dev）25.8、パラメータ数65M</li>
+<li>PPL はバイトペアエンコーディングによる<strong>ワードピースあたり</strong>の値で、単語あたりの PPL と比較してはならない（Table 3 キャプション）</li>
+</ul>
+<h2 id="d5-3-table-3-62">3. Table 3 の結果（§6.2）</h2>
+<h3 id="d5-31-a">3.1 (A) ヘッド数：分けすぎても、分けなさすぎても駄目</h3>
+<p>計算量を一定に保ちながら、ヘッド数 $h$ と $d_k$・$d_v$ を変えた結果です（§3.2.2、§6.2）。</p>
+<table>
+<thead>
+<tr>
+<th>$h$</th>
+<th>$d_k$ / $d_v$</th>
+<th>PPL（dev）</th>
+<th>BLEU（dev）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>512 / 512</td>
+<td>5.29</td>
+<td>24.9</td>
+</tr>
+<tr>
+<td>4</td>
+<td>128 / 128</td>
+<td>5.00</td>
+<td>25.5</td>
+</tr>
+<tr>
+<td>8（ベース）</td>
+<td>64 / 64</td>
+<td>4.92</td>
+<td>25.8</td>
+</tr>
+<tr>
+<td>16</td>
+<td>32 / 32</td>
+<td>4.91</td>
+<td>25.8</td>
+</tr>
+<tr>
+<td>32</td>
+<td>16 / 16</td>
+<td>5.01</td>
+<td>25.4</td>
+</tr>
+</tbody>
+</table>
+<p>論文は「単一ヘッドの注意は最良の設定より0.9 BLEU悪い一方で、ヘッドが多すぎても品質は低下する」と述べています（§6.2）。<strong>計算量をそろえても、1つの大きな注意より、複数の小さな注意に分ける方が良い</strong>——Day 3 の「異なる位置の異なる表現部分空間に注意を向ける」というマルチヘッドの主張（§3.2.2）が、ここで裏付けられます。ただし分けすぎると1ヘッドあたりの次元が細りすぎて、かえって悪化します。最適は $h=8$〜16 のあたりです。</p>
+<h3 id="d5-32-b-d_k">3.2 (B) キー次元 $d_k$：適合性の判定は易しくない</h3>
+<table>
+<thead>
+<tr>
+<th>$d_k$</th>
+<th>PPL（dev）</th>
+<th>BLEU（dev）</th>
+<th>パラメータ数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16</td>
+<td>5.16</td>
+<td>25.1</td>
+<td>58M</td>
+</tr>
+<tr>
+<td>32</td>
+<td>5.01</td>
+<td>25.4</td>
+<td>60M</td>
+</tr>
+<tr>
+<td>64（ベース）</td>
+<td>4.92</td>
+<td>25.8</td>
+<td>65M</td>
+</tr>
+</tbody>
+</table>
+<p>$d_k$ を小さくすると品質が損なわれます。論文の解釈は「適合性を決定することが容易ではなく、ドット積よりも洗練された適合性関数が有益である可能性を示唆する」というものです（§6.2）。クエリとキーの内積だけで「どこを見るか」を決める計算には、それなりの次元が要る、ということです。Day 3 で見た $\sqrt{d_k}$ のスケーリング（§3.2.1）と合わせると、注意の核心は「内積の大きさの制御」と「内積を計算する空間の広さ」の両方にあると読めます。</p>
+<h3 id="d5-33-c">3.3 (C) モデルサイズ：大きいほど良い。ただし層数には頭打ちの兆し</h3>
+<table>
+<thead>
+<tr>
+<th>変更</th>
+<th>PPL（dev）</th>
+<th>BLEU（dev）</th>
+<th>パラメータ数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$N=2$</td>
+<td>6.11</td>
+<td>23.7</td>
+<td>36M</td>
+</tr>
+<tr>
+<td>$N=4$</td>
+<td>5.19</td>
+<td>25.3</td>
+<td>50M</td>
+</tr>
+<tr>
+<td>$N=6$（ベース）</td>
+<td>4.92</td>
+<td>25.8</td>
+<td>65M</td>
+</tr>
+<tr>
+<td>$N=8$</td>
+<td>4.88</td>
+<td>25.5</td>
+<td>80M</td>
+</tr>
+<tr>
+<td>$d_{\text{model}}=256$（$d_k=d_v=32$）</td>
+<td>5.75</td>
+<td>24.5</td>
+<td>28M</td>
+</tr>
+<tr>
+<td>$d_{\text{model}}=1024$（$d_k=d_v=128$）</td>
+<td>4.66</td>
+<td>26.0</td>
+<td>168M</td>
+</tr>
+<tr>
+<td>$d_{ff}=1024$</td>
+<td>5.12</td>
+<td>25.4</td>
+<td>53M</td>
+</tr>
+<tr>
+<td>$d_{ff}=4096$</td>
+<td>4.75</td>
+<td>26.2</td>
+<td>90M</td>
+</tr>
+<tr>
+<td>ビッグモデル（$N=6$、$d_{\text{model}}=1024$、$d_{ff}=4096$、$h=16$、$P_{drop}=0.3$、300Kステップ）</td>
+<td>4.33</td>
+<td>26.4</td>
+<td>213M</td>
+</tr>
+</tbody>
+</table>
+<p>論文は行(C)(D)について「予想通り、より大きなモデルがより良い」とまとめています（§6.2）。幅（$d_{\text{model}}$、$d_{ff}$）を広げる効果は素直に出ています。一方で層数は、$N=8$ で PPL は4.88とベース（4.92）より良いのに、BLEU は25.5とベース（25.8）を下回ります。<strong>深くすれば必ず良くなるわけではなく、この設定では6層が釣り合いの取れた点だった</strong>と読めます（論文本文はこの点に個別の言及をしていません）。</p>
+<h3 id="d5-34-d-ppl-bleu">3.4 (D) 正則化：ドロップアウトは必須、ラベル平滑化は PPL と BLEU が逆転</h3>
+<table>
+<thead>
+<tr>
+<th>変更</th>
+<th>PPL（dev）</th>
+<th>BLEU（dev）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$P_{drop}=0.0$</td>
+<td>5.77</td>
+<td>24.6</td>
+</tr>
+<tr>
+<td>$P_{drop}=0.1$（ベース）</td>
+<td>4.92</td>
+<td>25.8</td>
+</tr>
+<tr>
+<td>$P_{drop}=0.2$</td>
+<td>4.95</td>
+<td>25.5</td>
+</tr>
+<tr>
+<td>$\epsilon_{ls}=0.0$</td>
+<td>4.67</td>
+<td>25.3</td>
+</tr>
+<tr>
+<td>$\epsilon_{ls}=0.1$（ベース）</td>
+<td>4.92</td>
+<td>25.8</td>
+</tr>
+<tr>
+<td>$\epsilon_{ls}=0.2$</td>
+<td>5.47</td>
+<td>25.7</td>
+</tr>
+</tbody>
+</table>
+<p>ドロップアウトなし（$P_{drop}=0.0$）は BLEU 24.6 まで落ち、論文は「ドロップアウトが過学習の回避に非常に役立つ」と述べています（§6.2）。約450万文ペアという英独のデータ量（§5.1）に対して65Mパラメータのモデルは過学習しやすく、正則化が効く構図です。</p>
+<p>ラベル平滑化は Day 4 で見た逆転が数値で確認できます。$\epsilon_{ls}=0.0$ では PPL は4.67と最良なのに BLEU は25.3で、ベース（$\epsilon_{ls}=0.1$、PPL 4.92、BLEU 25.8）に劣ります。§5.4 の「パープレキシティを悪化させるが、精度と BLEU スコアを改善する」という記述そのままです。<strong>指標が2つあるとき、どちらで判断するかを先に決めておかないと、改善と悪化を取り違えます。</strong></p>
+<h3 id="d5-35-e">3.5 (E) 位置エンコーディング：方式はほぼ効かない</h3>
+<p>正弦波の位置エンコーディングを学習された位置埋め込みに置き換えると、PPL 4.92、BLEU 25.7 で、ベース（PPL 4.92、BLEU 25.8）と「ほぼ同一の結果」でした（§6.2）。つまり、この実験範囲では位置情報の与え方の細部は性能を左右しません。それでも論文が正弦波を選んだ理由は Day 3 で見た通り、訓練時より長い系列への外挿への期待です（§3.5）。ただし注意すべきは、<strong>その外挿が実際に効くかは、この論文では検証されていない</strong>ことです。期待として述べられた設計判断と、実験で示された事実は、分けて読む必要があります。</p>
+<h2 id="d5-4-4">4. なぜ自己注意か：§4 の理論的整理</h2>
+<p>§4 は、自己注意層・回帰層・畳み込み層を3つの観点で比較します。層あたりの総計算量、並列化できる量（逐次演算の最小回数）、長距離依存関係の間の最大経路長です（§4、Table 1）。</p>
+<table>
+<thead>
+<tr>
+<th>層タイプ</th>
+<th>層あたり計算量</th>
+<th>逐次演算</th>
+<th>最大経路長</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自己注意</td>
+<td>$O(n^2\cdot d)$</td>
+<td>$O(1)$</td>
+<td>$O(1)$</td>
+</tr>
+<tr>
+<td>回帰</td>
+<td>$O(n\cdot d^2)$</td>
+<td>$O(n)$</td>
+<td>$O(n)$</td>
+</tr>
+<tr>
+<td>畳み込み</td>
+<td>$O(k\cdot n\cdot d^2)$</td>
+<td>$O(1)$</td>
+<td>$O(\log_k(n))$</td>
+</tr>
+<tr>
+<td>自己注意（制限付き、近傍サイズ $r$）</td>
+<td>$O(r\cdot n\cdot d)$</td>
+<td>$O(1)$</td>
+<td>$O(n/r)$</td>
+</tr>
+</tbody>
+</table>
+<p>ここで $n$ は系列長、$d$ は表現次元、$k$ は畳み込みのカーネルサイズです（Table 1）。自己注意は定数回の逐次演算で全位置を接続し、経路長も $O(1)$ です。系列長 $n$ が表現次元 $d$ より小さい場合（ワードピースやバイトペアによる文表現では典型的）には、回帰層より高速でもあります（§4）。</p>
+<p>畳み込みについては、カーネル幅 $k&lt;n$ の単一層では全位置ペアを接続できず、連続カーネルで $O(n/k)$ 層、拡張畳み込みで $O(\log_k(n))$ 層の積み重ねが要ります。畳み込み層は一般に回帰層より $k$ 倍高価ですが、分離可能畳み込みは $O(k\cdot n\cdot d+n\cdot d^2)$ まで削減でき、$k=n$ の場合でもその計算量は「自己注意層＋位置ごとの FFN」という Transformer の組み合わせと等しくなります（§4）。<strong>つまり Transformer の構成は、計算量の観点でも分離可能畳み込みと肩を並べた上で、経路長 $O(1)$ を得ている</strong>、というのが §4 の主張です。</p>
+<h2 id="d5-5-4">5. 注意の可視化：解釈可能性の兆し（§4 末尾・付録）</h2>
+<p>§4 の末尾は副次的な利点として解釈可能性を挙げます。「個々の注意ヘッドが明らかに異なるタスクを行うことを学習するだけでなく、多くのヘッドが文の統語的・意味的構造に関連する振る舞いを示すように見える」と述べ、例は付録に置かれています（§4）。</p>
+<ul>
+<li>Figure 3：6層中の第5層のエンコーダ自己注意。多くのヘッドが動詞「making」の遠い依存関係に注意を向け、「making…more difficult」という句を完成させる</li>
+<li>Figure 4：同じく第5層の2つのヘッドで、照応解決に関与していると見られるもの。「its」に対する注意は非常にシャープ</li>
+<li>Figure 5：第5層のエンコーダ自己注意の2つの異なるヘッド。ヘッドごとに異なるタスクを学習している</li>
+</ul>
+<p>ただし、これは定性的な観察です。どのヘッドが何をしているかの体系的な分析や、注意分布が本当にモデルの判断根拠なのかの検証は、この論文にはありません。<strong>「解釈できそうだ」という兆しと「解釈できる」という結論の間には距離がある</strong>ことを押さえて読むのが正確です。</p>
+<h2 id="d5-6">6. 限界：何が残されたか</h2>
+<p>論文が明示する今後の課題と、実験範囲から読み取れる限界を分けて整理します。</p>
+<p><strong>論文が明示する課題（§4・§7）</strong></p>
+<ul>
+<li><strong>系列長の2乗コスト</strong>：自己注意の計算量は $O(n^2\cdot d)$ で、非常に長い系列では重くなります。対策として、各出力位置を中心にサイズ $r$ の近傍だけを見る制限付き自己注意が挙げられていますが、その場合の最大経路長は $O(n/r)$ に増えます（§4）。§7 でも、画像・音声・ビデオのような大きな入出力を扱うための局所的・制限付き注意機構の調査が今後の計画として述べられています</li>
+<li><strong>デコーダの逐次生成</strong>：エンコーダは並列化できても、デコーダは1要素ずつ自己回帰的に生成します。「生成をより逐次的でなくすること」が研究目標として挙げられています（§7）</li>
+<li><strong>モダリティの拡張</strong>：テキスト以外の入出力モダリティへの拡張は今後の計画であり、この論文の実験は翻訳と構文解析にとどまります（§7）</li>
+</ul>
+<p><strong>実験範囲から読み取れる限界</strong></p>
+<ul>
+<li>バリエーション分析（Table 3）は英独の開発セットのみで、英仏など他の設定でも同じ効き方になるかは示されていません（§6.2）</li>
+<li>正弦波位置エンコーディングの外挿への期待（§3.5）は、学習された位置埋め込みとの同等性（行(E)）以上には検証されていません</li>
+<li>英仏 BLEU の表記ゆれ（Abstract・Table 2 の41.8に対し §6.1 本文は41.0）は Day 4 で確認した通りで、数値を引用する際は出典の明示が必要です（§6.1）</li>
+<li>解釈可能性は付録の可視化（Figure 3〜5）による定性的な示唆にとどまります（§4、付録）</li>
+</ul>
+<h2 id="d5-7-5">7. 総括：5日間で読んだこと</h2>
+<p>§7 の結論は簡潔です。Transformer は「完全に注意に基づく初めての系列変換モデル」であり、エンコーダ・デコーダで最も一般的に用いられる回帰層をマルチヘッド自己注意に置き換えた。翻訳では回帰・畳み込みベースより大幅に速く訓練でき、WMT 2014 英独・英仏の両方で新たな最先端を達成し、英独では従来のすべてのアンサンブルを上回った（§7）。</p>
+<p>5日間の読みを1つの流れにまとめます。</p>
+<table>
+<thead>
+<tr>
+<th>日</th>
+<th>読んだ範囲</th>
+<th>核心</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Day 1</td>
+<td>全体説明</td>
+<td>注意だけで系列変換ができるという主張と、英独28.4／英仏41.8 BLEU という成果</td>
+</tr>
+<tr>
+<td>Day 2</td>
+<td>問題設定と背景（§1・§2）</td>
+<td>RNN は並列化できず、CNN は遠い位置を結ぶのに手間がかかる</td>
+</tr>
+<tr>
+<td>Day 3</td>
+<td>手法の詳細（§3）</td>
+<td>部品はマルチヘッド注意・位置ごとの FFN・位置エンコーディングの3種類、次元は $d_{\text{model}}=512$ の1つ</td>
+</tr>
+<tr>
+<td>Day 4</td>
+<td>実験の深掘り（§5・§6.1・§6.3）</td>
+<td>単一モデルがアンサンブルを超え、訓練コストはごく一部。構文解析にも汎化</td>
+</tr>
+<tr>
+<td>Day 5</td>
+<td>バリエーション・限界・総括（§6.2・§4・§7・付録）</td>
+<td>ヘッド数・$d_k$・サイズ・ドロップアウトは効く。位置エンコーディングの方式はほぼ効かない。残る課題は2乗コストと逐次生成</td>
+</tr>
+</tbody>
+</table>
+<p>この論文の新規性は、新しい部品の発明ではなく、<strong>既知の注意機構だけを構成要素に据えるという構成の決断</strong>にあります。その決断が、逐次演算 $O(1)$・最大経路長 $O(1)$ という理論的性質（§4）と、速さと精度の両立という実験結果（§6）を同時に生みました。代償は $O(n^2\cdot d)$ の計算量です。</p>
+<p>明日からは次の論文、Mamba: Linear-Time Sequence Modeling with Selective State Spaces（arXiv:2312.00752）を読みます。題名の「Linear-Time（線形時間）」が示す通り、今日残された問い——系列長に対する2乗コストをどう克服するか——に正面から取り組む論文として読むことになります。</p>
+<h2 id="d5-8">8. 今日のまとめ</h2>
+<ul>
+<li>Table 3 の条件：英独開発セット newstest2013、チェックポイント平均化なし。ベースは PPL 4.92、BLEU 25.8、65M。PPL はワードピースあたりで単語あたりと比較不可（§6.2）</li>
+<li>(A) ヘッド数：単一ヘッドは24.9で最良より0.9 BLEU悪く、32ヘッドでも25.4まで低下。最適は $h=8$〜16（§6.2）</li>
+<li>(B) $d_k$ を16まで小さくすると25.1まで低下。「適合性の判定は易しくなく、ドット積より洗練された適合性関数が有益かもしれない」（§6.2）</li>
+<li>(C) 大きいモデルほど良い（$d_{\text{model}}=1024$ で26.0、$d_{ff}=4096$ で26.2、ビッグモデルは26.4・213M）。ただし $N=8$ は PPL 4.88 でも BLEU 25.5 とベースを下回る（§6.2）</li>
+<li>(D) ドロップアウトなしは24.6まで低下し、過学習回避に非常に有効。ラベル平滑化なしは PPL 4.67 と最良でも BLEU 25.3（§6.2、§5.4）</li>
+<li>(E) 学習された位置埋め込みは25.7で正弦波（25.8）とほぼ同一。正弦波の採用理由は長系列への外挿への期待だが、論文内では未検証（§6.2、§3.5）</li>
+<li>§4 の比較：自己注意は計算量 $O(n^2\cdot d)$、逐次演算 $O(1)$、最大経路長 $O(1)$。$n&lt;d$ なら回帰層より高速。制限付き自己注意は $O(r\cdot n\cdot d)$ だが経路長は $O(n/r)$（§4、Table 1）</li>
+<li>付録の可視化（Figure 3〜5）：ヘッドごとに異なるタスクを学習し、統語・意味構造に関連する振る舞いが見える。ただし定性的な示唆にとどまる（§4、付録）</li>
+<li>限界と今後：2乗コストへの制限付き注意、生成の非逐次化、テキスト以外のモダリティへの拡張（§4、§7）</li>
+<li>総括：注意だけの初めての系列変換モデル。英独28.4 BLEU でアンサンブル超え。次の問い（2乗コスト）は明日の Mamba へ（§7）</li>
+</ul>
+<h2 id="d5-_2">理解度チェック</h2>
+<p>Q1. §6.2 と Table 3 のバリエーション分析に関する記述として、正しいものはどれですか？
+- (a) 英独開発セット newstest2013 で、チェックポイント平均化なしに測られている。単一ヘッドは BLEU 24.9 で最良の設定より0.9 BLEU悪く、ヘッドが多すぎても（32ヘッドで25.4）品質は低下する。$d_k$ を16まで小さくすると25.1まで低下し、論文は「適合性の判定は易しくなく、ドット積より洗練された適合性関数が有益かもしれない」と述べている
+- (b) Table 3 はテストセット newstest2014 で測られており、ベースモデルの BLEU 25.8 は Table 2 の27.3と直接比較できる
+- (c) ヘッド数を増やすほど単調に良くなり、32ヘッドが最良だった
+- (d) $d_k$ を小さくするほど品質が上がり、$d_k=16$ が最良だった</p>
+<p>Q2. Table 3 の行(C)・(D)・(E) に関する記述として、正しいものはどれですか？
+- (a) 大きいモデルほど良く、$d_{ff}=4096$ で BLEU 26.2、ビッグモデルは26.4（213M）だった。ドロップアウトなし（$P_{drop}=0.0$）は24.6まで低下した。ラベル平滑化なし（$\epsilon_{ls}=0.0$）は PPL 4.67 と最良でも BLEU は25.3でベース（25.8）に劣った。学習された位置埋め込みは25.7で正弦波（25.8）とほぼ同一だった
+- (b) ドロップアウトなしでも BLEU は変わらず、ドロップアウトは不要だった
+- (c) ラベル平滑化なしでは PPL と BLEU の両方が最良になった
+- (d) 学習された位置埋め込みは正弦波より大幅に悪く、正弦波の優位性が実験で示された</p>
+<p>Q3. §4・§7 と付録に基づく限界・総括の記述として、正しいものはどれですか？
+- (a) 自己注意は計算量 $O(n^2\cdot d)$、逐次演算 $O(1)$、最大経路長 $O(1)$ で、系列長 $n$ が表現次元 $d$ より小さい場合に回帰層より高速である。非常に長い系列への対策として制限付き自己注意（近傍サイズ $r$、経路長 $O(n/r)$）が今後の課題とされ、生成の非逐次化とテキスト以外のモダリティへの拡張も今後の計画として挙げられている。付録の可視化（Figure 3〜5）ではヘッドごとに異なるタスクを学習している様子が示される
+- (b) 自己注意の計算量は $O(n\cdot d)$ で、系列長に対して線形であるため、長い系列でも問題にならない
+- (c) デコーダの生成も完全に並列化されており、逐次性は残っていない
+- (d) 付録の可視化により、注意分布がモデルの判断根拠であることが体系的に証明された</p>
+<h3 id="d5-_3">解答・解説</h3>
+<ul>
+<li>Q1: (a)。§6.2 の通り、Table 3 は英独開発セット newstest2013 でチェックポイント平均化なしに測られています。行(A)では単一ヘッドが24.9で最良より0.9 BLEU悪く、32ヘッドでも25.4まで低下します。行(B)では $d_k=16$ で25.1まで低下し、論文は適合性関数の洗練の可能性を示唆しています。(b) は評価セットの取り違え、(c)(d) は結果の逆です。</li>
+<li>Q2: (a)。§6.2 と Table 3 の通り、$d_{ff}=4096$ で26.2、ビッグモデルは26.4（213M）、ドロップアウトなしは24.6、ラベル平滑化なしは PPL 4.67 でも BLEU 25.3、学習された位置埋め込みは25.7で正弦波とほぼ同一です。(b) はドロップアウトの効果の否定で誤り、(c) は §5.4 の PPL と BLEU の逆転を見落とした誤り、(d) は行(E) の結果の逆です。</li>
+<li>Q3: (a)。§4 と Table 1 の通り、自己注意は $O(n^2\cdot d)$・逐次演算 $O(1)$・最大経路長 $O(1)$ で、$n&lt;d$ の場合に回帰層より高速です。制限付き自己注意と経路長 $O(n/r)$ は §4、生成の非逐次化とモダリティ拡張は §7、ヘッドごとのタスクの違いは §4 末尾と付録 Figure 3〜5 に基づきます。(b) は計算量の誤り、(c) はデコーダが自己回帰的であること（§3.1）と矛盾し、(d) は定性的な可視化を証明と読み替えた誤りです。</li>
+</ul>
+<h2 id="d5-_4">根拠にした章</h2>
+<ul>
+<li><a href="fulltext/06-results.html">§6 Results</a> — §6.2 と Table 3 のバリエーション分析（開発セット newstest2013、チェックポイント平均化なし、行(A)ヘッド数・行(B)$d_k$・行(C)モデルサイズ・行(D)ドロップアウトとラベル平滑化・行(E)学習された位置埋め込み、ベースとビッグモデルの PPL・BLEU・パラメータ数）、英仏 BLEU の表記ゆれ（§6.1）</li>
+<li><a href="fulltext/04-why-self-attention.html">§4 Why Self-Attention</a> — 3つの観点（計算量・逐次演算・最大経路長）と Table 1、$n&lt;d$ での高速性、制限付き自己注意と経路長 $O(n/r)$、畳み込み・分離可能畳み込みとの計算量比較、解釈可能性への言及</li>
+<li><a href="fulltext/07-conclusion.html">§7 Conclusion</a> — 注意だけの初めての系列変換モデルという結論、英独・英仏での新記録とアンサンブル超え、今後の計画（他タスク・他モダリティへの拡張、局所的・制限付き注意、生成の非逐次化）、公式コードの公開</li>
+<li><a href="fulltext/08-appendix-attention-visualizations.html">付録 Attention Visualizations</a> — Figure 3（「making…more difficult」の長距離依存）、Figure 4（照応解決と「its」へのシャープな注意）、Figure 5（ヘッドごとに異なるタスク）</li>
+</ul></article></section><section class="panel hidden" id="fulltext"><article><h2>全文対訳（章ごと）</h2><ul><li><a href="fulltext/00-abstract.html">Abstract（要旨）</a></li><li><a href="fulltext/01-introduction.html">1 Introduction（序論）</a></li><li><a href="fulltext/02-background.html">2 Background（背景）</a></li><li><a href="fulltext/03-model-architecture.html">3 Model Architecture（モデルアーキテクチャ）</a></li><li><a href="fulltext/04-why-self-attention.html">4 Why Self-Attention（なぜ自己注意か）</a></li><li><a href="fulltext/05-training.html">5 Training（訓練）</a></li><li><a href="fulltext/06-results.html">6 Results（結果）</a></li><li><a href="fulltext/07-conclusion.html">7 Conclusion（結論）</a></li><li><a href="fulltext/08-appendix-attention-visualizations.html">Attention Visualizations（注意の可視化・付録）</a></li><li><a href="fulltext/99-references.html">References（参考文献）</a></li><li><a href="fulltext/README.html">Attention Is All You Need 全文対訳</a></li></ul></article></section><section class="panel hidden" id="impl"><article><div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#impl-attention-is-all-you-need">Attention Is All You Need — 実装の観点のまとめ（完成版）</a><ul>
+<li><a href="#impl-_1">公式実装</a></li>
+<li><a href="#impl-_2">再現するときの要点</a><ul>
+<li><a href="#impl-3">アーキテクチャ（§3）</a></li>
+<li><a href="#impl-32">注意（§3.2）</a></li>
+<li><a href="#impl-ffn33">位置ごとの FFN（§3.3）</a></li>
+<li><a href="#impl-34">埋め込みとソフトマックス（§3.4）</a></li>
+<li><a href="#impl-35">位置エンコーディング（§3.5）</a></li>
+</ul>
+</li>
+<li><a href="#impl-_3">データと前処理</a><ul>
+<li><a href="#impl-51">訓練データ（§5.1）</a></li>
+</ul>
+</li>
+<li><a href="#impl-5table-3">主要ハイパーパラメータと実験設定（§5、Table 3）</a><ul>
+<li><a href="#impl-_4">ベースモデルとビッグモデル</a></li>
+<li><a href="#impl-53">最適化手法（§5.3）</a></li>
+<li><a href="#impl-54">正則化（§5.4）</a></li>
+<li><a href="#impl-52">ハードウェア（§5.2）</a></li>
+<li><a href="#impl-61">推論（§6.1）</a></li>
+</ul>
+</li>
+<li><a href="#impl-62table-3">バリエーション分析から分かる効き方（§6.2、Table 3）</a></li>
+<li><a href="#impl-4table-1">計算量の比較（§4、Table 1）</a></li>
+<li><a href="#impl-_5">他タスクへの転用と注意の可視化</a></li>
+<li><a href="#impl-47">限界と今後の課題（§4、§7）</a></li>
+<li><a href="#impl-_6">つまずきどころ</a></li>
+<li><a href="#impl-_7">根拠にした章</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div><h1 id="impl-attention-is-all-you-need">Attention Is All You Need — 実装の観点のまとめ（完成版）</h1>
+<p><strong>論文：</strong> Attention Is All You Need（Vaswani et al., arXiv:1706.03762）
+<strong>状態：</strong> 完成版（Day 5・2026-12-12 更新）。初版（Day 3）に §4（計算量の比較）・§6.2（Table 3 のバリエーション分析）・§6.3（構文解析）・付録（注意可視化）・§7（限界と今後）の知見を反映した。
+<strong>根拠：</strong> 各項目の出典は <code>fulltext/</code> の対訳ファイルにリンクする。数値はすべて論文原文と照合済み。</p>
+<h2 id="impl-_1">公式実装</h2>
+<ul>
+<li><strong>公式リポジトリ：</strong> https://github.com/tensorflow/tensor2tensor — TensorFlow 実装。2026-12-08 に実在を確認済み（公開・アーカイブ済み、後継は Trax）。</li>
+<li><strong>Transformer のモデル定義：</strong> <code>tensor2tensor/models/transformer.py</code> — 冒頭に "Transformer model from 'Attention Is All You Need'" と明記。エンコーダとデコーダの両方を「自己注意層のスタック＋フィードフォワード層」として実装する。2026-12-10 に実在を確認済み（SHA: 2bc8f33d1cadffdcd5e4dd260d79640b1bb0267d）。</li>
+<li><strong>主要モジュール（<code>transformer.py</code> の import より確認）：</strong> <code>tensor2tensor/layers/common_attention.py</code>（注意機構）、<code>tensor2tensor/layers/transformer_layers.py</code>（<code>transformer_prepare_encoder</code>、<code>transformer_encoder</code>、<code>transformer_ffn_layer</code> など）、<code>tensor2tensor/layers/common_layers.py</code>、<code>tensor2tensor/utils/beam_search.py</code>（推論時のビームサーチ）。</li>
+<li>参照：<a href="https://arxiv.org/abs/1706.03762">arXiv:1706.03762</a></li>
+</ul>
+<h2 id="impl-_2">再現するときの要点</h2>
+<h3 id="impl-3">アーキテクチャ（<a href="fulltext/03-model-architecture.html">§3</a>）</h3>
+<ul>
+<li>エンコーダ・デコーダ構造。デコーダは自己回帰的に1要素ずつ生成する。</li>
+<li>エンコーダ：$N=6$ 層の同一層の積み重ね。各層は（1）マルチヘッド自己注意、（2）位置ごとの FFN の2サブ層。各サブ層の周りに残差接続＋層正規化（$\mathrm{LayerNorm}(x+\mathrm{Sublayer}(x))$）。</li>
+<li>デコーダ：$N=6$ 層で、エンコーダ出力へのマルチヘッド注意を第3サブ層として追加。デコーダの自己注意は後続位置へのマスキング付きで、出力埋め込みの1位置オフセットと組み合わせて、位置 $i$ の予測が $i$ より前の出力にのみ依存する。</li>
+<li>すべてのサブ層と埋め込み層の出力次元は $d_{\text{model}}=512$ に統一する（残差接続の足し算を可能にするため）。</li>
+</ul>
+<h3 id="impl-32">注意（<a href="fulltext/03-model-architecture.html">§3.2</a>）</h3>
+<ul>
+<li>スケール付きドット積注意（式(1)）：$\mathrm{Attention}(Q,K,V)=\mathrm{softmax}(\frac{QK^{T}}{\sqrt{d_{k}}})V$。</li>
+<li>$\frac{1}{\sqrt{d_{k}}}$ のスケーリングを忘れないこと。$d_{k}$ が大きいと内積が大きくなりソフトマックスの勾配が極小になる（脚注1：$q$ と $k$ の成分が平均0・分散1の独立な確率変数なら、内積 $q\cdot k$ の分散は $d_{k}$）。</li>
+<li>マルチヘッド注意：$h=8$、$d_{k}=d_{v}=d_{\text{model}}/h=64$。Q・K・V を異なる学習された線形射影で各ヘッドの次元に射影し、並列に注意を行って連結・再射影する（$W^{O}\in\mathbb{R}^{hd_{v}\times d_{\text{model}}}$）。各ヘッドの次元が小さいため総計算コストは単一ヘッドと同程度。</li>
+<li>注意の3つの使い方：エンコーダ・デコーダ注意（Q はデコーダ、K・V はエンコーダ出力）、エンコーダ自己注意、デコーダ自己注意（マスク付き）。デコーダのマスクは、未来の位置への接続に対応するソフトマックスの入力を $-\infty$ に設定して実装する。</li>
+</ul>
+<h3 id="impl-ffn33">位置ごとの FFN（<a href="fulltext/03-model-architecture.html">§3.3</a>）</h3>
+<ul>
+<li>$\mathrm{FFN}(x)=\max(0,xW_{1}+b_{1})W_{2}+b_{2}$。位置ごとに同一だが層ごとにパラメータが異なる。カーネルサイズ1の畳み込み2層と等価。</li>
+<li>入力と出力の次元は $d_{\text{model}}=512$、内側の層の次元は $d_{ff}=2048$。</li>
+</ul>
+<h3 id="impl-34">埋め込みとソフトマックス（<a href="fulltext/03-model-architecture.html">§3.4</a>）</h3>
+<ul>
+<li>2つの埋め込み層（入力・出力）とソフトマックス前の線形変換で同じ重み行列を共有する。</li>
+<li>埋め込み層では重みに $\sqrt{d_{\text{model}}}$ を掛ける（位置エンコーディングに対して埋め込みが小さくなりすぎないようにする）。</li>
+</ul>
+<h3 id="impl-35">位置エンコーディング（<a href="fulltext/03-model-architecture.html">§3.5</a>）</h3>
+<ul>
+<li>正弦・余弦関数：$PE_{(pos,2i)}=\sin(pos/10000^{2i/d_{\text{model}}})$、$PE_{(pos,2i+1)}=\cos(pos/10000^{2i/d_{\text{model}}})$。波長は $2\pi$ から $10000\cdot 2\pi$ までの等比数列。</li>
+<li>エンコーダスタックとデコーダスタックの下部で、入力埋め込みに加算する。位置エンコーディングも $d_{\text{model}}$ 次元。</li>
+<li>学習された位置埋め込みとはほぼ同一の結果（Table 3 行(E)：PPL 4.92、BLEU 25.7 に対しベースは PPL 4.92、BLEU 25.8）だが、正弦波版は訓練時より長い系列への外挿を期待して採用された。</li>
+</ul>
+<h2 id="impl-_3">データと前処理</h2>
+<h3 id="impl-51">訓練データ（<a href="fulltext/05-training.html">§5.1</a>）</h3>
+<ul>
+<li>WMT 2014 英独：約450万文ペア。バイトペアエンコーディング（BPE）で約37,000トークンの共有ソース・ターゲット語彙。</li>
+<li>WMT 2014 英仏：3,600万文。32,000 のワードピース語彙。</li>
+<li>文ペアはおおよその系列長でバッチ化する。各訓練バッチは約25,000ソーストークン＋約25,000ターゲットトークンを含む文ペアの集合。</li>
+</ul>
+<h2 id="impl-5table-3">主要ハイパーパラメータと実験設定（<a href="fulltext/05-training.html">§5</a>、<a href="fulltext/06-results.html">Table 3</a>）</h2>
+<h3 id="impl-_4">ベースモデルとビッグモデル</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>ベースモデル</th>
+<th>ビッグモデル</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>層数 $N$</td>
+<td>6</td>
+<td>6</td>
+</tr>
+<tr>
+<td>$d_{\text{model}}$</td>
+<td>512</td>
+<td>1024</td>
+</tr>
+<tr>
+<td>$d_{ff}$</td>
+<td>2048</td>
+<td>4096</td>
+</tr>
+<tr>
+<td>ヘッド数 $h$</td>
+<td>8</td>
+<td>16</td>
+</tr>
+<tr>
+<td>$d_{k}$ / $d_{v}$</td>
+<td>64 / 64</td>
+<td>64 / 64</td>
+</tr>
+<tr>
+<td>ドロップアウト $P_{drop}$</td>
+<td>0.1</td>
+<td>0.3（英仏は 0.1）</td>
+</tr>
+<tr>
+<td>ラベル平滑化 $\epsilon_{ls}$</td>
+<td>0.1</td>
+<td>0.1</td>
+</tr>
+<tr>
+<td>訓練ステップ数</td>
+<td>100,000（12時間）</td>
+<td>300,000（3.5日）</td>
+</tr>
+<tr>
+<td>1ステップの時間</td>
+<td>約0.4秒</td>
+<td>1.0秒</td>
+</tr>
+<tr>
+<td>パラメータ数</td>
+<td>65M</td>
+<td>213M</td>
+</tr>
+<tr>
+<td>PPL（dev）/ BLEU（dev）</td>
+<td>4.92 / 25.8</td>
+<td>4.33 / 26.4</td>
+</tr>
+</tbody>
+</table>
+<h3 id="impl-53">最適化手法（<a href="fulltext/05-training.html">§5.3</a>）</h3>
+<ul>
+<li>Adam（$\beta_{1}=0.9$、$\beta_{2}=0.98$、$\epsilon=10^{-9}$）。</li>
+<li>学習率は式(3)：$lrate=d_{\text{model}}^{-0.5}\cdot\min({step_num}^{-0.5},{step_num}\cdot{warmup_steps}^{-1.5})$。最初の $warmup_steps=4000$ ステップで線形に増加させ、その後はステップ数の逆平方根に比例して減少させる。</li>
+</ul>
+<h3 id="impl-54">正則化（<a href="fulltext/05-training.html">§5.4</a>）</h3>
+<ul>
+<li>残差ドロップアウト：各サブ層の出力（サブ層入力に加算され正規化される前）と、エンコーダ・デコーダ両スタックでの埋め込み＋位置エンコーディングの和に適用。ベースモデルでは $P_{drop}=0.1$。</li>
+<li>ラベル平滑化：$\epsilon_{ls}=0.1$。パープレキシティは悪化するが精度と BLEU スコアは改善する。</li>
+</ul>
+<h3 id="impl-52">ハードウェア（<a href="fulltext/05-training.html">§5.2</a>）</h3>
+<ul>
+<li>8基の NVIDIA P100 GPU を搭載した1台のマシンで訓練。</li>
+</ul>
+<h3 id="impl-61">推論（<a href="fulltext/06-results.html">§6.1</a>）</h3>
+<ul>
+<li>ビームサイズ 4、長さペナルティ $\alpha=0.6$ のビームサーチ。ベースモデルは最後の5チェックポイント（10分間隔で書き出し）、ビッグモデルは最後の20チェックポイントを平均化する。</li>
+<li>推論時の最大出力長は入力長 $+50$（早期終了あり）。</li>
+</ul>
+<h2 id="impl-62table-3">バリエーション分析から分かる効き方（<a href="fulltext/06-results.html">§6.2</a>、Table 3）</h2>
+<p>英独開発セット newstest2013、チェックポイント平均化なし。ベースモデルは PPL 4.92、BLEU 25.8、65M。PPL はワードピースあたりの値で、単語あたりの PPL と比較しないこと。</p>
+<ul>
+<li><strong>(A) ヘッド数</strong>（計算量一定）：$h=1$ で 24.9、$h=4$ で 25.5、$h=8$（ベース）・$h=16$ で 25.8、$h=32$ で 25.4。単一ヘッドは最良より 0.9 BLEU 悪く、分けすぎても低下する。</li>
+<li><strong>(B) キー次元</strong>：$d_k=16$ で 25.1（58M）、$d_k=32$ で 25.4（60M）、$d_k=64$（ベース）で 25.8（65M）。小さくすると品質が損なわれる。</li>
+<li><strong>(C) モデルサイズ</strong>：$N=2$ で 23.7、$N=4$ で 25.3、$N=8$ で 25.5（PPL 4.88）。$d_{\text{model}}=256$ で 24.5、$1024$ で 26.0。$d_{ff}=1024$ で 25.4、$4096$ で 26.2。ビッグモデルは 26.4（PPL 4.33、213M）。「予想通り、より大きなモデルがより良い」。</li>
+<li><strong>(D) 正則化</strong>：$P_{drop}=0.0$ で 24.6、$0.2$ で 25.5。$\epsilon_{ls}=0.0$ は PPL 4.67 と最良でも BLEU 25.3、$\epsilon_{ls}=0.2$ は PPL 5.47・BLEU 25.7。</li>
+<li><strong>(E) 位置エンコーディング</strong>：学習された位置埋め込みは PPL 4.92・BLEU 25.7 で、正弦波（PPL 4.92・BLEU 25.8）とほぼ同一。正弦波の採用理由は訓練時より長い系列への外挿への期待（<a href="fulltext/03-model-architecture.html">§3.5</a>）だが、論文内では未検証。</li>
+</ul>
+<h2 id="impl-4table-1">計算量の比較（<a href="fulltext/04-why-self-attention.html">§4</a>、Table 1）</h2>
+<table>
+<thead>
+<tr>
+<th>層タイプ</th>
+<th>層あたり計算量</th>
+<th>逐次演算</th>
+<th>最大経路長</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自己注意</td>
+<td>$O(n^2\cdot d)$</td>
+<td>$O(1)$</td>
+<td>$O(1)$</td>
+</tr>
+<tr>
+<td>回帰</td>
+<td>$O(n\cdot d^2)$</td>
+<td>$O(n)$</td>
+<td>$O(n)$</td>
+</tr>
+<tr>
+<td>畳み込み</td>
+<td>$O(k\cdot n\cdot d^2)$</td>
+<td>$O(1)$</td>
+<td>$O(\log_k(n))$</td>
+</tr>
+<tr>
+<td>自己注意（制限付き）</td>
+<td>$O(r\cdot n\cdot d)$</td>
+<td>$O(1)$</td>
+<td>$O(n/r)$</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>系列長 $n$ が表現次元 $d$ より小さい場合（ワードピース・バイトペアの文表現では典型的）に、自己注意は回帰層より高速。</li>
+<li>分離可能畳み込みは $O(k\cdot n\cdot d+n\cdot d^2)$ で、$k=n$ でも自己注意層＋位置ごとの FFN の組み合わせと計算量が等しい。</li>
+</ul>
+<h2 id="impl-_5">他タスクへの転用と注意の可視化</h2>
+<ul>
+<li><strong>英語構成素構文解析</strong>（<a href="fulltext/06-results.html">§6.3</a>、Table 4）：$d_{model}=1024$ の4層 Transformer、WSJ（約4万文）のみで F1 91.3、半教師あり（約1,700万文）で 92.7。タスク固有の調整はドロップアウト・学習率・ビームサイズを選ぶ少数の実験のみ。推論はビームサイズ 21、$\alpha=0.3$、最大出力長は入力長＋300。</li>
+<li><strong>注意可視化</strong>（<a href="fulltext/08-appendix-attention-visualizations.html">付録</a>）：第5層のエンコーダ自己注意で、長距離依存（Figure 3「making…more difficult」）、照応解決（Figure 4「its」）、ヘッドごとに異なるタスク（Figure 5）が観察される。定性的な示唆であり、体系的な分析は論文にない。</li>
+</ul>
+<h2 id="impl-47">限界と今後の課題（<a href="fulltext/04-why-self-attention.html">§4</a>、<a href="fulltext/07-conclusion.html">§7</a>）</h2>
+<ul>
+<li>非常に長い系列では $O(n^2\cdot d)$ が重い。局所的・制限付き注意機構の調査が今後の計画。</li>
+<li>デコーダの生成は逐次的で、生成の非逐次化が研究目標。</li>
+<li>テキスト以外のモダリティ（画像・音声・ビデオ）への拡張は今後の計画で、実験は翻訳と構文解析にとどまる。</li>
+</ul>
+<h2 id="impl-_6">つまずきどころ</h2>
+<ol>
+<li><strong>$\frac{1}{\sqrt{d_{k}}}$ のスケーリングを忘れないこと。</strong> スケーリングなしのドット積注意は、$d_{k}$ が大きいとソフトマックスの勾配が極小になり学習が進まなくなる（<a href="fulltext/03-model-architecture.html">§3.2.1</a>）。</li>
+<li><strong>デコーダのマスキングを実装すること。</strong> 未来の位置への接続に対応するソフトマックスの入力を $-\infty$ に設定し、出力埋め込みを1位置オフセットする。マスクがないと学習時に未来をカンニングしてしまい、推論時に再現できない（<a href="fulltext/03-model-architecture.html">§3.1</a>、<a href="fulltext/03-model-architecture.html">§3.2.3</a>）。</li>
+<li><strong>すべてのサブ層の出力次元を $d_{\text{model}}$ に統一すること。</strong> 残差接続（$x+\mathrm{Sublayer}(x)$）には次元の一致が必須。FFN の内層だけが $d_{ff}=2048$ と広い（<a href="fulltext/03-model-architecture.html">§3.1</a>、<a href="fulltext/03-model-architecture.html">§3.3</a>）。</li>
+<li><strong>埋め込みに $\sqrt{d_{\text{model}}}$ を掛けること。</strong> 掛けないと位置エンコーディングに対して埋め込みが小さくなりすぎる（<a href="fulltext/03-model-architecture.html">§3.4</a>）。</li>
+<li><strong>学習率スケジュールを式(3)通りに実装すること。</strong> ウォームアップ 4,000 ステップの線形増加＋逆平方根の減衰。Adam の $\beta_{2}=0.98$ は一般的な 0.999 ではない点に注意（<a href="fulltext/05-training.html">§5.3</a>）。</li>
+<li><strong>ラベル平滑化はパープレキシティを悪化させる。</strong> $\epsilon_{ls}=0.1$ で PPL は悪化するが BLEU は改善する。PPL だけを見て「悪化した」と判断しないこと（<a href="fulltext/05-training.html">§5.4</a>）。</li>
+<li><strong>英仏のビッグモデルはドロップアウト率が異なる。</strong> 英独のビッグモデルは $P_{drop}=0.3$ だが、英仏のビッグモデルは $P_{drop}=0.1$ を使う（<a href="fulltext/06-results.html">§6.1</a>）。</li>
+<li><strong>英仏 BLEU の表記ゆれに注意。</strong> Abstract・Table 2 ではビッグモデルの英仏 BLEU は 41.8 だが、§6.1 の本文では 41.0 と述べられている。原論文自体の表記ゆれであり、Day 4 で確認済み。引用時は出典（Table 2 か本文か）を明示すること（<a href="fulltext/06-results.html">§6.1</a>）。</li>
+<li><strong>ヘッド数は増やせば良いわけではない。</strong> 計算量一定の条件で、単一ヘッドは最良より 0.9 BLEU 悪く（24.9）、32 ヘッドでも 25.4 まで低下する。ベースの $h=8$〜16 が最適域（<a href="fulltext/06-results.html">§6.2</a>）。</li>
+<li><strong>$d_k$ を削りすぎないこと。</strong> $d_k=16$ で BLEU 25.1 まで低下する。適合性の判定には次元が要り、ドット積より洗練された適合性関数が有益な可能性が示唆されている（<a href="fulltext/06-results.html">§6.2</a>）。</li>
+<li><strong>ドロップアウトを外さないこと。</strong> $P_{drop}=0.0$ で BLEU 24.6 まで低下する。過学習回避に非常に有効（<a href="fulltext/06-results.html">§6.2</a>）。</li>
+<li><strong>層数を深くすれば必ず良くなるわけではない。</strong> $N=8$ は PPL 4.88 とベース（4.92）より良いが BLEU 25.5 とベース（25.8）を下回る（<a href="fulltext/06-results.html">§6.2</a>）。</li>
+<li><strong>長い系列では $O(n^2\cdot d)$ が効いてくる。</strong> 自己注意は逐次演算 $O(1)$・最大経路長 $O(1)$ だが計算量は系列長の2乗。制限付き自己注意（近傍サイズ $r$）は $O(r\cdot n\cdot d)$ になる代わりに経路長が $O(n/r)$ に増える（<a href="fulltext/04-why-self-attention.html">§4</a>）。</li>
+<li><strong>デコーダ生成は逐次的。</strong> エンコーダは並列化できても生成は1要素ずつ。生成の非逐次化は論文でも今後の研究目標とされている（<a href="fulltext/07-conclusion.html">§7</a>）。</li>
+</ol>
+<h2 id="impl-_7">根拠にした章</h2>
+<ul>
+<li><a href="fulltext/03-model-architecture.html">§3 Model Architecture</a> — アーキテクチャ、注意、FFN、埋め込み、位置エンコーディング</li>
+<li><a href="fulltext/05-training.html">§5 Training</a> — 訓練データとバッチ化、ハードウェアと日程、Adam と学習率の式(3)、残差ドロップアウトとラベル平滑化</li>
+<li><a href="fulltext/04-why-self-attention.html">§4 Why Self-Attention</a> — Table 1 の計算量・逐次演算・最大経路長の比較、制限付き自己注意、解釈可能性への言及</li>
+<li><a href="fulltext/06-results.html">§6 Results</a> — Table 2 の翻訳結果と英仏 BLEU の表記ゆれ、Table 3 のバリエーション分析、Table 4 の構文解析、推論時のビームサーチとチェックポイント平均化</li>
+<li><a href="fulltext/07-conclusion.html">§7 Conclusion</a> — 結論と今後の計画（制限付き注意、生成の非逐次化、他モダリティへの拡張）</li>
+<li><a href="fulltext/08-appendix-attention-visualizations.html">付録 Attention Visualizations</a> — Figure 3〜5 の注意可視化</li>
+</ul></article></section><section class="panel hidden" id="info"><article><div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#info-attention-is-all-you-need">Attention Is All You Need</a><ul>
+<li><a href="#info-_1">進捗</a></li>
+<li><a href="#info-_2">注意点</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div><h1 id="info-attention-is-all-you-need">Attention Is All You Need</h1>
+<ul>
+<li>著者: Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez, Kaiser, Polosukhin (Google Brain / Google Research / University of Toronto)</li>
+<li>arXiv: 1706.03762</li>
+<li>カテゴリー: 重要（important）</li>
+<li>タグ: Transformer / 注意機構 / 機械翻訳</li>
+<li>公式リポジトリ: https://github.com/tensorflow/tensor2tensor（2026-12-08 に実在を確認。公開・アーカイブ済み。後継は Trax）</li>
+<li>日程: 2026-12-08〜12-12（5日構成、本流）</li>
+</ul>
+<h2 id="info-_1">進捗</h2>
+<ul>
+<li>Day 1（12-08）全体説明＋全文対訳＋解説スライド（Marp v3、全44枚） — 完了（days/day1-overview.md、画像: images/day1-overview.svg、スライド: slides/attention-marp.md）</li>
+<li>Day 2（12-09）問題設定と背景 — 完了（days/day2-problem-background.md、画像: images/day2-problem-background.svg）</li>
+<li>Day 3（12-10）手法の詳細 — 完了（days/day3-method.md、画像: images/day3-method.svg、implementation.md 初版を作成）</li>
+<li>Day 4（12-11）実験の深掘り — 完了（days/day4-experiments.md、画像: images/day4-experiments.svg）</li>
+<li>Day 5（12-12）バリエーション分析・限界・総括 — 完了（days/day5-variation-limits.md、画像: images/day5-variation-limits.svg、implementation.md 完成版へ更新）</li>
+</ul>
+<h2 id="info-_2">注意点</h2>
+<ul>
+<li>英仏 BLEU は Abstract・Table 2 では 41.8 だが、§6.1 の本文では 41.0 と述べられている。原論文自体の表記ゆれとして記録し、Day 4 で確認済み（原論文の表記ゆれとして記録）。</li>
+<li>本論文には BERT の §5 のような「エラー分析」の章はない。Day 5 は Table 3 のバリエーション分析と §4 の比較、付録の注意可視化を材料に限界・総括を行う。</li>
+</ul></article></section></div></main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。MDが正本、HTMLは生成物です。</footer>
+<script>
+(function(){
+ var root=document.documentElement;
+ try{var t=localStorage.getItem('papers-theme');if(t)root.dataset.theme=t;}catch(e){}
+ document.querySelectorAll('.theme-btn').forEach(function(b){
+  b.addEventListener('click',function(){
+   var next=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=next;
+   try{localStorage.setItem('papers-theme',next);}catch(e){}});});
+ // tabs
+ document.querySelectorAll('[data-tabs]').forEach(function(group){
+  var tabs=group.querySelectorAll('.tab[data-target]');
+  function show(id){
+   tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.target===id?'true':'false');});
+   group.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('hidden',p.id!==id);});
+   if(history.replaceState)history.replaceState(null,'','#'+id);}
+  tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.target);});});
+  var h=location.hash.replace('#','');
+  if(h&&group.querySelector('#'+CSS.escape(h)+'.panel'))show(h);});
+ // card filter: search + chips
+ var search=document.querySelector('.search');
+ var activeChip={};
+ function applyFilter(){
+  var q=search?search.value.trim().toLowerCase():'';
+  document.querySelectorAll('[data-filter-item]').forEach(function(el){
+   var ok=!q||el.dataset.search.indexOf(q)>=0;
+   Object.keys(activeChip).forEach(function(k){
+    if(activeChip[k]&&el.dataset[k]!==undefined&&
+       (' '+el.dataset[k]+' ').indexOf(' '+activeChip[k]+' ')<0)ok=false;});
+   el.classList.toggle('hidden',!ok);});}
+ if(search)search.addEventListener('input',applyFilter);
+ document.querySelectorAll('.chip[data-filter-key]').forEach(function(chip){
+  chip.addEventListener('click',function(){
+   var k=chip.dataset.filterKey,v=chip.dataset.filterValue;
+   activeChip[k]=(activeChip[k]===v)?'':v;
+   document.querySelectorAll('.chip[data-filter-key="'+k+'"]').forEach(function(c){
+    c.setAttribute('aria-pressed',c.dataset.filterValue===activeChip[k]?'true':'false');});
+   applyFilter();});});
+})();
+</script>
+</body>
+</html>

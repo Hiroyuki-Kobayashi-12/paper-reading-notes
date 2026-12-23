@@ -6,43 +6,93 @@
 <title>SKILL.state — Day 3：手法の詳細 — paper-reading-notes</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#ffffff;color:#14202e;
-  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
-  font-size:18px;line-height:1.8}
-header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
-  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
-.wrap{max-width:920px;margin:0 auto;padding:0 20px}
-header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
-header.band p{margin:0;color:#3d5266;font-size:15px}
-nav.crumb{font-size:15px;margin-bottom:10px}
-nav.crumb a{color:#1b5fa8}
-main{padding:24px 20px 48px}
-main h1{font-size:30px;line-height:1.4}
-main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
-main h3{font-size:20px;margin-top:28px}
-a{color:#1b5fa8}
-img{max-width:100%;height:auto;background:#ffffff}
-table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
-th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
-th{background:#eaf3fb}
+:root{--ink:#14202e;--sub:#3d5266;--blue:#1b5fa8;--line:#d7e6f5;--yuzu:#f2c230;
+--bg:#fffdf7;--card:#ffffff;--soft:#f7fbff;--pink:#fdeef2;--mint:#eaf7f0}
+html[data-theme=dark]{--bg:#101826;--card:#ffffff;--soft:#1b2940;--line:#33507a}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+ font-size:18px;line-height:1.8}
+html[data-theme=dark] body{color:#eaf2fb}
+a{color:var(--blue)}
+.wrap{max-width:1020px;margin:0 auto;padding:0 20px}
+header.hero{background:linear-gradient(120deg,#eaf3fb,#fff7dd 55%,#fdeef2);
+ border-bottom:4px solid var(--yuzu);padding:30px 0 22px;color:#14202e}
+.hero-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.hero h1{font-size:32px;line-height:1.35;margin:0}
+.hero p{margin:6px 0 0;color:#3d5266;font-size:16px}
+.mascots{margin-left:auto;display:flex;gap:6px;align-items:flex-end}
+.mascots img{width:74px;height:74px;object-fit:contain}
+nav.crumb{font-size:15px;margin-bottom:8px}
+nav.crumb a{color:var(--blue)}
+.theme-btn{border:2px solid var(--line);background:#fff;color:#14202e;border-radius:999px;
+ padding:4px 14px;font-size:15px;cursor:pointer;font-family:inherit}
+main{padding:22px 0 52px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tab{border:2px solid var(--line);background:#fff;color:#14202e;border-radius:999px;
+ padding:6px 18px;font-size:17px;cursor:pointer;font-family:inherit;font-weight:600}
+.tab[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tab.day[aria-selected=true]{background:#e8a90c;border-color:#e8a90c;color:#14202e}
+.tab:disabled{opacity:.45;cursor:default}
+.search{width:100%;max-width:520px;padding:10px 16px;font-size:17px;border:2px solid var(--line);
+ border-radius:999px;font-family:inherit;background:#fff;color:#14202e}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1.5px solid var(--line);background:var(--soft);color:#14202e;border-radius:999px;
+ padding:2px 12px;font-size:14px;cursor:pointer;font-family:inherit}
+html[data-theme=dark] .chip{color:#eaf2fb}
+.chip[aria-pressed=true]{background:var(--yuzu);border-color:var(--yuzu);color:#14202e;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{background:var(--card);color:#14202e;border:1.5px solid var(--line);border-radius:20px;
+ padding:18px 20px;box-shadow:0 3px 10px rgba(20,60,110,.06)}
+.card h3{margin:4px 0 6px;font-size:20px;line-height:1.45}
+.card h3 a{text-decoration:none}
+.card .meta{font-size:14px;color:#3d5266;line-height:1.6}
+.card .thumb{width:64px;height:64px;object-fit:contain;float:right;margin:0 0 6px 10px}
+.badge{display:inline-block;border-radius:999px;padding:0 12px;font-size:13px;font-weight:700;
+ background:#eaf3fb;color:#1b5fa8}
+.badge.gen{background:#fff3cf;color:#8a6400}.badge.nlp{background:var(--pink);color:#a83a5c}
+.badge.field{background:var(--mint);color:#1e6b4a}
+.tag{display:inline-block;font-size:13px;color:#3d5266;background:#f2f6fb;border-radius:999px;
+ padding:0 10px;margin:2px 2px 0 0}
+.days{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.days a,.days span{border-radius:10px;padding:2px 10px;font-size:14px;font-weight:700;
+ text-decoration:none;background:#eaf3fb;color:#1b5fa8}
+.days span{background:#f0f0f0;color:#9aa7b4}
+article{background:#ffffff;color:#14202e;border:1.5px solid var(--line);border-radius:20px;
+ padding:10px 30px 30px}
+article h1{font-size:29px;line-height:1.45}
+article h2{font-size:24px;border-bottom:2px solid var(--line);padding-bottom:4px;margin-top:36px}
+article h3{font-size:20px;margin-top:28px}
+article img{max-width:100%;height:auto;background:#fff;border-radius:10px}
+article table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6;display:block;overflow-x:auto}
+article th,article td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+article th{background:#eaf3fb}
 code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
 pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
 pre code{background:none;padding:0}
-blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
-.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+blockquote{border-left:4px solid var(--yuzu);margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid var(--line);border-radius:14px;padding:10px 20px;margin:18px 0}
 .toc h2{font-size:18px;border:none;margin:4px 0}
-.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
-footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+.point{background:#fffaf0;border-left:4px solid var(--yuzu);padding:12px 16px;margin-top:32px;
+ border-radius:0 12px 12px 0;color:#14202e}
+.empty{text-align:center;padding:36px 10px;color:#3d5266}
+.empty img{width:110px;height:110px;object-fit:contain}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:18px 0;flex-wrap:wrap}
+.pager a{background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 18px;
+ text-decoration:none;font-weight:600;color:#14202e}
+footer{color:var(--sub);font-size:14px;padding:0 0 34px}
+html[data-theme=dark] footer{color:#b9cadd}
+.hidden{display:none!important}
+@media(max-width:640px){.hero h1{font-size:25px}.mascots img{width:54px;height:54px}
+ article{padding:6px 16px 22px}body{font-size:17px}}
 </style>
 </head>
 <body>
-<header class="band"><div class="wrap">
-<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ generative-ai / skill-state / days</nav>
-<h1>SKILL.state — Day 3：手法の詳細</h1>
-<p>day3-method.md を見返し用に整えたページです。正本はMDです。</p>
+<header class="hero"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">本棚</a> ／ generative-ai / skill-state / days ／ <button class="theme-btn" type="button">ダーク／ライト</button></nav>
+<div class="hero-row"><div><h1>SKILL.state — Day 3：手法の詳細</h1><p>day3-method.md を見返し用に整えたページです。正本はMDです。</p></div>
+<div class="mascots"><img src="../../../mascot-yuzu.svg" alt=""></div></div>
 </div></header>
-<main class="wrap">
-<div class="toc"><h2>目次</h2><div class="toc">
+<main class="wrap"><div class="tabs" role="tablist"><a class="tab day" role="tab" href="../index.html#day1">Day 1 全体</a><a class="tab day" role="tab" href="../index.html#day2">Day 2 背景</a><a class="tab day" role="tab" aria-selected="true" href="../index.html#day3">Day 3 手法</a><a class="tab day" role="tab" href="../index.html#day4">Day 4 実験</a><a class="tab day" role="tab" href="../index.html#day5">Day 5 限界・総括</a></div><div class="pager"><a href="day2-problem-setting.html">← Day 2</a><a href="../index.html#day3">論文ページでタブ表示</a><a href="day4-experiments.html">Day 4 →</a></div><article><div class="toc"><h2>目次</h2><div class="toc">
 <ul>
 <li><a href="#skillstate-day-3">SKILL.state — Day 3：手法の詳細</a><ul>
 <li><a href="#1-19">1. 実行サイクルの全体像 — 1ステップは9つの操作</a></li>
@@ -79,8 +129,7 @@ footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
 </li>
 </ul>
 </div>
-</div>
-<h1 id="skillstate-day-3">SKILL.state — Day 3：手法の詳細</h1>
+</div><h1 id="skillstate-day-3">SKILL.state — Day 3：手法の詳細</h1>
 <p><strong>論文：</strong> SKILL.state: Scalable Long-Horizon Agent Skills（Badhe et al., arXiv:2608.26263v2）
 <strong>日付：</strong> 2026-12-05（3日目／全5日）
 <strong>今日の範囲：</strong> 第3節「SKILL.state」（3.1〜3.3）、Algorithm 1、付録 A.4（SKILL.state のプロンプト実物）、付録 B.3（倉庫環境の具体的な実行例）</p>
@@ -278,10 +327,46 @@ Latest Observation: {observation}
 <p><strong>問2：B（5フィールド）</strong>
 第3.1節の記述の通り、100の多様な CTF 課題インスタンス全体で、単一の静的な5フィールド・スキーマ（discovered_flags, tested_hypotheses, active_files, working_dir, cmd_summary）が再利用される。スキーマはタスクごとではなくドメインごとに一度だけ作られる。</p>
 <p><strong>問3：B（SKILL.state: O(T)、会話型: O(T²)）</strong>
-第3.3節の式 (5)〜(7)より。会話型はステップ t のプロンプト長が O(t) なので、T ステップの累積は O(T²)。SKILL.state は各ステップのプロンプトが (P, Σ_t, O_t) のみで t に依存せず O(1) なので、累積は O(T) となる。</p>
-<div class="point">このページは生成物です。直すときは <a href="day3-method.md">day3-method.md</a>（MD）を直して、
-<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
-</main>
-<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+第3.3節の式 (5)〜(7)より。会話型はステップ t のプロンプト長が O(t) なので、T ステップの累積は O(T²)。SKILL.state は各ステップのプロンプトが (P, Σ_t, O_t) のみで t に依存せず O(1) なので、累積は O(T) となる。</p><div class="point">このページは生成物です。直すときは <a href="day3-method.md">day3-method.md</a>（MD）を直して、<code>build_pages.bat</code> で再生成してください。</div></article></main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。MDが正本、HTMLは生成物です。</footer>
+<script>
+(function(){
+ var root=document.documentElement;
+ try{var t=localStorage.getItem('papers-theme');if(t)root.dataset.theme=t;}catch(e){}
+ document.querySelectorAll('.theme-btn').forEach(function(b){
+  b.addEventListener('click',function(){
+   var next=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=next;
+   try{localStorage.setItem('papers-theme',next);}catch(e){}});});
+ // tabs
+ document.querySelectorAll('[data-tabs]').forEach(function(group){
+  var tabs=group.querySelectorAll('.tab[data-target]');
+  function show(id){
+   tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.target===id?'true':'false');});
+   group.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('hidden',p.id!==id);});
+   if(history.replaceState)history.replaceState(null,'','#'+id);}
+  tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.target);});});
+  var h=location.hash.replace('#','');
+  if(h&&group.querySelector('#'+CSS.escape(h)+'.panel'))show(h);});
+ // card filter: search + chips
+ var search=document.querySelector('.search');
+ var activeChip={};
+ function applyFilter(){
+  var q=search?search.value.trim().toLowerCase():'';
+  document.querySelectorAll('[data-filter-item]').forEach(function(el){
+   var ok=!q||el.dataset.search.indexOf(q)>=0;
+   Object.keys(activeChip).forEach(function(k){
+    if(activeChip[k]&&el.dataset[k]!==undefined&&
+       (' '+el.dataset[k]+' ').indexOf(' '+activeChip[k]+' ')<0)ok=false;});
+   el.classList.toggle('hidden',!ok);});}
+ if(search)search.addEventListener('input',applyFilter);
+ document.querySelectorAll('.chip[data-filter-key]').forEach(function(chip){
+  chip.addEventListener('click',function(){
+   var k=chip.dataset.filterKey,v=chip.dataset.filterValue;
+   activeChip[k]=(activeChip[k]===v)?'':v;
+   document.querySelectorAll('.chip[data-filter-key="'+k+'"]').forEach(function(c){
+    c.setAttribute('aria-pressed',c.dataset.filterValue===activeChip[k]?'true':'false');});
+   applyFilter();});});
+})();
+</script>
 </body>
 </html>
