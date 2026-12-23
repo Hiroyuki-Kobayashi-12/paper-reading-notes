@@ -1,0 +1,93 @@
+# References（参考文献）
+
+全79件。
+
+## 原文（English）
+
+- **[1]** J. Achiam, S. Adler, S. Agarwal, L. Ahmad, I. Akkaya, F. L. Aleman, D. Almeida, J. Altenschmidt, S. Altman, S. Anadkat, et al. (2023) Gpt-4 technical report. arXiv preprint arXiv:2303.08774.
+- **[2]** Anthropic (2025) Claude code: built for developers. External Links: Link
+- **[3]** J. Bai, S. Bai, Y. Chu, Z. Cui, K. Dang, X. Deng, Y. Fan, W. Ge, Y. Han, F. Huang, et al. (2023) Qwen technical report. arXiv preprint arXiv:2309.16609.
+- **[4]** I. Bouzenia, P. Devanbu, and M. Pradel (2024) RepairAgent: An Autonomous, LLM-Based Agent for Program Repair. External Links: 2403.17134, Link
+- **[5]** ByteDance Seed, Y. Zhang, J. Su, Y. Sun, C. Xi, X. Xiao, S. Zheng, A. Zhang, K. Liu, D. Zan, T. Sun, J. Zhu, S. Xin, D. Huang, Y. Bai, L. Dong, C. Li, J. Chen, H. Zhou, Y. Huang, G. Ning, X. Song, J. Chen, S. Liu, K. Shen, L. Xiang, and Y. Wu (2025) Seed-Coder: let the code model curate data for itself. External Links: 2506.03524, Link
+- **[6]** D. Chen, S. Lin, M. Zeng, D. Zan, J. Wang, A. Cheshkov, J. Sun, H. Yu, G. Dong, A. Aliev, et al. (2024) Coder: issue resolving with multi-agent and task graphs. arXiv preprint arXiv:2406.01304.
+- **[7]** M. Chen, J. Tworek, H. Jun, Q. Yuan, H. P. D. O. Pinto, J. Kaplan, H. Edwards, Y. Burda, N. Joseph, G. Brockman, et al. (2021) Evaluating large language models trained on code. arXiv preprint arXiv:2107.03374.
+- **[8]** S. Chen, S. Lin, X. Gu, Y. Shi, H. Lian, L. Yun, D. Chen, W. Sun, L. Cao, and Q. Wang (2025) SWE-exp: experience-driven software issue resolution. arXiv preprint arXiv:2507.23361.
+- **[9]** X. Cheng, X. Wang, X. Zhang, T. Ge, S. Chen, F. Wei, H. Zhang, and D. Zhao (2024) xRAG: Extreme Context Compression for Retrieval-augmented Generation with One Token.
+- **[10]** Z. Cheng, L. Lai, and Y. Liu (2026) Resolving the robustness-precision trade-off in financial rag through hybrid document-routed retrieval. External Links: 2603.26815
+- **[11]** Cursor (2025) Cursor – the ai code editor. External Links: Link
+- **[12]** Y. Fang, T. Sun, Y. Shi, and X. Gu (2025) Attentionrag: attention-guided context pruning in retrieval-augmented generation. arXiv preprint arXiv:2503.10720.
+- **[13]** Y. Fang, T. Sun, Y. Shi, M. Wang, and X. Gu (2025) LastingBench: defend benchmarks against knowledge leakage. arXiv preprint arXiv:2506.21614.
+- **[14]** P. Gao, Z. Tian, X. Meng, X. Wang, R. Hu, Y. Xiao, Y. Liu, Z. Zhang, J. Chen, C. Gao, et al. (2025) Trae agent: an llm-based agent for software engineering with test-time scaling. arXiv preprint arXiv:2507.23370.
+- **[15]** Google (2025) Gemini cli: command-line ai assistant. External Links: Link
+- **[16]** D. Guo, S. Lu, N. Duan, Y. Wang, M. Zhou, and J. Yin (2022) Unixcoder: unified cross-modal pre-training for code representation. arXiv preprint arXiv:2203.03850.
+- **[17]** D. Guo, C. Xu, N. Duan, J. Yin, and J. McAuley (2023) Longcoder: a long-range pre-trained language model for code completion. In International Conference on Machine Learning, pp. 12098–12107.
+- **[18]** J. He, J. Shi, T. Y. Zhuo, C. Treude, J. Sun, Z. Xing, X. Du, and D. Lo (2025) From code to courtroom: llms as the new software judges. arXiv preprint arXiv:2503.02246.
+- **[19]** C. Hu, W. Zeng, Y. Shi, B. Shen, and X. Gu (2026) In line with context: repository-level code generation via context inlining. arXiv preprint arXiv:2601.00376.
+- **[20]** M. Hu, J. Wang, W. Zhao, Q. Zeng, and L. Luo (2025) FlowMalTrans: unsupervised binary code translation for malware detection using flow-adapter architecture. arXiv preprint arXiv:2508.20212.
+- **[21]** B. Hui, J. Yang, Z. Cui, J. Yang, D. Liu, L. Zhang, T. Liu, J. Zhang, B. Yu, K. Dang, et al. (2024) Qwen2.5-coder technical report. arXiv preprint arXiv:2409.12186.
+- **[22]** H. Jiang, Q. Wu, C. Lin, Y. Yang, and L. Qiu (2023) LLMLingua: compressing prompts for accelerated inference of large language models. In Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing,
+- **[23]** H. Jiang, Q. Wu, X. Luo, D. Li, C. Lin, Y. Yang, and L. Qiu (2024) LongLLMLingua: accelerating and enhancing llms in long context scenarios via prompt compression. In Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics,
+- **[24]** C. E. Jimenez, J. Yang, A. Wettig, S. Yao, K. Pei, O. Press, and K. R. Narasimhan (2024) SWE-bench: can language models resolve real-world github issues?. In ICLR,
+- **[25]** M. Kang, W. Chen, D. Han, H. A. Inan, L. Wutschitz, Y. Chen, R. Sim, and S. Rajmohan (2025) ACON: optimizing context compression for long-horizon llm agents. arXiv preprint arXiv:2510.00615.
+- **[26]** P. Laban, H. Hayashi, Y. Zhou, and J. Neville (2025) LLMs Get Lost In Multi-Turn Conversation. External Links: 2505.06120, Link
+- **[27]** L. Lai, Z. Cheng, K. Cheng, and X. Qi (2026) Do transformers always win? an empirical study of semantic embeddings for short-text e-commerce reviews. External Links: Document
+- **[28]** T. Lan, J. Li, Y. Wang, X. Liu, X. Su, and G. Gao (2025) F2{}^{2}bench: an open-ended fairness evaluation benchmark for llms with factuality considerations. In Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing, pp. 2031–2046.
+- **[29]** T. Lan, X. Su, X. Liu, R. Wang, K. Chang, J. Li, and G. Gao (2025) McBE: a multi-task chinese bias evaluation benchmark for large language models. In Findings of the Association for Computational Linguistics: ACL 2025, pp. 6033–6056.
+- **[30]** P. Lewis, E. Perez, A. Piktus, F. Petroni, V. Karpukhin, N. Goyal, H. Küttler, M. Lewis, W. Yih, T. Rocktäschel, et al. (2020) Retrieval-augmented generation for knowledge-intensive nlp tasks. Advances in neural information processing systems 33, pp. 9459–9474.
+- **[31]** H. Li, Y. Shi, S. Lin, X. Gu, H. Lian, X. Wang, Y. Jia, T. Huang, and Q. Wang (2025) Swe-debate: competitive multi-agent debate for software issue resolution. arXiv preprint arXiv:2507.23348.
+- **[32]** J. Li, M. Wang, Z. Zheng, and M. Zhang (2023) Loogle: can long-context language models understand long contexts?. arXiv preprint arXiv:2311.04939.
+- **[33]** R. Li, L. B. Allal, Y. Zi, N. Muennighoff, D. Kocetkov, C. Mou, M. Marone, C. Akiki, J. Li, J. Chim, et al. (2023) Starcoder: may the source be with you!. arXiv preprint arXiv:2305.06161.
+- **[34]** Y. Li, B. Dong, F. Guerin, and C. Lin (2023) Compressing context to enhance inference efficiency of large language models. In Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing,
+- **[35]** T. Lindenbauer, I. Slinko, L. Felder, E. Bogomolov, and Y. Zharov (2025) The Complexity Trap: Simple Observation Masking Is as Efficient as LLM Summarization for Agent Context Management. External Links: 2508.21433, Link
+- **[36]** J. Liu, K. Wang, Y. Chen, X. Peng, Z. Chen, L. Zhang, and Y. Lou (2024) Large Language Model-Based Agents for Software Engineering: A Survey. External Links: 2409.02977
+- **[37]** N. F. Liu, K. Lin, J. Hewitt, A. Paranjape, M. Bevilacqua, F. Petroni, and P. Liang (2023) Lost in the middle: how language models use long contexts. arXiv preprint arXiv:2307.03172.
+- **[38]** Y. Liu, D. Iter, Y. Xu, S. Wang, R. Xu, and C. Zhu (2023) G-eval: nlg evaluation using gpt-4 with better human alignment. In Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing, pp. 2511–2522.
+- **[39]** M. Lu, W. Sun, W. Du, Z. Ling, X. Yao, K. Liu, and J. Chen (2025) Scaling llm multi-turn rl with end-to-end summarization-based context management. arXiv preprint arXiv:2510.06727.
+- **[40]** O. Majgaonkar, Z. Fei, X. Li, F. Sarro, and H. Ye (2025) Understanding code agent behaviour: an empirical study of success and failure trajectories. arXiv preprint arXiv:2511.00197.
+- **[41]** J. Mu, X. Li, and N. Goodman (2023) Learning to compress prompts with gist tokens. Advances in Neural Information Processing Systems 36, pp. 19327–19352.
+- **[42]** Z. Pan, Q. Wu, H. Jiang, M. Xia, X. Luo, J. Zhang, Q. Lin, V. Rühle, Y. Yang, C. Lin, et al. (2024) LLMLingua-2: data distillation for efficient and faithful task-agnostic prompt compression. In Findings of the Association for Computational Linguistics ACL 2024, pp. 963–981.
+- **[43]** W. Peng, Y. Shi, Y. Wang, X. Zhang, B. Shen, and X. Gu (2025) SWE-qa: can language models answer repository-level code questions?. arXiv preprint arXiv:2509.14635.
+- **[44]** Y. Qin, S. Wang, Y. Lou, J. Dong, K. Wang, X. Li, and X. Mao (2024) Agentfl: scaling llm-based fault localization to project-level context. arXiv preprint arXiv:2403.16362.
+- **[45]** S. Rando, L. Romani, A. Sampieri, L. Franco, J. Yang, Y. Kyuragi, F. Galasso, and T. Hashimoto (2025) LongCodeBench: evaluating coding llms at 1m context windows. arXiv preprint arXiv:2505.07897.
+- **[46]** Y. Shi, Y. Qian, H. Zhang, B. Shen, and X. Gu (2025) LongCodeZip: compress long context for code language models. arXiv preprint arXiv:2510.00446.
+- **[47]** Y. Shi, M. Sun, Z. Liu, M. Yang, Y. Fang, T. Sun, and X. Gu (2026) Reasoning in trees: improving retrieval-augmented generation for multi-hop question answering. arXiv preprint arXiv:2601.11255.
+- **[48]** Y. Shi, S. Wang, C. Wan, and X. Gu (2024) From code to correctness: closing the last mile of code generation with hierarchical debugging. arXiv preprint arXiv:2410.01215.
+- **[49]** Y. Shi, C. Xie, Z. Sun, Y. Chen, C. Zhang, L. Yun, C. Wan, H. Zhang, D. Lo, and X. Gu (2026) CodeOCR: on the effectiveness of vision language models in code understanding. arXiv preprint arXiv:2602.01785.
+- **[50]** H. Song, H. Liu, L. Sha, H. Zhang, and X. Gu (2024) FineCodeEval: fine-grained code evaluation using llm as a judge. arXiv preprint arXiv:2406.12170.
+- **[51]** W. Sun, M. Lu, Z. Ling, K. Liu, X. Yao, Y. Yang, and J. Chen (2025) Scaling long-horizon llm agent via context-folding. arXiv preprint arXiv:2510.11967.
+- **[52]** G. Team, P. Georgiev, V. I. Lei, R. Burnell, L. Bai, A. Gulati, G. Tanzer, D. Vincent, Z. Pan, S. Wang, et al. (2024) Gemini 1.5: unlocking multimodal understanding across millions of tokens of context. arXiv preprint arXiv:2403.05530.
+- **[53]** O. Team (2024) OpenHands: an open platform for ai software developers as generalist agents. Note: https://github.com/All-Hands-AI/OpenHands
+- **[54]** Q. Team (2025) Qwen3 technical report. External Links: 2505.09388, Link
+- **[55]** (2024) Tree-sitter. Note: https://tree-sitter.github.io/tree-sitter/
+- **[56]** G. Wan, M. Ling, X. Ren, R. Han, S. Li, and Z. Zhang (2025) COMPASS: enhancing agent long-horizon reasoning with evolving context. arXiv preprint arXiv:2510.08790.
+- **[57]** R. Wang, J. Guo, C. Gao, G. Fan, C. Y. Chong, and X. Xia (2025) Can llms replace human evaluators? an empirical study of llm-as-a-judge in software engineering. Proceedings of the ACM on Software Engineering 2 (ISSTA), pp. 1955–1977.
+- **[58]** X. Wang, B. Li, Y. Song, F. F. Xu, X. Tang, M. Zhuge, J. Pan, Y. Song, B. Li, J. Singh, H. H. Tran, F. Li, R. Ma, M. Zheng, B. Qian, Y. Shao, N. Muennighoff, Y. Zhang, B. Hui, J. Lin, R. Brennan, H. Peng, H. Ji, and G. Neubig (2024) OpenHands: An Open Platform for AI Software Developers as Generalist Agents. External Links: 2407.16741
+- **[59]** Y. Wang, X. Li, T. N. Nguyen, S. Wang, C. Ni, and L. Ding (2024) Natural is the best: model-agnostic code simplification for pre-trained large language models. Proceedings of the ACM on Software Engineering 1 (FSE), pp. 586–608.
+- **[60]** Y. Wang, Y. Wang, Z. Yue, H. Zeng, Y. Wang, I. Lourentzou, Z. Tu, X. Chu, and J. McAuley (2026) FASA: FREQUENCY-AWARE SPARSE ATTENTION. In The Fourteenth International Conference on Learning Representations, External Links: Link
+- **[61]** Y. Wang, F. Xiong, Y. Wang, L. Li, X. Chu, and D. D. Zeng (2025) Position bias mitigates position bias: mitigate position bias through inter-position knowledge distillation. In Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing, pp. 1495–1512.
+- **[62]** Z. Wang, Y. Shi, M. Li, Z. Liu, J. M. Zhang, C. Wan, and X. Gu (2026) EffiSkill: agent skill based automated code efficiency optimization. arXiv preprint arXiv:2603.27850.
+- **[63]** J. Wei, X. Wang, D. Schuurmans, M. Bosma, F. Xia, E. Chi, Q. V. Le, D. Zhou, et al. (2022) Chain-of-thought prompting elicits reasoning in large language models. Advances in neural information processing systems 35, pp. 24824–24837.
+- **[64]** C. S. Xia, Y. Deng, S. Dunn, and L. Zhang (2024) Agentless: Demystifying LLM-based Software Engineering Agents. External Links: 2407.01489
+- **[65]** C. S. Xia, Z. Wang, Y. Yang, Y. Wei, and L. Zhang (2025) Live-swe-agent: can software engineering agents self-evolve on the fly?. arXiv preprint arXiv:2511.13646.
+- **[66]** Y. Xiao, P. Gao, C. Peng, and Y. Xiong (2025) Improving the efficiency of llm agent systems through trajectory reduction. arXiv preprint arXiv:2509.23586.
+- **[67]** G. Yang, Y. Zhou, W. Cheng, X. Zhang, X. Chen, T. Y. Zhuo, K. Liu, X. Zhou, D. Lo, and T. Chen (2024) Less is More: DocString Compression in Code Generation. External Links: 2410.22793
+- **[68]** J. Yang, C. E. Jimenez, A. Wettig, K. Lieret, S. Yao, K. R. Narasimhan, and O. Press (2024) SWE-agent: agent-computer interfaces enable automated software engineering. In The Thirty-eighth Annual Conference on Neural Information Processing Systems, External Links: Link
+- **[69]** X. Yang, Z. Liu, C. Huang, J. Zhang, T. Zhang, Y. Zhang, and W. Lei (2025) ELABORATION: a comprehensive benchmark on human-llm competitive programming. arXiv preprint arXiv:2505.16667.
+- **[70]** S. Yao, J. Zhao, D. Yu, N. Du, I. Shafran, K. R. Narasimhan, and Y. Cao (2023) ReAct: synergizing reasoning and acting in language models. In The Eleventh International Conference on Learning Representations, ICLR 2023,
+- **[71]** R. Ye, Z. Zhang, K. Li, H. Yin, Z. Tao, Y. Zhao, L. Su, L. Zhang, Z. Qiao, X. Wang, P. Xie, F. Huang, S. Chen, J. Zhou, and Y. Jiang (2025) AgentFold: long-horizon web agents with proactive context management. arXiv preprint arXiv:2510.24699.
+- **[72]** W. Zeng, Y. Chai, H. Zhou, F. Meng, J. Zhou, and X. Gu (2026) Readability-robust code summarization via meta curriculum learning. arXiv preprint arXiv:2601.05485.
+- **[73]** W. Zeng, Y. Wang, C. Hu, Y. Shi, C. Wan, H. Zhang, and X. Gu (2025) Pruning the unsurprising: efficient code reasoning via first-token surprisal. arXiv preprint arXiv:2508.05988.
+- **[74]** F. Zhang, B. Chen, Y. Zhang, J. Keung, J. Liu, D. Zan, Y. Mao, J. Lou, and W. Chen (2023) RepoCoder: repository-level code completion through iterative retrieval and generation. In Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing, pp. 2471–2484.
+- **[75]** L. Zhang, Y. Li, J. Li, X. Xia, J. Yang, R. Luo, M. Wang, L. Chen, J. Liu, and M. Yang (2024) Hierarchical Context Pruning: Optimizing Real-World Code Completion with Repository-Level Pretrained Code LLMs. External Links: 2406.18294
+- **[76]** Y. Zhang, M. Li, D. Long, X. Zhang, H. Lin, B. Yang, P. Xie, A. Yang, D. Liu, J. Lin, F. Huang, and J. Zhou (2025) Qwen3 embedding: advancing text embedding and reranking through foundation models. arXiv preprint arXiv:2506.05176.
+- **[77]** Z. Zhang, H. Zhang, B. Shen, and X. Gu (2022) Diet code is healthy: simplifying programs for pre-trained models of code. In Proceedings of the 30th ACM Joint European Software Engineering Conference and Symposium on the Foundations of Software Engineering, pp. 1073–1084.
+- **[78]** J. Zhao, S. Xu, Z. Sun, F. Zhu, J. Ou, Y. Shi, C. Li, X. Zhang, and J. Xu (2026) DLLM-searcher: adapting diffusion large language model for search agents. arXiv preprint arXiv:2602.07035.
+- **[79]** S. Zheng, S. Jayasumana, B. Romera-Paredes, V. Vineet, Z. Su, D. Du, C. Huang, and P. H. Torr (2015) Conditional random fields as recurrent neural networks. In Proceedings of the IEEE international conference on computer vision, pp. 1529–1537.
+
+## 確認メモ
+
+- 抽出テキストの "Cited by" 行は指示に従い除去した。著者・年・タイトル・出典は抽出テキスト通りで、改行で分かれていた出典（会議名やページ範囲）は1行に結合した。
+- [55] は抽出テキストで著者名が欠けており "(2024) Tree-sitter." のみのため、そのまま収録した。
+- [22][23][24][34][42][60][68][70][77][79] など一部の項目は抽出テキストでページ範囲や出典の末尾が欠けている（会議名で終わる等）。捏造せず抽出通りに収録した。
+- [28] のタイトルは抽出テキストでは "F2{}^{2}bench" と崩れていたため、そのまま収録した。
+- "External Links: Link" 等の表記は抽出テキストの出典表記としてそのまま保持した。
