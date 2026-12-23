@@ -4,7 +4,7 @@
 arXiv:1810.04805（v2）
 位置づけ：緊急枠（自然言語カテゴリー）・5日構成の3日目
 
-![説明画像](../images/day3-method.png)
+![説明画像](../images/day3-method.svg)
 
 ## 今日の問い
 

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>要旨（Abstract） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ important / vit / fulltext</nav>
+<h1>要旨（Abstract）</h1>
+<p>00-abstract.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#abstract">要旨（Abstract）</a><ul>
+<li><a href="#english">原文（English）</a></li>
+<li><a href="#_1">直訳</a></li>
+<li><a href="#_2">章まとめ</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="abstract">要旨（Abstract）</h1>
+<h2 id="english">原文（English）</h2>
+<p>While the Transformer architecture has become the de-facto standard for natural language processing tasks, its applications to computer vision remain limited. In vision, attention is either applied in conjunction with convolutional networks, or used to replace certain components of convolutional networks while keeping their overall structure in place. We show that this reliance on CNNs is not necessary and a pure transformer applied directly to sequences of image patches can perform very well on image classification tasks. When pre-trained on large amounts of data and transferred to multiple mid-sized or small image recognition benchmarks (ImageNet, CIFAR-100, VTAB, etc.), Vision Transformer (ViT) attains excellent results compared to state-of-the-art convolutional networks while requiring substantially fewer computational resources to train.[^1]</p>
+<p>[^1]: Fine-tuning code and pre-trained models are available at https://github.com/google-research/vision_transformer</p>
+<h2 id="_1">直訳</h2>
+<p>Transformerアーキテクチャは自然言語処理タスクにおける事実上の標準となった一方で、そのコンピュータビジョンへの応用は依然として限られている。ビジョンにおいて、注意（attention）は、畳み込みネットワークと組み合わせて適用されるか、あるいは畳み込みネットワークの全体的な構造はそのままに保ちながら、その特定の構成要素を置き換えるために用いられている。私たちは、このCNNへの依存は必要ではなく、画像パッチの系列に直接適用された純粋なTransformerが、画像分類タスクにおいて非常に良い性能を発揮できることを示す。大量のデータで事前学習され、複数の中規模または小規模な画像認識ベンチマーク（ImageNet、CIFAR-100、VTABなど）へ転移されたとき、Vision Transformer（ViT）は、最先端の畳み込みネットワークと比較して優れた結果を達成しつつ、学習に要する計算資源は大幅に少なくて済む。[^1]</p>
+<p>[^1]: ファインチューニングのコードと事前学習済みモデルは https://github.com/google-research/vision_transformer で入手可能である。</p>
+<h2 id="_2">章まとめ</h2>
+<ul>
+<li>TransformerはNLPの事実上の標準だが、ビジョンへの応用は限られていた。</li>
+<li>従来のビジョンでの注意は、CNNとの併用、またはCNNの一部置き換えにとどまっていた。</li>
+<li>本論文は、CNNへの依存は不要であり、画像パッチの系列に直接適用する純粋なTransformerで画像分類が十分にうまくいくことを示す。</li>
+<li>大量データで事前学習して中・小規模ベンチマーク（ImageNet、CIFAR-100、VTABなど）へ転移すると、ViTは最先端CNNに匹敵する優れた結果を、大幅に少ない学習計算資源で達成する。</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="00-abstract.md">00-abstract.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ViT Day 5：限界・総括 — 主張は条件つき、規模があれば素の Transformer で勝てる — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ important / vit / days</nav>
+<h1>ViT Day 5：限界・総括 — 主張は条件つき、規模があれば素の Transformer で勝てる</h1>
+<p>day5-limits-conclusion.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#vit-day-5-transformer">ViT Day 5：限界・総括 — 主張は条件つき、規模があれば素の Transformer で勝てる</a><ul>
+<li><a href="#_1">今日の問い</a></li>
+<li><a href="#1-5">1. §5 結論：著者自身の言葉で</a></li>
+<li><a href="#2-d9d1042">2. エラー分析の材料：どこで弱いのか（付録D.9・D.10、§4.2）</a><ul>
+<li><a href="#vtab-7763d10table-9">VTAB 内訳：平均77.63の裏側（付録D.10、Table 9）</a></li>
+<li><a href="#objectnetd9">ObjectNet：分布外での性能（付録D.9）</a></li>
+</ul>
+</li>
+<li><a href="#3-d">3. 付録Dの追加分析：設計判断の裏づけと注意点</a><ul>
+<li><a href="#d4table-8">位置埋め込み：方式より有無が重要（付録D.4、Table 8）</a></li>
+<li><a href="#class-gapd3figure-9">[class] トークンと GAP：差は学習率だった（付録D.3、Figure 9）</a></li>
+<li><a href="#transformer-d2figure-8">Transformer の形状：深さが効き、幅は効きにくい（付録D.2、Figure 8）</a></li>
+<li><a href="#flopsd5figure-12">実測コスト：理論FLOPsと実速度（付録D.5、Figure 12）</a></li>
+<li><a href="#axial-attentiond6figure-13">Axial Attention：性能は上がるが計算も増える（付録D.6、Figure 13）</a></li>
+<li><a href="#adam-d1d7d8">その他：Adam の正当化、注意距離、注意マップ（付録D.1・D.7・D.8）</a></li>
+</ul>
+</li>
+<li><a href="#4">4. 限界の整理：主張の境界線</a></li>
+<li><a href="#5-5">5. 5日間の総括</a></li>
+<li><a href="#_2">理解度チェック</a><ul>
+<li><a href="#_3">解答・解説</a></li>
+</ul>
+</li>
+<li><a href="#_4">根拠にした章</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="vit-day-5-transformer">ViT Day 5：限界・総括 — 主張は条件つき、規模があれば素の Transformer で勝てる</h1>
+<p>論文：An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale（Alexey Dosovitskiy, Lucas Beyer, Alexander Kolesnikov, Dirk Weissenborn, Xiaohua Zhai, Thomas Unterthiner, Mostafa Dehghani, Matthias Minderer, Georg Heigold, Sylvain Gelly, Jakob Uszkoreit, Neil Houlsby）
+arXiv:2010.11929（v2）
+位置づけ：本流（重要カテゴリー）・5日構成の5日目（最終日）
+公式リポジトリ：https://github.com/google-research/vision_transformer</p>
+<p><img alt="説明画像" src="../images/day5-limits-conclusion.svg" /></p>
+<h2 id="_1">今日の問い</h2>
+<p>Day 4 では実験を精読し、「大規模事前学習が帰納バイアスに勝つ」という主張が、データ量と計算量を軸にした統制比較で裏づけられていることを確認しました。小さいデータでは ViT は ResNet に負け、大きいデータでは追い越し、同じ性能に必要な事前学習計算量は約2〜4倍少なくて済みます（§4.3・§4.4）。</p>
+<p>最終日の今日は §5（結論）と付録D（追加分析）を中心に、<strong>その主張がどこまで言えて、どこから先が言えないのか</strong>を切り分け、5日間全体を総括します。あわせて implementation.md を完成版へ更新します。</p>
+<p>結論を先に言えば、論文自身が挙げる残された課題は3つです。<strong>①検出・セグメンテーションなど他のコンピュータビジョンタスクへの適用、②自己教師あり事前学習の探索継続（改善は見られるが大規模な教師あり事前学習との隔たりは依然大きい）、③ViT のさらなるスケーリング（性能改善につながる可能性が高い）</strong>（§5）。そして実験条件から読める留保として、主張は大規模データという条件つきであること、最良数値は非公開の JFT-300M に依存すること、効率の主張にはスケジュール等への依存があることが残ります。</p>
+<h2 id="1-5">1. §5 結論：著者自身の言葉で</h2>
+<p>§5 の結論は短く明快です。コンピュータビジョンで自己注意を用いる従来研究とは異なり、初期のパッチ抽出ステップを除いて画像固有の帰納バイアスをアーキテクチャへ導入せず、画像をパッチの系列として解釈し、NLP で用いられる標準的な Transformer エンコーダで処理する。この単純でありながらスケーラブルな戦略は、大規模データセットでの事前学習と組み合わされると驚くほどよく機能し、Vision Transformer は事前学習が比較的安価でありながら、多くの画像分類データセットで最先端手法に匹敵するか、それを上回る（§5）。</p>
+<p>ここで重要なのは、結論の文自体に条件が埋め込まれていることです。「大規模データセットでの事前学習と組み合わされると」という限定なしに「ViT は CNN より優れている」とは、論文は一度も言っていません。Day 2 の問題設定（§1）から Day 4 のデータ要件（§4.3）まで一貫して、主張は条件つきです。この条件つきの形こそが、この論文の読み方として持ち帰るべき一番の型だと思います。</p>
+<p>残された課題として §5 は3点を挙げます。</p>
+<ol>
+<li><strong>他の CV タスクへの適用</strong>：検出やセグメンテーションのような他のタスクへ ViT を適用すること。本論文の結果は Carion et al. (2020) の結果と相まって、このアプローチの有望さを示すとされます（§5）。つまり本論文で実証されたのは画像分類であり、空間的な出力構造を要するタスクは未検証です。</li>
+<li><strong>自己教師あり事前学習</strong>：初期実験は改善を示すが、自己教師あり事前学習と大規模な教師あり事前学習の間には依然として大きな隔たりがある（§5）。Day 4 で見た masked patch prediction の ViT-B/16 79.9%（スクラッチ比+2%、教師あり事前学習には4%及ばない、§4.6）が、その隔たりの具体値です。</li>
+<li><strong>さらなるスケーリング</strong>：ViT のさらなるスケーリングは、おそらく性能の改善につながる（§5）。§4.4 の「試した範囲では飽和していない」という観察の裏返しで、上限は未検証のまま将来へ開かれています。</li>
+</ol>
+<h2 id="2-d9d1042">2. エラー分析の材料：どこで弱いのか（付録D.9・D.10、§4.2）</h2>
+<p>本論文には誤分類事例の定性分析はありませんが、付録D.10 の VTAB 内訳（Table 9）と付録D.9 の ObjectNet 結果から、弱い場所を読むことができます。</p>
+<h3 id="vtab-7763d10table-9">VTAB 内訳：平均77.63の裏側（付録D.10、Table 9）</h3>
+<p>ViT-H/14（JFT 事前学習）の VTAB-1k 平均は77.6ですが、タスクごとの幅は大きく、弱いタスクがはっきり残ります。</p>
+<table>
+<thead>
+<tr>
+<th>タスク</th>
+<th>ViT-H/14 (JFT)</th>
+<th>ViT-L/16 (JFT)</th>
+<th>ViT-L/16 (I21k)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flowers102</td>
+<td>99.7</td>
+<td>99.7</td>
+<td>99.3</td>
+</tr>
+<tr>
+<td>Pets</td>
+<td>97.2</td>
+<td>96.7</td>
+<td>92.7</td>
+</tr>
+<tr>
+<td>EuroSAT</td>
+<td>96.7</td>
+<td>96.5</td>
+<td>95.6</td>
+</tr>
+<tr>
+<td>Caltech101</td>
+<td>95.3</td>
+<td>95.4</td>
+<td>90.8</td>
+</tr>
+<tr>
+<td>Clevr-Count</td>
+<td>91.7</td>
+<td>86.4</td>
+<td>70.3</td>
+</tr>
+<tr>
+<td>DTD</td>
+<td>75.2</td>
+<td>74.3</td>
+<td>74.1</td>
+</tr>
+<tr>
+<td>Sun397</td>
+<td>65.0</td>
+<td>63.5</td>
+<td>61.0</td>
+</tr>
+<tr>
+<td>Clevr-Dist</td>
+<td>63.8</td>
+<td>63.1</td>
+<td>56.1</td>
+</tr>
+<tr>
+<td>dSpr-Ori</td>
+<td>63.3</td>
+<td>60.5</td>
+<td>64.9</td>
+</tr>
+<tr>
+<td>DMLab</td>
+<td>53.1</td>
+<td>49.7</td>
+<td>41.9</td>
+</tr>
+<tr>
+<td>sNORB-Elev</td>
+<td>51.2</td>
+<td>51.1</td>
+<td>41.7</td>
+</tr>
+<tr>
+<td>sNORB-Azim</td>
+<td>33.2</td>
+<td>36.2</td>
+<td>30.5</td>
+</tr>
+<tr>
+<td>平均（19タスク）</td>
+<td>77.6</td>
+<td>76.3</td>
+<td>72.7</td>
+</tr>
+</tbody>
+</table>
+<p>（Table 9 から抜粋。平均は Table 2 の77.63／76.28／72.72に対応。）</p>
+<p>読みどころは2つあります。第一に、自然画像の分類に近いタスク（Flowers102、Pets、Caltech101）ではほぼ飽和する一方、視点・向き・距離のような幾何学的理解を要する Structured 系（sNORB-Azim 33.2、sNORB-Elev 51.2、dSpr-Ori 63.3、Clevr-Dist 63.8）や DMLab（53.1）では絶対値が低く残ります。Day 4 で「Structured 群では従来手法を上回る」（§4.2、Figure 2）と確認しましたが、それは相対比較の話であり、絶対水準としてはまだ難しいタスク群です。第二に、ImageNet-21k 事前学習と JFT 事前学習の差はタスクで偏ります。Clevr-Count は70.3対91.7と21ポイント以上の差がつく一方、DTD は74.1対75.2、dSpr-Ori はむしろ I21k が64.9で JFT の63.3を上回ります。大規模事前学習の恩恵は均一ではなく、数える・位置を捉えるような能力に強く出る、と読めます。</p>
+<p>また §4.2 の Figure 2 では、医療・衛星画像の Specialized 群で上位2モデルの性能が同程度でした。Table 9 でも Camelyon 83.3、Retinopathy 76.6と、自然画像系の90点台には届きません。事前学習データ（自然画像中心）とのドメインのずれが残る場所では、規模の恩恵が相対的に小さいことが示唆されます。</p>
+<h3 id="objectnetd9">ObjectNet：分布外での性能（付録D.9）</h3>
+<p>旗艦モデル ViT-H/14 を ObjectNet ベンチマークで評価すると、top-5 精度82.1%、top-1 精度61.7%でした（付録D.9）。ImageNet の88.55%（Table 2）との差は、評価条件の違いを含むため直接の比較はできませんが、撮影条件の分布が変わるベンチマークでは絶対値が大きく下がることは、転移性能の主張を読むときの留保になります。論文はこの数値を付録に置くだけで議論を広げていませんが、弱点を隠さず載せている点は評価できます。</p>
+<h2 id="3-d">3. 付録Dの追加分析：設計判断の裏づけと注意点</h2>
+<p>付録Dは、本文の設計判断が「なんとなく」ではなく検証のうえで選ばれていることを示す材料です。実装に効くものから順に見ます。</p>
+<h3 id="d4table-8">位置埋め込み：方式より有無が重要（付録D.4、Table 8）</h3>
+<p>ViT-B/16、ImageNet 5-shot linear 評価での位置埋め込みアブレーション（Table 8）は次の通りです。</p>
+<table>
+<thead>
+<tr>
+<th>位置埋め込み</th>
+<th>デフォルト（stem直後）</th>
+<th>各層</th>
+<th>各層・共有</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>なし（bag of patches）</td>
+<td>0.61382</td>
+<td>N/A</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td>1次元</td>
+<td>0.64206</td>
+<td>0.63964</td>
+<td>0.64292</td>
+</tr>
+<tr>
+<td>2次元</td>
+<td>0.64001</td>
+<td>0.64046</td>
+<td>0.64022</td>
+</tr>
+<tr>
+<td>相対</td>
+<td>0.64032</td>
+<td>N/A</td>
+<td>N/A</td>
+</tr>
+</tbody>
+</table>
+<p>位置埋め込みがないモデルとあるモデルの間には大きな隔たりがある一方、符号化方式の間にはほとんど差がありません。著者らの推測は、Transformer エンコーダがピクセルレベルではなくパッチレベルの入力（例：224×224 に対して14×14）で動作するため、空間関係の表現を学習する難しさが方式間で等しくなる、というものです（付録D.4）。ただし、学習される位置埋め込み類似度の具体的なパターンは学習ハイパーパラメータに依存します（付録D.4、Figure 10）。「1次元で十分」は「空間情報が不要」ではなく、「パッチ解像度では方式の差が出ない」という条件つきの結論です。</p>
+<h3 id="class-gapd3figure-9">[class] トークンと GAP：差は学習率だった（付録D.3、Figure 9）</h3>
+<p>画像パッチ埋め込みを大域平均プーリング（GAP）して線形分類器につなぐ最初の試みは非常に悪い性能でしたが、原因は余分なトークンの有無でも GAP 操作でもなく、異なる学習率の必要性によって完全に説明されることが分かりました（付録D.3）。[class] トークン分類器と GAP 分類器は、適切な学習率を用いれば同様によく機能します（Figure 9）。これは実装上の重要な教訓で、「構造を変えたら性能が落ちた」場合に、構造そのものではなく最適化条件が合っていないだけのことがある、という典型例です。</p>
+<h3 id="transformer-d2figure-8">Transformer の形状：深さが効き、幅は効きにくい（付録D.2、Figure 8）</h3>
+<p>8層・$D=1024$・$D_{MLP}=2048$・パッチサイズ32を交点とするスケーリングアブレーションでは、深さのスケーリングが最大の改善をもたらし64層まで明確に見えますが、16層以降は収穫逓減が見えます。幅のスケーリングは最小の変化しか生じず、パッチサイズを小さくして系列長を増やすことは、パラメータを増やさずに堅牢な改善を示します。著者らは、計算量がパラメータ数よりも性能の良い予測子かもしれないこと、スケーリングは幅より深さを重視すべきことを示唆し、全体として全次元の比例スケーリングが堅牢だと結論します（付録D.2）。</p>
+<h3 id="flopsd5figure-12">実測コスト：理論FLOPsと実速度（付録D.5、Figure 12）</h3>
+<p>TPUv3 上の実測では、ViT モデルは同程度の ResNet に匹敵する速度を持ち、大きな ViT モデルはメモリ効率（コアに収まる最大バッチサイズ）で ResNet に対して明確な利点を持ちます。画像サイズに対する理論的な二重二次スケーリングは、最大解像度の最大モデルでかろうじて始まりかけているにすぎません（付録D.5）。ただしこれは TPUv3 での測定であり、ハードウェアが変われば実速度の関係も変わり得ます。理論計算量の主張（§4.4）と実測（付録D.5）を分けて読むことが大切です。</p>
+<h3 id="axial-attentiond6figure-13">Axial Attention：性能は上がるが計算も増える（付録D.6、Figure 13）</h3>
+<p>軸方向注意を用いる Axial-ViT-B/32 と Axial-ViT-B/16 は、対応する ViT-B より性能が良いものの、より多くの計算量を要します。各 Transformer ブロックが2つの Axial ブロック（行＋列）に置き換わり、MLP が1つ増えるためです。AxialResNet は精度／計算量のトレードオフでは妥当でも、素朴な実装は TPU 上で極めて遅く、広範な大規模実験には使えませんでした（付録D.6）。「構造に2次元性を戻せば性能は上がるが、単純さと計算効率を失う」という、ViT の設計判断の裏側を示す結果です。</p>
+<h3 id="adam-d1d7d8">その他：Adam の正当化、注意距離、注意マップ（付録D.1・D.7・D.8）</h3>
+<p>ResNet の JFT 事前学習では、Adam が SGD を平均で上回り（ResNet50 平均89.33対88.79、ResNet152x2 平均94.01対93.72、Table 7）、Adam 採用が正当化されます。ただし事前学習は7エポックのみで、絶対値は先行研究より低くなっています（付録D.1）。注意距離は低い層ではヘッドごとに大きくばらつき、深さとともに増え、ネットワーク後半ではほとんどのヘッドがトークン全体に広く注意を向けます（付録D.7、Figure 11）。注意マップは Attention Rollout（全ヘッド平均＋全層の重み行列の再帰的乗算）で計算されています（付録D.8）。</p>
+<h2 id="4">4. 限界の整理：主張の境界線</h2>
+<p>5日間の内容を踏まえ、限界を「論文が明記したもの」と「実験条件から読めるもの」に分けて整理します。</p>
+<p><strong>論文が明記した限界・課題（§5、§4.6）</strong></p>
+<ul>
+<li>実証範囲は画像分類。検出・セグメンテーションなど他タスクへの適用は今後の課題（§5）</li>
+<li>自己教師あり事前学習は改善を示すが、大規模教師あり事前学習との隔たりは依然大きい（§5、§4.6で4%差）</li>
+<li>さらなるスケーリングの効果は未検証。試した範囲では飽和していない（§4.4、§5）</li>
+</ul>
+<p><strong>実験条件から読める留保（§1、§4.2・§4.3、付録D）</strong></p>
+<ul>
+<li>主張はデータ規模の条件つき。小データでは帰納バイアスの欠如が不利で、正則化を最適化しても ViT-Large が ViT-Base に劣る（§4.3、Table 5）</li>
+<li>最良数値は非公開の JFT-300M 事前学習に依存。公開データ（ImageNet-21k）では VTAB 72.72 と一段下がる（Table 2）</li>
+<li>事前学習効率はスケジュール・オプティマイザ・weight decay にも依存し得る。統制比較（§4.4）でも優位は保たれたが、「2〜4倍」はその統制下の5データセット平均（§4.2・§4.4）</li>
+<li>VTAB の絶対値には弱いタスクが残る（sNORB-Azim 33.2、DMLab 53.1など、Table 9）。Specialized 群では差が付きにくい（§4.2）</li>
+<li>ObjectNet では top-1 61.7%（付録D.9）。分布外条件での絶対値は下がる</li>
+<li>系列長はパッチサイズの2乗に反比例し、注意計算は系列長の2乗に比例する。高解像度・小パッチでは計算とメモリが実効上限になる（§3.1・§4.1、付録D.5）</li>
+</ul>
+<h2 id="5-5">5. 5日間の総括</h2>
+<table>
+<thead>
+<tr>
+<th>日</th>
+<th>範囲</th>
+<th>一行まとめ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Day 1</td>
+<td>全体</td>
+<td>ViT＝パッチ列＋[class]トークン＋位置埋め込み→標準Transformerエンコーダ。大規模事前学習と組み合わせてSOTAに匹敵・凌駕</td>
+</tr>
+<tr>
+<td>Day 2</td>
+<td>§1・§2</td>
+<td>NLPの成功方程式（スケーリング＋大規模事前学習）を画像へ。CNN支配と特殊な注意パターンの壁に対し、最小限の変更で直接適用する賭け</td>
+</tr>
+<tr>
+<td>Day 3</td>
+<td>§3・付録A</td>
+<td>帰納バイアスはパッチ抽出と位置補間の2箇所だけ。空間関係はゼロから学習し、ハイブリッドも選択肢に残す</td>
+</tr>
+<tr>
+<td>Day 4</td>
+<td>§4・付録B・C</td>
+<td>小データで負け、大データで逆転。同じ性能に計算量約2〜4倍少なく、ハイブリッド優位は小規模だけ、飽和なし</td>
+</tr>
+<tr>
+<td>Day 5</td>
+<td>§5・付録D</td>
+<td>課題は他タスク適用・自己教師あり・さらなるスケーリング。設計判断はアブレーションで裏づけられ、弱いタスクも内訳で見える</td>
+</tr>
+</tbody>
+</table>
+<p>この論文から持ち帰るべき読み方の型は3つあると思います。第一に、<strong>主張は条件とセットで読む</strong>こと。「ViT は強い」ではなく「大規模事前学習という条件のもとで、帰納バイアスの少なさが制約から自由度に変わる」。第二に、<strong>相手を強くして比べる</strong>こと。ベースラインは転移に整えた ResNet (BiT) で、Adam 採用も付録D.1 で検証され、小データ側は正則化を最適化したうえでの結果でした。第三に、<strong>弱点を内訳で残す</strong>こと。VTAB の平均だけでなくタスク別内訳（Table 9）と ObjectNet（付録D.9）が置かれているため、主張の境界を読み手が自分で確かめられます。</p>
+<p>implementation.md は本日、§4.2〜§4.6 の実験結果、§5 の限界、付録C・D の追加分析（位置埋め込み、GAPと学習率、形状スケーリング、実測コスト、Axial Attention）を反映して完成版へ更新しました。</p>
+<p>次の1本は、ViT 読書中に提示された候補（CLIP・DeiT・MAE・LoRA、および GitHub Copilot 効率化・知の構造化に関する候補）から、ひろゆきの選択待ちです。選択されるまでストックは確定しません。</p>
+<h2 id="_2">理解度チェック</h2>
+<p>Q1. §5 が挙げる残された課題として正しい組み合わせはどれですか？
+- (a) 検出・セグメンテーションなど他タスクへの適用、自己教師あり事前学習の探索継続、さらなるスケーリング
+- (b) 位置埋め込みの2次元化、[class]トークンの廃止、CNNとの完全統合
+- (c) ImageNet でのスクラッチ学習、パッチサイズの固定、Adam の廃止
+- (d) VTAB の廃止、JFT の公開、TPU 以外での測定</p>
+<p>Q2. 付録D.4 の位置埋め込みアブレーション（Table 8、ViT-B/16、ImageNet 5-shot linear）の結論として正しいものはどれですか？
+- (a) 位置埋め込みなし（0.61382）が最も良く、空間情報は不要である
+- (b) 位置埋め込みの有無には大きな隔たりがあるが、1次元（0.64206）・2次元（0.64001）・相対（0.64032）の方式間にはほとんど差がない
+- (c) 2次元位置埋め込みが1次元を大きく上回る
+- (d) 各層に位置埋め込みを入れる方式だけが有効である</p>
+<p>Q3. VTAB 内訳（付録D.10、Table 9）と ObjectNet（付録D.9）から読めることとして正しいものはどれですか？
+- (a) ViT-H/14 は全19タスクで90点以上を取り、弱いタスクはない
+- (b) 平均77.6の裏側に sNORB-Azim 33.2、DMLab 53.1 のような弱いタスクが残り、ObjectNet では top-1 61.7%・top-5 82.1%である
+- (c) ImageNet-21k 事前学習は全タスクで JFT 事前学習と同等である
+- (d) 自己教師あり事前学習は教師あり事前学習を上回った</p>
+<h3 id="_3">解答・解説</h3>
+<ul>
+<li>Q1: (a)。§5 の通り、課題は検出・セグメンテーションなど他の CV タスクへの適用（Carion et al. (2020) と合わせて有望）、自己教師あり事前学習の探索継続（大規模教師あり事前学習との隔たりは依然大きい）、さらなるスケーリング（性能改善の可能性が高い）の3点です。</li>
+<li>Q2: (b)。Table 8 の通り、位置埋め込みなしは0.61382と大きく劣りますが、1次元0.64206、2次元0.64001、相対0.64032と方式間の差はほとんどありません。パッチレベルの入力では空間次元が小さく（例：14×14）、方式間で学習の難しさが等しくなるためと推測されています（付録D.4）。</li>
+<li>Q3: (b)。Table 9 の通り、ViT-H/14（JFT）の VTAB 平均77.6の内訳には sNORB-Azim 33.2、sNORB-Elev 51.2、DMLab 53.1 などの弱いタスクが残ります。ObjectNet では top-5 82.1%、top-1 61.7%です（付録D.9）。ImageNet-21k 事前学習は平均72.7で JFT 事前学習に届かず、自己教師あり事前学習（79.9%）は教師あり事前学習に4%及びません（§4.6）。</li>
+</ul>
+<h2 id="_4">根拠にした章</h2>
+<ul>
+<li><a href="../fulltext/05-conclusion.html">§5 Conclusion</a> — 結論（パッチ抽出以外に画像固有の帰納バイアスを入れない単純でスケーラブルな戦略）と残された課題3点（他タスク適用、自己教師あり、さらなるスケーリング）</li>
+<li><a href="../fulltext/09-appendix-d-additional-analyses.html">付録D Additional Analyses</a> — SGD対Adam（D.1、Table 7）、Transformerの形状（D.2、Figure 8）、ヘッドと[class]トークン（D.3、Figure 9）、位置埋め込み（D.4、Table 8）、実測計算コスト（D.5、Figure 12）、Axial Attention（D.6、Figure 13）、注意距離（D.7）、注意マップ（D.8）、ObjectNet（D.9）、VTAB内訳（D.10、Table 9）</li>
+<li><a href="../fulltext/04-experiments.html">§4 Experiments</a> — SOTA比較と効率への留保（§4.2、Table 2、Figure 2）、データ要件（§4.3）、スケーリング（§4.4）、自己教師あり（§4.6）の回収</li>
+<li><a href="../fulltext/03-method.html">§3 Method</a> — 帰納バイアスの少なさと系列長（§3.1・§3.2）の回収</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="day5-limits-conclusion.md">day5-limits-conclusion.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

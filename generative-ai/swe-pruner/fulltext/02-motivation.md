@@ -4,11 +4,11 @@
 
 Figure 2: Token cost distribution over different tool calls for Mini-SWE-Agent on SWE-Bench Verified with Claude Sonnet 4.5. Read operations dominate token consumption at 76.1%, motivating the need for context pruning mechanisms.
 
-![Figure 2 切り抜き](../images/fig2.png)
+![Figure 2 切り抜き](../images/fig2.svg)
 
 Figure 3: Overview of SWE-Pruner. Left: The Interaction Workflow demonstrates how SWE-Pruner functions as a middleware between the Coding Agent and the Environment. It intercepts the Raw Context from file operations and delivers a Pruned Context to the agent. Right: The Pruning Pipeline details the internal mechanism. Based on a specific goal hint from the coding agent, the neural skimmer processes the raw context through line-level scoring and adaptive selection to deliver the pruned context.
 
-![Figure 3 切り抜き](../images/fig3.png)
+![Figure 3 切り抜き](../images/fig3.svg)
 
 In practice, coding agents spend an excessive amount of their token budget on repeatedly exploring the codebase [40, 66]. To quantify this, we perform a preliminary analysis of the trajectories by a Mini SWE Agent [68]. The agent is instantiated with Claude Sonnet 4.5 on SWE-Bench Verified. We extract action types from the trajectories and categorize them into three types: 1) read, which denotes file and directory inspection operations such as cat, grep, and head; 2) execute, which means running programs or scripts for testing, and 3) edit, representing in-place modifications. We count the total tokens consumed in each agent round. As shown in Figure 2, read-type operations consume an overwhelming 76.1% of total tokens, significantly exceeding execute (12.1%) and edit (11.8%) operations combined. This issue is further exacerbated in multi-round agent interactions, where code retrieved in earlier rounds persists in the context and accumulates as the interaction progresses. Similar patterns are observed with other backbone models like GLM-4.6 (Appendix A).
 
@@ -18,11 +18,11 @@ This empirical pattern reveals a critical opportunity for context optimization. 
 
 Figure 2: Claude Sonnet 4.5を用いたSWE-Bench VerifiedにおけるMini-SWE-Agentの、異なるツール呼び出しにわたるトークンコスト分布。読み取り操作（read operations）がトークン消費の76.1%を占めて支配的であり、コンテキスト枝刈り機構（context pruning mechanisms）の必要性を動機付けている。
 
-![Figure 2 切り抜き](../images/fig2.png)
+![Figure 2 切り抜き](../images/fig2.svg)
 
 Figure 3: SWE-Prunerの概要。左：Interaction Workflow（相互作用ワークフロー）は、SWE-PrunerがCoding Agent（コーディングエージェント）とEnvironment（環境）の間のミドルウェア（middleware）としてどのように機能するかを示す。それはファイル操作からのRaw Context（生コンテキスト）を傍受し、Pruned Context（枝刈り済みコンテキスト）をエージェントに届ける。右：Pruning Pipeline（枝刈りパイプライン）は内部機構を詳述する。コーディングエージェントからの具体的なゴールヒント（goal hint）に基づいて、ニューラル・スキマー（neural skimmer）は行レベルのスコア付け（line-level scoring）と適応的選択（adaptive selection）を通じて生コンテキストを処理し、枝刈り済みコンテキストを届ける。
 
-![Figure 3 切り抜き](../images/fig3.png)
+![Figure 3 切り抜き](../images/fig3.svg)
 
 実際には、コーディングエージェントはコードベースを繰り返し探索することに、トークン予算の過剰な量を費やしている[40, 66]。これを定量化するため、我々はMini SWE Agent [68]による軌跡（trajectories）の予備的分析を実行する。エージェントはSWE-Bench Verified上でClaude Sonnet 4.5を用いてインスタンス化される。我々は軌跡からアクションタイプを抽出し、それらを3つのタイプに分類する。1) read（読み取り）：cat、grep、headのようなファイルとディレクトリの検査操作を表す。2) execute（実行）：テストのためにプログラムやスクリプトを実行することを意味する。3) edit（編集）：その場での修正（in-place modifications）を表す。我々は各エージェントラウンドで消費された総トークンを数える。Figure 2に示すように、readタイプの操作は総トークンの圧倒的な76.1%を消費し、execute（12.1%）とedit（11.8%）の操作を合わせたものを大幅に上回る。この問題は、複数ラウンドのエージェント相互作用においてさらに悪化する。そこでは、初期のラウンドで取得されたコードがコンテキスト内に残り続け、相互作用が進むにつれて蓄積する。GLM-4.6のような他のバックボーンモデルでも同様のパターンが観察される（Appendix A）。
 

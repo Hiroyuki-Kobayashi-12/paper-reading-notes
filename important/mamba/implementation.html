@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mamba — 実装の観点のまとめ（完成版） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../index.html">paper-reading-notes 本棚</a> ／ important / mamba</nav>
+<h1>Mamba — 実装の観点のまとめ（完成版）</h1>
+<p>implementation.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#mamba">Mamba — 実装の観点のまとめ（完成版）</a><ul>
+<li><a href="#_1">公式実装</a></li>
+<li><a href="#_2">再現するときの要点</a><ul>
+<li><a href="#ssm-s632">選択的 SSM 層（S6）（§3.2）</a></li>
+<li><a href="#selective-scan33-d">selective scan（§3.3、付録 D）</a></li>
+<li><a href="#mamba-34">Mamba ブロックとアーキテクチャ（§3.4）</a></li>
+<li><a href="#36">初期化と数値の型（§3.6）</a></li>
+<li><a href="#35">解釈の要点（デバッグ時の確認観点）（§3.5）</a></li>
+</ul>
+</li>
+<li><a href="#4-e">データと前処理（§4、付録 E）</a></li>
+<li><a href="#_3">主要ハイパーパラメータ</a><ul>
+<li><a href="#4-e_1">実験設定（§4、付録 E）</a></li>
+</ul>
+</li>
+<li><a href="#5">限界と適用範囲（§5）</a></li>
+<li><a href="#_4">つまずきどころ</a></li>
+<li><a href="#_5">再現チェックリスト</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="mamba">Mamba — 実装の観点のまとめ（完成版）</h1>
+<p><strong>論文：</strong> Mamba: Linear-Time Sequence Modeling with Selective State Spaces（Gu &amp; Dao, arXiv:2312.00752）
+<strong>状態：</strong> 完成版（Day 5・2026-12-17 更新）。初版（Day 3・2026-12-15、§3と付録 A・C・D）に、実験設定・ハイパーパラメータ（§4、付録 E）と限界（§5）を反映した。
+<strong>根拠：</strong> 各項目の出典は <code>fulltext/</code> の対訳ファイルにリンクする。数値はすべて論文原文と照合済み。</p>
+<h2 id="_1">公式実装</h2>
+<ul>
+<li><strong>公式リポジトリ：</strong> https://github.com/state-spaces/mamba — 論文 §1 に明記。2026-12-13 に実在を確認済み。</li>
+<li>参照：<a href="https://arxiv.org/abs/2312.00752">arXiv:2312.00752</a></li>
+<li>再現の第一選択は公式リポジトリの selective scan カーネルを使うこと。自前実装では §3.3 のハードウェア対応（カーネル融合・並列スキャン・再計算）を再現しない限り、速度とメモリで論文の主張に届かない（§3.3、付録 D）。</li>
+</ul>
+<h2 id="_2">再現するときの要点</h2>
+<h3 id="ssm-s632">選択的 SSM 層（S6）（<a href="fulltext/03-selective-state-space-models.html">§3.2</a>）</h3>
+<ul>
+<li>入力 $x$：$\mathtt{(B,L,D)}$、出力 $y$：$\mathtt{(B,L,D)}$。$B$ はバッチサイズ、$L$ は系列長、$D$ はチャネル数、$N$ は状態次元。</li>
+<li>$\bm{A}$：$\mathtt{(D,N)}$ の Parameter。構造化された $N\times N$ 行列を表す（対角構造、§2）。選択化しない。</li>
+<li>$\bm{B}$：$\mathtt{(B,L,N)}$ ← $s_B(x)=\mathsf{Linear}_N(x)$。チャネル $D$ 方向には共有される。</li>
+<li>$\bm{C}$：$\mathtt{(B,L,N)}$ ← $s_C(x)=\mathsf{Linear}_N(x)$。同上。</li>
+<li>$\Delta$：$\mathtt{(B,L,D)}$ ← $\tau_\Delta(\text{Parameter}+s_\Delta(x))$。$s_\Delta(x)=\mathsf{Broadcast}<em>D(\mathsf{Linear}<em>1(x))$、$\tau</em>\Delta=\mathsf{softplus}$。一般化として次元 $\mathtt{R}$（$\mathtt{D}$ の小さな割合）への射影や低ランク射影 $s</em>\Delta(x)=\mathsf{Linear}_D(\mathsf{Linear}_R(x))$ も可（§3.6）。</li>
+<li>離散化：$\overline{\bm{A}},\overline{\bm{B}}$：$\mathtt{(B,L,D,N)}$ ← discretize$(\Delta,\bm{A},\bm{B})$。ZOH では $\overline{\bm{A}}=\exp(\Delta\bm{A})$、$\overline{\bm{B}}=(\Delta\bm{A})^{-1}(\exp(\Delta\bm{A})-\bm{I})\cdot\Delta\bm{B}$（式（4）、§2）。</li>
+<li>計算は時変のため再帰（スキャン）のみ。畳み込みモードは使えない（§3.2）。</li>
+<li>$\Delta$ の1次元射影＋ブロードキャストは、入力を完全に無視する場合に全 $D$ チャネルが無視すべきであるため（§3.5.1）。チャネルごとに独立な $\Delta$ に変えると、この一貫性が崩れる。</li>
+</ul>
+<h3 id="selective-scan33-d">selective scan（<a href="fulltext/03-selective-state-space-models.html">§3.3</a>、<a href="fulltext/10-appendix-d-hardware-aware-algorithm.html">付録 D</a>）</h3>
+<ul>
+<li>3技法：カーネル融合、並列スキャン、再計算。</li>
+<li>$\mathtt{(B,L,D,N)}$ のスキャン入力 $(\overline{\bm{A}},\overline{\bm{B}})$ を HBM に準備しない。パラメータ $(\Delta,\bm{A},\bm{B},\bm{C})$（$O(BLD+DN)$ バイト）を HBM から SRAM へロードし、SRAM で離散化・並列結合スキャン・$\bm{C}$ との乗算を行い、出力 $\mathtt{(B,L,D)}$ だけを HBM へ書き戻す。</li>
+<li>IO は $O(N)$ 倍削減され、実際には演算が20〜40倍高速化される（付録 D、§4.5 参照）。</li>
+<li>系列が SRAM に収まらない場合はチャンクに分割し、中間スキャン状態を引き継いで継続する（付録 D）。</li>
+<li>中間状態 $\mathtt{(B,L,D,N)}$ は保存せず、逆伝播で再計算する。ブロック全体でも、再計算が速い中間活性化（活性化関数や短い畳み込みの出力）は保存しない（付録 D）。</li>
+<li>活性化メモリの目安（FP16／BF16 混合精度）：選択的 SSM 約16バイト／トークン。注意層（FlashAttention）約12バイト＋MLP 層約20バイト＝32バイトに対し、選択的 SSM 2層 ≒ 注意層＋MLP 層（付録 D）。</li>
+<li>FLOPs の目安：素朴な再帰は $O(BLDN)$、畳み込みは $O(BLD\log L)$。前者は定数係数が小さいため、長い系列・大きすぎない $N$ では再帰が少ない FLOPs になりうる（§3.3.2）。ボトルネックは FLOPs でなくメモリ帯域幅。</li>
+</ul>
+<h3 id="mamba-34">Mamba ブロックとアーキテクチャ（<a href="fulltext/03-selective-state-space-models.html">§3.4</a>）</h3>
+<ul>
+<li>注意も MLP もない単一ブロックを、標準的な正規化と残差接続を交互に配置しながら均質に繰り返す。</li>
+<li>モデル次元 $D$ を拡張係数 $E$ で拡張。実験では常に $E=2$ 固定。</li>
+<li>パラメータのほとんどは線形射影：1ブロック $3ED^2$（入力射影 $2ED^2$、出力射影 $ED^2$）。内側 SSM のパラメータ（$\Delta,\bm{B},\bm{C}$ の射影と $\bm{A}$）は比較してはるかに小さい。</li>
+<li>ブロックの2つのスタックで Transformer の MHA＋MLP の $12D^2$ パラメータに合わせる（$E=2$ のとき1ブロック $6D^2$）。</li>
+<li>活性化は SiLU／Swish（$\sigma$）。H3 比で最初の乗算ゲートを活性化関数に置換、MLP 比で主分岐に SSM を追加（Figure 3）。</li>
+<li>任意の正規化層として LayerNorm（RetNet の同様位置の使用に動機付け）。</li>
+</ul>
+<h3 id="36">初期化と数値の型（<a href="fulltext/03-selective-state-space-models.html">§3.6</a>）</h3>
+<ul>
+<li>デフォルトは実数値。タスクの1つを除くすべてで良好。複素数は連続モダリティ（音声、動画）向けの仮説。</li>
+<li>$\bm{A}$ の初期化：実数デフォルトは S4D-Real（$n$ 番目要素 $-(n+1)$）、複素数デフォルトは S4D-Lin（$-1/2+ni$）。HIPPO 理論に基づく。</li>
+<li>$\Delta$ パラメータ（バイアス項）は $\tau_\Delta^{-1}(\mathsf{Uniform}([0.001,0.1]))$ に初期化する。</li>
+</ul>
+<h3 id="35">解釈の要点（デバッグ時の確認観点）（<a href="fulltext/03-selective-state-space-models.html">§3.5</a>）</h3>
+<ul>
+<li>大きな $\Delta$ は状態 $h$ をリセットして現在の入力に焦点を当て、小さな $\Delta$ は状態を存続させて入力を無視する。$\Delta_t\to\infty$ で境界リセット、定理1の形では $g_t\to 1$ がリセット、$g_t\to 0$ が無視に対応する。</li>
+<li>$\bm{A}$ を選択的にしても $\overline{\bm{A}}=\exp(\Delta\bm{A})$ を介してのみ影響するため、$\Delta$ の選択性で十分とされる。$\bm{A}$ の選択化は簡潔さのため省略。</li>
+<li>定理1：$N=1,\bm{A}=-1,\bm{B}=1,s_\Delta=\mathsf{Linear}(x),\tau_\Delta=\mathsf{softplus}$ のとき $g_t=\sigma(\mathsf{Linear}(x_t))$、$h_t=(1-g_t)h_{t-1}+g_t x_t$（式（5）、証明は付録 C）。最小構成の単体テストとして使える。</li>
+</ul>
+<h2 id="4-e">データと前処理（§4、付録 E）</h2>
+<ul>
+<li><strong>合成タスク</strong>（§4.1、付録 E.1）：Selective Copying は系列長4096、語彙16（白い「ノイズ」トークンを含む）、覚えるべき「データ」トークン16個、2層、モデル次元 $D=64$、400K ステップ、定数学習率0.0001、バッチサイズ64。Induction Heads は2層、訓練系列長256、語彙16、テストは $2^{6}=64$ から $2^{20}=1048576$ まで。Mamba は $D=64$（他は $D=128$）、パラメータ数は Mamba 74K、MHA 各137K、H3 153K、Hyena 69M。学習率は Mamba $1e-3$、他モデル $2e-4$。</li>
+<li><strong>言語モデリング</strong>（§4.2、付録 E.2）：データは Pile。スケーリング則は GPT2 トークナイザ、125M（12層、$d_{model}$ 768、2.5B トークン）から1.3B（24層、2048、26B トークン）、バッチ0.5M トークン、Chinchilla プロトコル。下流ゼロショット評価は300B トークン、GPT-NeoX トークナイザ、文脈長2048（RWKV は1024）、EleutherAI LM evaluation harness（LAMBADA、HellaSwag、PIQA、ARC-challenge、ARC-easy、WinoGrande）。最大モデルは Mamba-2.8B（平均63.3、Table 1）。</li>
+<li><strong>DNA</strong>（§4.3、付録 E.3）：データは HG38、訓練分割は長さ $2^{17}=131072$ のセグメント34021個で合計約4.5B トークン（単一ヒトゲノム）。サイズスケーリングは系列長1024、グローバルバッチ1024、10K ステップ、合計10B トークン、約250K〜約40.7M パラメータ（Mamba のブロック数はパラメータ数を合わせるため2倍）。文脈長スケーリングは $2^{10}$ から $2^{20}$、6層・幅128（約1.3M〜1.4M）、20K ステップ、合計約330B トークン、系列長ウォームアップあり。類人猿分類は5種 {human, chimpanzee, gorilla, orangutan, bonobo}、分類ヘッドは系列の最後の要素のみ、10エポック×1024ステップ、バッチ64。</li>
+<li><strong>音声</strong>（§4.4、付録 E.4）：YouTubeMix は4時間のソロピアノ、16000 Hz、訓練系列長 $2^{13}=8192$ から最大960000（1分クリップ制限）、段階あたり3ブロック（合計15 Mamba ブロック）、プーリング係数 $p=16$、外側次元 $D=64$、約3.5M パラメータ、8ビット mu-law 符号化、語彙256。<strong>複素数パラメータ化に切り替えた唯一の実験</strong>。SC09 は1秒クリップ、16000 Hz、Mamba 6.1M で FID 0.94、24.3M で0.67（大きなモデルでは NLL の過学習あり）。</li>
+<li><strong>効率ベンチマーク</strong>（§4.5、付録 E.5）：A100 80GB PCIe GPU、スキャンはバッチ1、系列長512〜約500K、$D=1024$、$N=16$、BF16。推論はプロンプト長2048、生成長128、バッチ1〜128。訓練メモリ（125M、系列長2048）はバッチ32で Mamba 38.2GB、最適化 Transformer 34.5GB。</li>
+</ul>
+<h2 id="_3">主要ハイパーパラメータ</h2>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>値</th>
+<th>出典</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>拡張係数 $E$</td>
+<td>2（実験では常に固定）</td>
+<td>§3.4</td>
+</tr>
+<tr>
+<td>ブロックのスタック</td>
+<td>2スタックで $12D^2$ パラメータ（Transformer の MHA＋MLP 相当）</td>
+<td>§3.4</td>
+</tr>
+<tr>
+<td>活性化</td>
+<td>SiLU／Swish</td>
+<td>§3.4、Figure 3</td>
+</tr>
+<tr>
+<td>正規化</td>
+<td>LayerNorm（任意）</td>
+<td>§3.4</td>
+</tr>
+<tr>
+<td>$\tau_\Delta$</td>
+<td>softplus</td>
+<td>§3.2</td>
+</tr>
+<tr>
+<td>$s_B, s_C$</td>
+<td>$\mathsf{Linear}_N(x)$</td>
+<td>§3.2</td>
+</tr>
+<tr>
+<td>$s_\Delta$</td>
+<td>$\mathsf{Broadcast}_D(\mathsf{Linear}_1(x))$、一般化は次元 $\mathtt{R}$（$\mathtt{D}$ の小さな割合）</td>
+<td>§3.2、§3.6</td>
+</tr>
+<tr>
+<td>$\Delta$ 初期化</td>
+<td>$\tau_\Delta^{-1}(\mathsf{Uniform}([0.001,0.1]))$</td>
+<td>§3.6</td>
+</tr>
+<tr>
+<td>$\bm{A}$ 初期化</td>
+<td>S4D-Real（実数、$-(n+1)$）／S4D-Lin（複素数、$-1/2+ni$）</td>
+<td>§3.6</td>
+</tr>
+<tr>
+<td>状態の型</td>
+<td>実数値がデフォルト</td>
+<td>§3.6</td>
+</tr>
+</tbody>
+</table>
+<h3 id="4-e_1">実験設定（§4、付録 E）</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>値</th>
+<th>出典</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>状態次元 $N$</td>
+<td>16（スキャンベンチマーク、アブレーションの基準）。$N$ の拡大は $\bm{B},\bm{C}$ が選択的なときにのみ大きく効く（$N=1$ 9.73→$N=16$ 8.71、約1%の追加パラメータ）</td>
+<td>§4.5、§4.6.2 Figure 16</td>
+</tr>
+<tr>
+<td>$\Delta$ 射影次元</td>
+<td>1でも大きな改善（射影なし9.12→次元1 8.97）、次元64で8.71（$N=16$ 固定）</td>
+<td>§4.6.2 Figure 15</td>
+</tr>
+<tr>
+<td>選択的パラメータの重要度</td>
+<td>$\Delta$ が最重要（なし10.93、$\Delta$ のみ9.81、$\bm{C}$ のみ9.98、$\bm{B}$ のみ10.15、すべて8.71）</td>
+<td>§4.6.2 Figure 13</td>
+</tr>
+<tr>
+<td>$\bm{A}$ 初期化の実測</td>
+<td>S4D-Real 系とランダム初期化が8.71、S4D-Lin（複素数）9.16（言語モデリング、約350M）</td>
+<td>§4.6.2 Figure 14</td>
+</tr>
+<tr>
+<td>言語の最適化</td>
+<td>AdamW、勾配クリップ1.0、weight decay 0.1、ドロップアウトなし、線形ウォームアップ＋コサイン減衰。「改善レシピ」はピーク学習率が GPT3 値の $5\times$ で $1e-5$ まで減衰、線形バイアスなし、RMSNorm、$\beta=(.9,.95)$</td>
+<td>付録 E.2.1</td>
+</tr>
+<tr>
+<td>DNA の学習率</td>
+<td>スイープ ${1e-3,2e-3,4e-3,8e-3}$ で Mamba の最適は8e-3（スイープ上限）、Transformer・HyenaDNA は2e-3</td>
+<td>付録 E.3.2</td>
+</tr>
+<tr>
+<td>アブレーション規模</td>
+<td>約350M モデル、Chinchilla トークン数の言語モデリング</td>
+<td>§4.6</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5">限界と適用範囲（§5）</h2>
+<ul>
+<li><strong>連続―離散トレードオフ（No Free Lunch）</strong>：選択機構はテキスト・DNA のような離散モダリティの弱点を克服するが、LTI SSM が得意な連続データ（音声、動画）での性能を阻害しうる（§5）。滑らかな音声波形では選択が性能を大幅に妨げる場合があり、生信号に近い層は LTI、外側で圧縮された後の内側層は選択的、という配置が示唆される（付録 E.4.1）。</li>
+<li><strong>下流の利便性の未検証</strong>：ファインチューニング、プロンプティング、文脈内学習、指示チューニング、RLHF、量子化など、Transformer 基盤モデルのエコシステムと同等の性質を持つかは未確認（§5）。</li>
+<li><strong>スケーリングの未評価</strong>：評価は小さいモデルサイズに限定され、Llama や7B パラメータ以上で評価された RWKV・RetNet の規模以下。より大きなサイズでも有利かは未評価で、工学上の課題と調整が伴う可能性がある（§5）。言語の最大は Mamba-2.8B（Table 1）。</li>
+<li><strong>速度とメモリの区別</strong>：高速はスキャン速度（系列長2K 超で FlashAttention-2 より速い）と推論スループット（同サイズ Transformer の4〜5倍）の主張であり、訓練メモリは最適化 Transformer に匹敵する水準でわずかに多い実測（§4.5、付録 E.5 Table 7）。</li>
+</ul>
+<h2 id="_4">つまずきどころ</h2>
+<ul>
+<li><strong>畳み込みモードを使おうとすること。</strong>選択化した時点で畳み込みとの等価性（3）は失われ、計算は再帰（スキャン）のみになる（§3.2）。S4 の畳み込み実装を流用できない。</li>
+<li><strong>状態 $\mathtt{(B,L,D,N)}$ を HBM に実体化すること。</strong>入力・出力 $\mathtt{(B,L,D)}$ の $N$ 倍のメモリ IO が発生し、速度とメモリの主張が崩れる。カーネル融合で SRAM 内に閉じ込めるのが前提（§3.3、付録 D）。</li>
+<li><strong>中間状態を保存すること。</strong>逆伝播用に保存するとメモリが膨らむ。再計算が前提であり、保存するより速くもなる（付録 D）。</li>
+<li><strong>$\Delta$ をチャネルごとに独立にすること。</strong>入力を完全に無視するには全 $D$ チャネルが無視すべきであり、そのための1次元射影＋ブロードキャスト（§3.5.1）。一般化する場合も次元 $\mathtt{R}$ は $\mathtt{D}$ の小さな割合にとどめる（§3.6）。</li>
+<li><strong>$\bm{A}$ の選択化を必須だと思うこと。</strong>$\Delta$ の選択性で $(\overline{\bm{A}},\overline{\bm{B}})$ の選択性に十分とされ、$\bm{A}$ の選択化は省略されている（§3.5.2）。</li>
+<li><strong>複素数をデフォルトにすること。</strong>デフォルトは実数値で、複素数は知覚・連続モダリティ向け（§3.6）。テキストや DNA のような離散モダリティでは実数値が前提。</li>
+<li><strong>「ゲーティング」と混同すること。</strong>要素ごとの乗算的な「ゲート付きアーキテクチャ」とは異なり、選択は系列次元に沿った相互作用を制御する機構を指す（付録 A）。</li>
+<li><strong>レシピを揃えずに比較すること。</strong>言語モデリングの結果は「改善レシピ」（学習率 $5\times$、RMSNorm、線形バイアスなし等）を Transformer++ と共有した条件での比較である（付録 E.2.1）。レシピが違うとアーキテクチャの差と混ざる。</li>
+<li><strong>滑らかな連続信号の生の層に選択を入れること。</strong>音声波形では選択機構が性能を大幅に妨げる場合がある（付録 E.4.1、§5）。離散性・情報密度に応じて LTI と選択の置き場所を選ぶ。</li>
+<li><strong>訓練メモリが減ると期待すること。</strong>実測は最適化 Transformer に匹敵する水準でわずかに多い（付録 E.5、Table 7）。高速はスループット側の主張である（§4.5）。</li>
+<li><strong>大規模でも同じ優位が続くと仮定すること。</strong>7B 規模以上のスケーリングは未評価であり、工学上の調整が伴う可能性がある（§5）。</li>
+</ul>
+<h2 id="_5">再現チェックリスト</h2>
+<ol>
+<li>公式リポジトリ（https://github.com/state-spaces/mamba）の selective scan カーネルを使う。自前実装では §3.3 の3技法（カーネル融合・並列スキャン・再計算）を再現しない限り速度・メモリの主張に届かない。</li>
+<li>$\Delta,\bm{B},\bm{C}$ を入力の関数にし、$\bm{A}$ は選択化しない（§3.2、§3.5.2）。$\Delta$ は1次元射影＋ブロードキャストから始める。</li>
+<li>状態 $\mathtt{(B,L,D,N)}$ を HBM に実体化せず、SRAM 内で離散化・スキャン・$\bm{C}$ との乗算を完結させる（§3.3、付録 D）。</li>
+<li>ブロックは $E=2$、2スタックで $12D^2$ パラメータ、SiLU、任意で LayerNorm（§3.4）。</li>
+<li>実数値・S4D-Real 初期化をデフォルトとし、複素数は連続モダリティでのみ検討する（§3.6、§4.6.2）。</li>
+<li>比較実験ではレシピ（学習率、Norm、バイアス、トークナイザ、文脈長）を揃え、条件の非対称性を明記する（付録 E.2）。</li>
+<li>速度はスループットと訓練メモリを分けて測る（§4.5、付録 E.5）。</li>
+</ol>
+<div class="point">このページは生成物です。直すときは <a href="implementation.md">implementation.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

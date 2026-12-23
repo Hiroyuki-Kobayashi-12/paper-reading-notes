@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今朝の速報（2026-12-23） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../index.html">paper-reading-notes 本棚</a> ／ digest</nav>
+<h1>今朝の速報（2026-12-23）</h1>
+<p>2026-12-23.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#2026-12-23">今朝の速報（2026-12-23）</a><ul>
+<li><a href="#abstract">Abstract（英文そのまま）</a></li>
+<li><a href="#abstract_1">Abstract（日本語の直訳）</a></li>
+<li><a href="#3">3行まとめ</a></li>
+<li><a href="#_1">アブストラクトの解説</a><ul>
+<li><a href="#_2">何が問題なのか</a></li>
+<li><a href="#_3">出発点の発見：拡散化の更新は低ランクか</a></li>
+<li><a href="#_4">何を提案したのか</a></li>
+<li><a href="#_5">なぜ効くのか</a></li>
+<li><a href="#_6">結果の読み方</a></li>
+<li><a href="#_7">注意点・限界</a></li>
+</ul>
+</li>
+<li><a href="#_8">深掘り候補</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="2026-12-23">今朝の速報（2026-12-23）</h1>
+<ul>
+<li>分野: 生成AI</li>
+<li>論文: TriAD: A Tri-Mode Autoregressive-Diffusion Language Model</li>
+<li>著者: Yong Liu, Yeonjoon Jung, Xiaoyou Wu, Yuxuan Lou, Scott Hoang, Ajay Jaiswal, Faith Ilhan, Han-byul Kim, Lauren Hannah, Richa Dixit, Minsik Cho, Cho-Jui Hsieh, Yingyan Celine Lin</li>
+<li>arXiv ID: 2612.29567</li>
+<li>投稿日: 2026-12-17（v1）</li>
+<li>arXiv: https://arxiv.org/abs/2612.29567v1</li>
+</ul>
+<h2 id="abstract">Abstract（英文そのまま）</h2>
+<p>Standard autoregressive (AR) decoding generates one token per sequence per forward pass, limiting throughput. Diffusion language models predict multiple tokens in parallel, but many AR-to-diffusion conversion methods rely on costly full fine-tuning. We investigate whether low-rank updates can recover diffusion performance on a frozen AR backbone. Approximating the weight updates via truncated singular value decomposition (SVD) preserves most of the benchmark performance of Fast-dLLM v2 and OPDLM but yields poor results on Dream-Base and Efficient-DLM. For the latter two models, refining the low-rank factors and normalization parameters on 300M tokens nearly restores their original diffusion performance. Motivated by these findings, we introduce TriAD, which supports AR generation, standalone diffusion, and self-speculative decoding on a single frozen AR backbone. Starting from a pretrained AR checkpoint, we train only switchable low-rank adapters and separate normalization parameters. TriAD uses the unmodified AR model for both AR generation and draft verification. Its shallow diffusion drafter combines layer skipping, FFN skipping, and reuse of the AR model's prefix KV cache. Extending adaptation to all decoder layers enables standalone diffusion generation. On Qwen3-8B, TriAD achieves a mean standalone diffusion score of 70.7 across eight benchmarks, versus 69.9 for Nemotron-Labs-Diffusion. Across seven decoding benchmarks on a single NVIDIA H200 at batch size one, TriAD achieves a mean decode-phase speedup of 5.47× over greedy AR decoding, outperforming EAGLE-3 and DFlash in both mean acceptance length and speedup.</p>
+<h2 id="abstract_1">Abstract（日本語の直訳）</h2>
+<p>標準的な自己回帰（AR）デコーディングは、1回の順伝播で系列あたり1トークンしか生成できず、スループットを制限する。拡散言語モデルは複数トークンを並列に予測できるが、ARから拡散への変換手法の多くは高コストな全パラメータのファインチューニングに依存する。我々は、低ランク更新によって、凍結したARバックボーン上で拡散性能を回復できるかを調べる。重み更新を切り捨て特異値分解（SVD）で近似すると、Fast-dLLM v2とOPDLMのベンチマーク性能の大部分は保たれるが、Dream-BaseとEfficient-DLMでは悪い結果になる。後者2モデルについては、低ランク因子と正規化パラメータを300Mトークンで精緻化することで、元の拡散性能がほぼ回復する。これらの知見に動機付けられ、単一の凍結ARバックボーン上でAR生成、単独拡散生成、自己投機デコーディングを支えるTriADを導入する。事前学習済みARチェックポイントから出発し、切替可能な低ランクadapterと別個の正規化パラメータだけを学習する。TriADは、AR生成と下書き検証の両方に無改変のARモデルを使う。その浅い拡散ドラフターは、層スキップ、FFNスキップ、ARモデルのprefix KVキャッシュの再利用を組み合わせる。適応を全デコーダ層へ拡張することで単独拡散生成が可能になる。Qwen3-8BにおいてTriADは、8ベンチマークで単独拡散の平均スコア70.7を達成し、Nemotron-Labs-Diffusionの69.9を上回る。単一のNVIDIA H200、batch size 1での7つのデコーディングベンチマークにおいて、TriADはgreedy ARデコーディングに対してデコード段階で平均5.47倍の高速化を達成し、平均受理長と高速化の両方でEAGLE-3とDFlashを上回る。</p>
+<h2 id="3">3行まとめ</h2>
+<ul>
+<li><strong>何をした</strong>: 事前学習済みARモデルの重みを凍結したまま、切替式の低ランクadapter（rank 256）と別コピーのRMSNormだけを学習し、AR生成・単独拡散・自己投機デコーディングの3モードを1つのバックボーンで切り替えられるTriADを提案した。</li>
+<li><strong>何が新しい</strong>: 拡散化に必要な重み更新ΔWが低ランク近似できる場合があるという調査結果を出発点に、下書き専用の浅い拡散経路（後半16層のattention＋FFN 8回、ARのprefix KVキャッシュ再利用）で「自分で下書きして自分で検証する」形まで作り切ったこと。</li>
+<li><strong>なぜ注目か</strong>: Qwen3-8Bで単独拡散の平均70.7（Nemotron-Labs-Diffusion 69.9）と、batch 1・H200でのデコード5.47倍高速化（平均受理長τ=7.88、DFlash 6.43／EAGLE-3 3.03）を、元のAR品質を一切落とさずに両立した点。</li>
+</ul>
+<h2 id="_1">アブストラクトの解説</h2>
+<p><img alt="説明画像：TriAD 凍結したARモデルに拡散の翼を付ける" src="images/2026-12-23-triad.svg" /></p>
+<h3 id="_2">何が問題なのか</h3>
+<p>ARデコーディングは1回の順伝播で1トークンしか進めない。小さいbatchではGPUの計算能力を使い切れず、生成速度が頭打ちになる。拡散言語モデルはマスクされた複数トークンを並列にほどけるので速くなり得るが、既存のAR→拡散変換（Dream、Fast-dLLM v2、OPDLM、Efficient-DLMなど）は多くが全パラメータのファインチューニングを伴い、元のARの重みと挙動そのものを変えてしまう。ARと拡散を共有バックボーンで共同最適化するTiDARやNemotron-Labs-Diffusion型も、AR品質の低下や大きな適応コスト（Nemotronは300Bトークン）と引き換えになりやすい。別途ドラフターを学習するDFlashは凍結ARを検証役にできるが、ドラフターは別モデルである。</p>
+<p>つまり問いは「<strong>AR品質を保ったまま、拡散の並列生成と投機デコーディングの両方を、安く後付けできるか</strong>」である。</p>
+<h3 id="_3">出発点の発見：拡散化の更新は低ランクか</h3>
+<p>著者らはまず、既存の拡散化チェックポイントについて ΔW = W_diffusion − W_AR を計算し、学習なしでrank-rの切り捨てSVD近似に置き換えて評価した（HumanEval、MBPP、GSM8K、MATH-500の平均）。</p>
+<ul>
+<li>instruct→instruct系（Fast-dLLM v2、OPDLM）は低ランクでも多くを保持する。Fast-dLLM v2 7Bはfull 66.8に対しr=256で66.7、OPDLM 8Bはfull 66.0に対しr=512で65.4。</li>
+<li>一方base→base系は直接SVDでは崩壊する。Dream-Base 7Bはfull 55.2に対しr=256以下で0.0、Efficient-DLM 8Bもfull 66.0に対しr=128で0.2。</li>
+<li>ただし、rank-128のSVD初期化をした低ランク因子と正規化パラメータのコピーだけを300Mトークンで精緻化すると、Dream-7B-BaseはGSM8K 0.0→73.8（full 74.8）、Efficient-DLM-8B-BaseはGSM8K 0.7→85.1（full 86.4）と、ほぼ元の拡散性能まで回復した。</li>
+</ul>
+<p>「SVDで切るだけ」は万能ではないが、「低ランク＋正規化コピーを少し学習する」なら凍結バックボーンでも拡散性能を取り戻せる、というのがTriADの土台である。</p>
+<h3 id="_4">何を提案したのか</h3>
+<p>TriADはQwen3-8B（36層）の重みを完全に凍結し、切替可能なLoRA型adapter（W(g) = W_AR + g·BA、g∈{0,1}、rank 256）と別コピーのRMSNormだけを学習する。adapterを切れば元のARモデルそのものに戻るので、AR品質は定義上落ちない。</p>
+<ul>
+<li><strong>① AR生成</strong>: adapter OFF、全36層、causal attention、通常のKVキャッシュ。</li>
+<li><strong>② 単独拡散</strong>: adapter ONを全デコーダ層へ拡張し、bidirectional attentionでマスクを反復的にほどく（信頼度しきい値0.9で確定していく設定）。</li>
+<li><strong>③ 自己投機デコーディング</strong>: adapter ONの浅い拡散経路が16トークン窓（anchor 1個＋[MASK] 15個）を1回の順伝播で下書きし、adapter OFFの全層ARが検証して、一致する最長プレフィックス＋追加1トークンを採用する。</li>
+</ul>
+<p>③の浅いドラフターが設計の肝である。36層のうち後半16層（layer 20–35）だけを使い、層ペアの前半はattentionのみでFFNをスキップする。実行するのはattention 16回＋FFN 8回で、8層フル実行とFFN回数は同じだが、16層分の文脈KVを読める。さらに、確定済みプレフィックスに対するARの永続KVキャッシュを下書きと検証で共有し、下書き用の窓内KVは一時的で永続キャッシュを汚さない。ドラフター専用の二重キャッシュが要らない。</p>
+<p>学習は2段階で合計15.7Bトークン。Stage 1（10.5Bトークン）はARモデル自身が生成した応答へのcross-entropy、Stage 2（5.2Bトークン）はドラフター自身の出力に対するon-policy蒸留で、凍結AR検証役のlogitsを教師に、受理可能な範囲だけを監督する。学習パラメータは289.7Mで、DFlashの1.05Bより小さい。</p>
+<h3 id="_5">なぜ効くのか</h3>
+<p>直感は「拡散化は、ARの知識を作り替える作業ではなく、生成の進め方（並列にほどく／下書きする）を切り替える作業に近い」ということにある。だから更新は低ランクadapterと正規化の分離で足り、本体の知識は凍結したまま使える。投機デコーディングでは、下書きの速さと受理長が速度を決める。浅い経路で下書きを安くしつつ、後半層の文脈を広く読むことで受理長を稼ぎ、KVキャッシュ共有で検証との受け渡しコストを消す、という3点が同時に効く設計になっている。</p>
+<h3 id="_6">結果の読み方</h3>
+<p>単独拡散の品質（8ベンチマーク平均、%）は、TriAD拡散70.7、Nemotron-Labs-Diffusion拡散69.9、元のQwen3-8B AR 73.5。TriADのARと自己投機は全タスクでQwen3-8Bと同点（平均73.5）であり、「AR品質を落とさない」は文字通り成立している。ただし拡散単独ではARに2.8ポイント届かず、特にIFEvalは79.3対87.3と差が大きい。GPQA（51.0対43.9）ではNemotronを上回る一方、MBPP（78.6対83.9）などでは下回る。平均で勝っているが全面勝利ではない。</p>
+<p>デコーディング効率（7ベンチマーク、batch 1、単一H200、デコード段階のみ）は、greedy設定でTriAD平均5.47倍・τ=7.88、DFlash 4.75倍・τ=6.43、EAGLE-3 1.94倍・τ=3.03。GSM8Kでは6.89倍・τ=9.51と特に強く、MT-Benchでは2.82倍・τ=5.14と相対的に弱い。温度1でもTriAD 4.38倍・τ=6.45で両ベースラインを上回る。Stage 2のon-policy蒸留は平均4.89倍→5.47倍と、全タスクで効いている。</p>
+<h3 id="_7">注意点・限界</h3>
+<ul>
+<li><strong>単一モデル・単一条件</strong>: TriAD本体の評価はQwen3-8Bのみ、速度はbatch 1・単一H200・デコード段階のみ（prefill除外）。大batchのserving条件で同じ倍率が出るかは未検証である。</li>
+<li><strong>専用カーネル最適化を含む</strong>: KV共有構造向けのカーネル最適化をTriAD専用に追加しており、著者ら自身が他手法へ直接適用できないと明記している。5.47倍の一部は実装の寄与である。</li>
+<li><strong>単独拡散はAR未達</strong>: 平均70.7対73.5で、指示追従（IFEval）の差が目立つ。拡散モードの速度（throughput）の定量比較も提示されていない。</li>
+<li><strong>比較の出所</strong>: Nemotron等のベースライン数値は先行論文からの引用で、DFlashの学習トークン約35Bは著者らの推定である。明示的なLimitations節はない。</li>
+<li><strong>SVDの教訓は条件付き</strong>: 直接SVD圧縮はcheckpoint依存でbase系では崩壊する。「低ランクで足りる」は精緻化学習込みの主張として読むべきである。</li>
+</ul>
+<p>総じて、「ARモデルを拡散モデルに作り替える」のではなく「<strong>凍結したARに、切替式の拡散の翼を付ける</strong>」という発想の転換が面白い一本である。ひろゆきの文脈に引き付けると、持ち帰りは2つある。1つは、適応をadapterと正規化コピーに閉じ込めて本体を凍結する設計は、既存モデルの挙動を壊さずに別モードを足す一般形として使えること。もう1つは、速度の主張を読むときに「batch・測定範囲・専用カーネル」という条件を必ずセットで見る癖で、これは自分のモデル評価でもそのまま効く。</p>
+<h2 id="_8">深掘り候補</h2>
+<p>気になったら「深掘り候補」と言ってください。5日シリーズへの組み込みはしません。</p>
+<div class="point">このページは生成物です。直すときは <a href="2026-12-23.md">2026-12-23.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

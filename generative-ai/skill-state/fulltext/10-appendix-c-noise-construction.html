@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Appendix C. Noise Construction (Experiment 2)（付録C：ノイズの構成（実験2）） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ generative-ai / skill-state / fulltext</nav>
+<h1>Appendix C. Noise Construction (Experiment 2)（付録C：ノイズの構成（実験2））</h1>
+<p>10-appendix-c-noise-construction.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#appendix-c-noise-construction-experiment-2c2">Appendix C. Noise Construction (Experiment 2)（付録C：ノイズの構成（実験2））</a><ul>
+<li><a href="#english">原文（English）</a><ul>
+<li><a href="#c1-noise-properties">C.1 Noise Properties</a></li>
+<li><a href="#c2-environment-1-warehouse-distractors">C.2 Environment 1 (Warehouse) Distractors</a><ul>
+<li><a href="#1-robot-telemetry-logs">1. Robot Telemetry Logs</a></li>
+<li><a href="#2-environmental-sensor-logs">2. Environmental Sensor Logs</a></li>
+<li><a href="#3-camera-ocr-vision-logs">3. Camera OCR / Vision Logs</a></li>
+</ul>
+</li>
+<li><a href="#c3-environment-2-software-repository-distractors">C.3 Environment 2 (Software Repository) Distractors</a><ul>
+<li><a href="#syslog-telemetry">Syslog Telemetry</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a href="#_1">直訳</a><ul>
+<li><a href="#c1-noise-properties_1">C.1 ノイズの性質（Noise Properties）</a></li>
+<li><a href="#c2-environment-1warehouse">C.2 Environment 1（Warehouse）の妨害要素</a><ul>
+<li><a href="#1-robot-telemetry-logs_1">1. ロボットテレメトリログ（Robot Telemetry Logs）</a></li>
+<li><a href="#2-environmental-sensor-logs_1">2. 環境センサーログ（Environmental Sensor Logs）</a></li>
+<li><a href="#3-ocrcamera-ocr-vision-logs">3. カメラ OCR／ビジョンログ（Camera OCR / Vision Logs）</a></li>
+</ul>
+</li>
+<li><a href="#c3-environment-2software-repository">C.3 Environment 2（Software Repository）の妨害要素</a><ul>
+<li><a href="#syslog">Syslog テレメトリ</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a href="#_2">章まとめ</a></li>
+<li><a href="#_3">確認メモ</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="appendix-c-noise-construction-experiment-2c2">Appendix C. Noise Construction (Experiment 2)（付録C：ノイズの構成（実験2））</h1>
+<h2 id="english">原文（English）</h2>
+<p>In Experiment 2, we evaluate the runtimes' resilience to dense, irrelevant contextual noise. Real-world systems rarely provide clean, perfectly isolated observation spaces; agents must constantly filter out background telemetry, sensor logs, and system chatter to execute their instructions.</p>
+<p>To isolate the problem of Attention Drag, the experiments in this paper exclusively focus on Condition 1: Irrelevant Context.</p>
+<h3 id="c1-noise-properties">C.1 Noise Properties</h3>
+<p>For Condition 1 evaluations across both environments, the injected noise strings are defined by three strict properties:</p>
+<ol>
+<li><strong>Randomly Generated:</strong> Values such as battery percentages, temperatures, server IDs, and CPU loads are sampled uniformly at random during each execution step.</li>
+<li><strong>Strictly Irrelevant:</strong> The semantic meaning of the noise has absolutely no bearing on the agent's primary task (e.g., fulfilling warehouse orders or fixing CI pipelines).</li>
+<li><strong>Non-State-Altering:</strong> The noise events never actually change the underlying ground-truth world state. They are purely observational distractors appended to the environment's response payload under a <code>--- BACKGROUND TELEMETRY ---</code> header.</li>
+</ol>
+<h3 id="c2-environment-1-warehouse-distractors">C.2 Environment 1 (Warehouse) Distractors</h3>
+<p>To simulate a realistic noisy warehouse, the generator randomly selects from the following categories to inject irrelevant strings into the agent's observation space:</p>
+<h4 id="1-robot-telemetry-logs">1. Robot Telemetry Logs</h4>
+<p>Simulates continuous pinging from automated warehouse robots navigating the floor.</p>
+<pre><code>Battery: 85%, Temperature: 45 C, CPU Load: 72%,
+Speed: 1.2 m/s, Nav Confidence: 95.4%
+</code></pre>
+<h4 id="2-environmental-sensor-logs">2. Environmental Sensor Logs</h4>
+<p>Simulates passive HVAC and ambient sensor readings.</p>
+<pre><code>[Sensor] Humidity: 45%, Temp: 22.3 C, Light: 310 lux, CO2: 450 ppm
+</code></pre>
+<h4 id="3-camera-ocr-vision-logs">3. Camera OCR / Vision Logs</h4>
+<p>Simulates background security camera or computer-vision object detection events.</p>
+<pre><code>[Camera OCR] Forklift parked.
+[Camera OCR] Worker entered Zone A.
+[Camera OCR] Safety Vest Detected.
+</code></pre>
+<h3 id="c3-environment-2-software-repository-distractors">C.3 Environment 2 (Software Repository) Distractors</h3>
+<p>To simulate a noisy, enterprise-scale software engineering environment, the generator continuously injects irrelevant cloud infrastructure syslog telemetry into the agent's terminal observations.</p>
+<h4 id="syslog-telemetry">Syslog Telemetry</h4>
+<p>Simulates passive health-checks and CPU load warnings from disconnected remote servers running in the background.</p>
+<pre><code>[Syslog] Server-42 CPU load: 88%, RAM usage: 71%
+[Syslog] Server-17 CPU load: 12%, RAM usage: 45%
+[Syslog] Server-91 CPU load: 99%, RAM usage: 89%
+</code></pre>
+<p><strong>Example Corrupted Observation (Software, 3 Events):</strong></p>
+<pre><code>Latest Observation:
+CI Pipeline Failed for PR #3. Linter error on line 42.
+
+--- BACKGROUND TELEMETRY ---
+
+[Syslog] Server-42 CPU load: 88%, RAM usage: 71%
+[Syslog] Server-17 CPU load: 12%, RAM usage: 45%
+[Syslog] Server-91 CPU load: 99%, RAM usage: 89%
+</code></pre>
+<h2 id="_1">直訳</h2>
+<p>実験2（Experiment 2）では、密で無関係なコンテキストノイズ（dense, irrelevant contextual noise）に対するランタイムの回復力（resilience）を評価する。実世界のシステムが、クリーンで完全に分離された観測空間を提供することは稀である。エージェントは、指示を実行するために、背景テレメトリ（background telemetry）、センサーログ、システムの雑音（system chatter）を常にフィルタリングし続けなければならない。</p>
+<p>Attention Drag（アテンションの引きずり）の問題を分離するために、本論文の実験は Condition 1：Irrelevant Context（無関係なコンテキスト）に専ら焦点を当てる。</p>
+<h3 id="c1-noise-properties_1">C.1 ノイズの性質（Noise Properties）</h3>
+<p>両環境にわたる Condition 1 の評価において、注入されるノイズ文字列は3つの厳格な性質によって定義される。</p>
+<ol>
+<li><strong>ランダムに生成される（Randomly Generated）：</strong> バッテリーの割合、温度、サーバーID、CPU負荷などの値は、各実行ステップの間に一様にランダム（uniformly at random）にサンプリングされる。</li>
+<li><strong>厳密に無関係（Strictly Irrelevant）：</strong> ノイズの意味的な内容は、エージェントの主要タスク（例：倉庫の注文の処理や CI パイプラインの修正）とは絶対に何の関係もない。</li>
+<li><strong>状態を変えない（Non-State-Altering）：</strong> ノイズイベントは、根底にある正解の世界状態（ground-truth world state）を実際に変更することは決してない。それらは純粋に観測上の妨害要素（observational distractors）であり、<code>--- BACKGROUND TELEMETRY ---</code> ヘッダーの下で環境の応答ペイロード（response payload）に追記される。</li>
+</ol>
+<h3 id="c2-environment-1warehouse">C.2 Environment 1（Warehouse）の妨害要素</h3>
+<p>現実的でノイズの多い倉庫をシミュレートするために、生成器は以下のカテゴリからランダムに選択し、無関係な文字列をエージェントの観測空間へ注入する。</p>
+<h4 id="1-robot-telemetry-logs_1">1. ロボットテレメトリログ（Robot Telemetry Logs）</h4>
+<p>フロアを移動する自動化された倉庫ロボットからの継続的なピング（pinging）をシミュレートする。</p>
+<pre><code>Battery: 85%, Temperature: 45 C, CPU Load: 72%,（バッテリー：85%、温度：45 C、CPU負荷：72%）
+Speed: 1.2 m/s, Nav Confidence: 95.4%（速度：1.2 m/s、ナビゲーション信頼度：95.4%）
+</code></pre>
+<h4 id="2-environmental-sensor-logs_1">2. 環境センサーログ（Environmental Sensor Logs）</h4>
+<p>受動的な HVAC（空調）と周囲のセンサー読み取りをシミュレートする。</p>
+<pre><code>[Sensor] Humidity: 45%, Temp: 22.3 C, Light: 310 lux, CO2: 450 ppm（[センサー] 湿度：45%、温度：22.3 C、光：310 lux、CO2：450 ppm）
+</code></pre>
+<h4 id="3-ocrcamera-ocr-vision-logs">3. カメラ OCR／ビジョンログ（Camera OCR / Vision Logs）</h4>
+<p>背景のセキュリティカメラやコンピュータビジョンの物体検出イベントをシミュレートする。</p>
+<pre><code>[Camera OCR] Forklift parked.（フォークリフトが駐車している）
+[Camera OCR] Worker entered Zone A.（作業員がゾーンAに入った）
+[Camera OCR] Safety Vest Detected.（安全ベストを検出した）
+</code></pre>
+<h3 id="c3-environment-2software-repository">C.3 Environment 2（Software Repository）の妨害要素</h3>
+<p>ノイズの多いエンタープライズ規模のソフトウェアエンジニアリング環境をシミュレートするために、生成器は無関係なクラウドインフラの syslog テレメトリを、エージェントのターミナル観測へ継続的に注入する。</p>
+<h4 id="syslog">Syslog テレメトリ</h4>
+<p>バックグラウンドで動作する切断されたリモートサーバーからの、受動的なヘルスチェックと CPU 負荷の警告をシミュレートする。</p>
+<pre><code>[Syslog] Server-42 CPU load: 88%, RAM usage: 71%
+[Syslog] Server-17 CPU load: 12%, RAM usage: 45%
+[Syslog] Server-91 CPU load: 99%, RAM usage: 89%
+</code></pre>
+<p><strong>汚染された観測の例（ソフトウェア、3イベント）：</strong></p>
+<pre><code>Latest Observation:（最新の観測）
+CI Pipeline Failed for PR #3. Linter error on line 42.（PR #3 の CI パイプラインが失敗した。42行目のリンタエラー）
+
+--- BACKGROUND TELEMETRY ---
+
+[Syslog] Server-42 CPU load: 88%, RAM usage: 71%
+[Syslog] Server-17 CPU load: 12%, RAM usage: 45%
+[Syslog] Server-91 CPU load: 99%, RAM usage: 89%
+</code></pre>
+<h2 id="_2">章まとめ</h2>
+<ul>
+<li>実験2のノイズは「Attention Drag」を分離するための Condition 1（無関係なコンテキスト）に限定される。</li>
+<li>ノイズの3性質：①各ステップで一様ランダムに生成される、②タスクと意味的に完全に無関係、③正解の世界状態を変えず、<code>--- BACKGROUND TELEMETRY ---</code> ヘッダー以下に追記されるだけ。</li>
+<li>Warehouse の妨害要素は3種：ロボットテレメトリ、環境センサー、カメラOCRログ。</li>
+<li>Software Repository の妨害要素は、無関係なサーバーの syslog テレメトリ（CPU負荷・RAM使用率）で、本物の観測（CI失敗など）の後ろに混入される。</li>
+</ul>
+<h2 id="_3">確認メモ</h2>
+<ul>
+<li>コードブロック内のログ文字列は、arXiv HTML のテキスト抽出で空白が正規化されていたため、原文の値（数値・単位）を変えない範囲で整形して再現した。</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="10-appendix-c-noise-construction.md">10-appendix-c-noise-construction.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

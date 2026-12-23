@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2 Related Work（関連研究） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ nlp / bert / fulltext</nav>
+<h1>2 Related Work（関連研究）</h1>
+<p>02-related-work.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#2-related-work">2 Related Work（関連研究）</a><ul>
+<li><a href="#english">原文（English）</a><ul>
+<li><a href="#21-unsupervised-feature-based-approaches">2.1 Unsupervised Feature-based Approaches</a></li>
+<li><a href="#22-unsupervised-fine-tuning-approaches">2.2 Unsupervised Fine-tuning Approaches</a></li>
+<li><a href="#23-transfer-learning-from-supervised-data">2.3 Transfer Learning from Supervised Data</a></li>
+</ul>
+</li>
+<li><a href="#_1">直訳</a><ul>
+<li><a href="#21">2.1 教師なし特徴量ベースのアプローチ</a></li>
+<li><a href="#22">2.2 教師なしファインチューニングのアプローチ</a></li>
+<li><a href="#23">2.3 教師ありデータからの転移学習</a></li>
+</ul>
+</li>
+<li><a href="#_2">章まとめ</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="2-related-work">2 Related Work（関連研究）</h1>
+<h2 id="english">原文（English）</h2>
+<p>There is a long history of pre-training general language representations, and we briefly review the most widely-used approaches in this section.</p>
+<h3 id="21-unsupervised-feature-based-approaches">2.1 Unsupervised Feature-based Approaches</h3>
+<p>Learning widely applicable representations of words has been an active area of research for decades, including non-neural (Brown et al., 1992; Ando and Zhang, 2005; Blitzer et al., 2006) and neural (Mikolov et al., 2013; Pennington et al., 2014) methods. Pre-trained word embeddings are an integral part of modern NLP systems, offering significant improvements over embeddings learned from scratch (Turian et al., 2010). To pre-train word embedding vectors, left-to-right language modeling objectives have been used (Mnih and Hinton, 2009), as well as objectives to discriminate correct from incorrect words in left and right context (Mikolov et al., 2013).</p>
+<p>These approaches have been generalized to coarser granularities, such as sentence embeddings (Kiros et al., 2015; Logeswaran and Lee, 2018) or paragraph embeddings (Le and Mikolov, 2014). To train sentence representations, prior work has used objectives to rank candidate next sentences (Jernite et al., 2017; Logeswaran and Lee, 2018), left-to-right generation of next sentence words given a representation of the previous sentence (Kiros et al., 2015), or denoising auto-encoder derived objectives (Hill et al., 2016).</p>
+<blockquote>
+<p><strong>Figure 1:</strong> Overall pre-training and fine-tuning procedures for BERT. Apart from output layers, the same architectures are used in both pre-training and fine-tuning. The same pre-trained model parameters are used to initialize models for different down-stream tasks. During fine-tuning, all parameters are fine-tuned. [CLS] is a special symbol added in front of every input example, and [SEP] is a special separator token (e.g. separating questions/answers).</p>
+</blockquote>
+<p>ELMo and its predecessor (Peters et al., 2017; Peters et al., 2018a) generalize traditional word embedding research along a different dimension. They extract <em>context-sensitive</em> features from a left-to-right and a right-to-left language model. The contextual representation of each token is the concatenation of the left-to-right and right-to-left representations. When integrating contextual word embeddings with existing task-specific architectures, ELMo advances the state of the art for several major NLP benchmarks (Peters et al., 2018a) including question answering (Rajpurkar et al., 2016), sentiment analysis (Socher et al., 2013), and named entity recognition (Tjong Kim Sang and De Meulder, 2003). Melamud et al. (2016) proposed learning contextual representations through a task to predict a single word from both left and right context using LSTMs. Similar to ELMo, their model is feature-based and not deeply bidirectional. Fedus et al. (2018) shows that the cloze task can be used to improve the robustness of text generation models.</p>
+<h3 id="22-unsupervised-fine-tuning-approaches">2.2 Unsupervised Fine-tuning Approaches</h3>
+<p>As with the feature-based approaches, the first works in this direction only pre-trained word embedding parameters from unlabeled text (Collobert and Weston, 2008).</p>
+<p>More recently, sentence or document encoders which produce contextual token representations have been pre-trained from unlabeled text and fine-tuned for a supervised downstream task (Dai and Le, 2015; Howard and Ruder, 2018; Radford et al., 2018). The advantage of these approaches is that few parameters need to be learned from scratch. At least partly due to this advantage, OpenAI GPT (Radford et al., 2018) achieved previously state-of-the-art results on many sentence-level tasks from the GLUE benchmark (Wang et al., 2018a). Left-to-right language modeling and auto-encoder objectives have been used for pre-training such models (Howard and Ruder, 2018; Radford et al., 2018; Dai and Le, 2015).</p>
+<h3 id="23-transfer-learning-from-supervised-data">2.3 Transfer Learning from Supervised Data</h3>
+<p>There has also been work showing effective transfer from supervised tasks with large datasets, such as natural language inference (Conneau et al., 2017) and machine translation (McCann et al., 2017).</p>
+<p>Computer vision research has also demonstrated the importance of transfer learning from large pre-trained models, where an effective recipe is to fine-tune models pre-trained with ImageNet (Deng et al., 2009; Yosinski et al., 2014).</p>
+<h2 id="_1">直訳</h2>
+<p>汎用的な言語表現を事前学習することには長い歴史があり、本節では最も広く用いられているアプローチを簡単にレビューする。</p>
+<h3 id="21">2.1 教師なし特徴量ベースのアプローチ</h3>
+<p>広く適用可能な単語の表現を学習することは、非ニューラルな手法（Brown et al., 1992; Ando and Zhang, 2005; Blitzer et al., 2006）とニューラルな手法（Mikolov et al., 2013; Pennington et al., 2014）を含め、数十年にわたり活発な研究領域である。事前学習された単語埋め込み（word embeddings）は現代のNLPシステムに不可欠な要素であり、ゼロから学習された埋め込みに対して大幅な改善をもたらす（Turian et al., 2010）。単語埋め込みベクトルを事前学習するために、左から右への言語モデリングの目的（Mnih and Hinton, 2009）が用いられてきたほか、左と右の文脈における正しい単語と誤った単語を識別する目的（Mikolov et al., 2013）も用いられてきた。</p>
+<p>これらのアプローチは、文埋め込み（sentence embeddings）（Kiros et al., 2015; Logeswaran and Lee, 2018）や段落埋め込み（paragraph embeddings）（Le and Mikolov, 2014）のような、より粗い粒度へと一般化されてきた。文表現を訓練するために、先行研究は、次文の候補を順位付けする目的（Jernite et al., 2017; Logeswaran and Lee, 2018）、前の文の表現が与えられたときに次文の単語を左から右へ生成する目的（Kiros et al., 2015）、あるいはノイズ除去オートエンコーダ（denoising auto-encoder）に由来する目的（Hill et al., 2016）を用いてきた。</p>
+<blockquote>
+<p><strong>図1（Figure 1）：</strong> BERTの事前学習とファインチューニングの全体手順。出力層を除いて、事前学習とファインチューニングで同じアーキテクチャが用いられる。異なる下流タスクのモデルの初期化には、同じ事前学習済みモデルパラメータが用いられる。ファインチューニング中は、すべてのパラメータがファインチューニングされる。[CLS]はすべての入力例の先頭に加えられる特殊記号であり、[SEP]は特殊な区切りトークン（例：質問と回答の区切り）である。</p>
+</blockquote>
+<p><img alt="Figure 1 切り抜き" src="../images/fig1.svg" /></p>
+<p>ELMoとその前身（Peters et al., 2017; Peters et al., 2018a）は、従来の単語埋め込み研究を異なる次元へ一般化する。彼らは左から右への言語モデルと右から左への言語モデルから、文脈依存（context-sensitive）の特徴量を抽出する。各トークンの文脈表現は、左から右への表現と右から左への表現の連結である。文脈付き単語埋め込みを既存のタスク固有アーキテクチャと統合すると、ELMoは質問応答（Rajpurkar et al., 2016）、感情分析（sentiment analysis）（Socher et al., 2013）、固有表現認識（Tjong Kim Sang and De Meulder, 2003）を含むいくつかの主要なNLPベンチマークで最先端を前進させた（Peters et al., 2018a）。Melamud et al. (2016) は、LSTMを用いて左と右の両方の文脈から単一の単語を予測するタスクを通じて文脈表現を学習することを提案した。ELMoと同様に、彼らのモデルは特徴量ベースであり、深く双方向ではない。Fedus et al. (2018) は、clozeタスクがテキスト生成モデルの頑健性（robustness）を改善するために使用できることを示している。</p>
+<h3 id="22">2.2 教師なしファインチューニングのアプローチ</h3>
+<p>特徴量ベースのアプローチと同様に、この方向の最初の研究は、ラベルなしテキストから単語埋め込みパラメータのみを事前学習した（Collobert and Weston, 2008）。</p>
+<p>より最近では、文脈付きトークン表現を生成する文または文書のエンコーダが、ラベルなしテキストから事前学習され、教師あり下流タスクのためにファインチューニングされてきた（Dai and Le, 2015; Howard and Ruder, 2018; Radford et al., 2018）。これらのアプローチの利点は、ゼロから学習する必要のあるパラメータが少ないことである。少なくとも部分的にはこの利点のおかげで、OpenAI GPT（Radford et al., 2018）はGLUEベンチマーク（Wang et al., 2018a）の多くの文レベルタスクで当時の最先端の結果を達成した。左から右への言語モデリングとオートエンコーダの目的が、そのようなモデルの事前学習に用いられてきた（Howard and Ruder, 2018; Radford et al., 2018; Dai and Le, 2015）。</p>
+<h3 id="23">2.3 教師ありデータからの転移学習</h3>
+<p>大規模データセットを持つ教師ありタスク、例えば自然言語推論（Conneau et al., 2017）や機械翻訳（McCann et al., 2017）からの効果的な転移を示す研究も存在する。</p>
+<p>コンピュータビジョンの研究も、大規模な事前学習済みモデルからの転移学習の重要性を示してきた。そこでは、ImageNet（Deng et al., 2009; Yosinski et al., 2014）で事前学習されたモデルをファインチューニングすることが効果的なレシピである。</p>
+<h2 id="_2">章まとめ</h2>
+<ul>
+<li>§2.1 特徴量ベース：単語埋め込みから文・段落埋め込みへ拡張されてきた系譜。ELMoは左右別々のLMの文脈特徴を連結するが「深い双方向」ではなく特徴量ベースにとどまる。</li>
+<li>§2.2 ファインチューニング：文・文書エンコーダを事前学習して下流タスクで調整する系譜で、OpenAI GPTがGLUEの文レベルタスクで当時の最先端を達成。ただし左から右のLMが前提。</li>
+<li>§2.3 教師あり転移：自然言語推論や機械翻訳などの教師ありタスク、さらにImageNet事前学習（コンピュータビジョン）からの転移も有効と位置づけられる。</li>
+<li>Figure 1 の要点：事前学習とファインチューニングで（出力層を除き）同一アーキテクチャ・同一初期パラメータを使い、[CLS] と [SEP] が特殊トークンとして導入される。</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="02-related-work.md">02-related-work.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

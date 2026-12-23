@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今朝の速報（2026-12-14） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../index.html">paper-reading-notes 本棚</a> ／ digest</nav>
+<h1>今朝の速報（2026-12-14）</h1>
+<p>2026-12-14.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#2026-12-14">今朝の速報（2026-12-14）</a><ul>
+<li><a href="#abstract">Abstract（英文そのまま）</a></li>
+<li><a href="#abstract_1">Abstract（日本語の直訳）</a></li>
+<li><a href="#3">3行まとめ</a></li>
+<li><a href="#_1">アブストラクトの解説</a><ul>
+<li><a href="#_2">何が問題なのか</a></li>
+<li><a href="#_3">何を提案したのか</a></li>
+<li><a href="#_4">なぜ効くのか</a></li>
+<li><a href="#_5">結果の読み方</a></li>
+<li><a href="#_6">注意点・限界</a></li>
+</ul>
+</li>
+<li><a href="#_7">深掘り候補</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="2026-12-14">今朝の速報（2026-12-14）</h1>
+<ul>
+<li>分野: 生成AI</li>
+<li>論文: Code as Pixels: Language Model Programs for Better Image Diffusion</li>
+<li>著者: Hongyang Du, Yunfei Xie, Cheng Wan, Xiaoyan Cong, Shihang Gui, Shitian Zhao, Vitor Guizilini, Chen Wei, Junjie Ye, Yue Wang</li>
+<li>arXiv ID: 2612.17346</li>
+<li>投稿日: 2026-12-10</li>
+<li>arXiv: https://arxiv.org/abs/2612.17346</li>
+</ul>
+<h2 id="abstract">Abstract（英文そのまま）</h2>
+<p>Traditional computer graphics separates building a scene's layout and geometry from rendering it into pixels. By contrast, diffusion and flow-matching models dominate image generation and editing, yet struggle with text, layout, and structure. Natural language prompts cannot specify exact glyphs, counts, or spatial coordinates. Prior work steers generation in latent space via inversion, velocity editing, or attention manipulation, yet entangled latent representations remain hard to control. We argue that precise control belongs instead in explicit pixel space, and introduce Code as Pixels, a training-free framework that guides image diffusion with language model programs. At an intermediate step, we decode the one-step clean latent estimate for a coding agent to inspect and edit pixels, then re-encode and denoise only the modified region. In single-round text-to-image generation, Code as Pixels sets open-source state of the art on six of seven benchmarks, surpassing Qwen-Image and Nano-Banana-Pro overall. Within three refinement rounds, it enables frozen text-to-image models to perform single-turn and drift-free multi-turn editing without fine-tuning, surpassing Nano-Banana-2 and GPT-Image-2. Scaling test-time compute further lifts frozen MiniMax-H3-Image past proprietary Nano-Banana-3. Code as Pixels thus pairs deterministic code for precise control with diffusion for realistic generation and editing.</p>
+<h2 id="abstract_1">Abstract（日本語の直訳）</h2>
+<p>従来のコンピュータグラフィックスは、シーンのレイアウトと形状を構築することと、それをピクセルへレンダリングすることを分離している。これに対して、拡散モデルとフローマッチングモデルは画像生成と画像編集を支配しているが、テキスト、レイアウト、構造に苦戦している。自然言語のプロンプトでは、正確な字形、個数、空間座標を指定できない。先行研究は、反転、速度の編集、注意の操作によって潜在空間で生成を操るが、絡み合った潜在表現は依然として制御が難しい。我々は、正確な制御はむしろ明示的なピクセル空間に置くべきだと主張し、言語モデルのプログラムで画像拡散を導く、学習不要の枠組み Code as Pixels を導入する。中間ステップで、1ステップのクリーンな潜在推定をデコードし、コーディングエージェントがピクセルを検査して編集できるようにしたうえで、再エンコードし、変更された領域だけをノイズ除去する。1ラウンドのテキストから画像への生成では、Code as Pixels は7つのベンチマークのうち6つでオープンソースの最高水準を記録し、全体として Qwen-Image と Nano-Banana-Pro を上回る。最大3ラウンドの洗練のうちに、凍結したテキストから画像へのモデルが、ファインチューニングなしで単ターン編集とドリフトのない多ターン編集を行えるようにし、Nano-Banana-2 と GPT-Image-2 を上回る。テスト時の計算量をさらに増やすと、凍結した MiniMax-H3-Image は専有モデルの Nano-Banana-3 を超える。Code as Pixels はこのように、正確な制御のための決定論的なコードと、現実的な生成・編集のための拡散を組み合わせる。</p>
+<h2 id="3">3行まとめ</h2>
+<ul>
+<li><strong>何をした</strong>: 画像生成を途中で止めてピクセルを取り出し、視覚言語コーディングエージェントが Python で文字・個数・座標・物体の状態を直接書き換え、変更箇所だけを凍結した拡散モデルで描き直す、学習不要の枠組みを作った。</li>
+<li><strong>何が新しい</strong>: 制御の場所を「プロンプト」でも「潜在空間」でもなく「明示的なピクセル＋実行可能なコード」に移した点。編集前後の差分がそのままマスクになり、未編集ピクセルは最後まで不変なので、多ターンでもドリフトしない。</li>
+<li><strong>なぜ注目か</strong>: Qwen-Image の生成7ベンチマーク平均が69.9→79.9、推論を要する編集 RISEBench++ で42.0%（単体のオープン系は14%未満）と、モデルを一切学習させずに専有モデル級へ迫る。ただし外部の強力なエージェントと追加の推論計算に依存する点は割り引いて読む必要がある。</li>
+</ul>
+<h2 id="_1">アブストラクトの解説</h2>
+<p><img alt="説明画像：Code as Pixels とピクセル空間でのコード編集" src="images/2026-12-14-code-as-pixels.svg" /></p>
+<h3 id="_2">何が問題なのか</h3>
+<p>拡散モデルは「それらしい絵」を描くのは得意だが、「正確にこの文字を、この個数だけ、この位置に」という離散的な制約が苦手だ。プロンプトは自然言語なので、字形・個数・座標を厳密には指定できない。従来の対処は主に2系統で、どちらにも弱みがある。</p>
+<ul>
+<li><strong>潜在空間で操る方法</strong>（反転、速度編集、注意操作、編集データでのファインチューニング）: 潜在表現は要素が絡み合っているため、局所的な変更が意図しない場所まで波及し、ターンを重ねると背景や色が少しずつずれる（ドリフト）。</li>
+<li><strong>プロンプトを直すエージェント</strong>: 視覚言語モデルが結果を見てプロンプトを書き直すが、条件付けはテキスト経由のままなので、再試行のたびに画像全体がサンプリングし直される。直したかった1か所以外も変わってしまう。</li>
+<li><strong>コードだけで描く方法</strong>（SVGや描画コードの決定論的レンダリング）: 座標や文字は正確だが、自然な質感や照明の生成事前分布を持たないので、写真らしい絵にはならない。</li>
+</ul>
+<p>著者らの主張は、正確さと質感は別の担当に分けるべきだ、というものだ。コンピュータグラフィックスが「シーン構築」と「レンダリング」を分けてきたのと同じ発想である。</p>
+<h3 id="_3">何を提案したのか</h3>
+<p>Code as Pixels（CaP）は、次のループを生成と編集で共通に使う。</p>
+<ol>
+<li><strong>ピクセルを取り出す</strong>: テキストから画像の生成では、サンプリングの中間ステップで「1ステップ先のクリーンな潜在推定」をデコードし、ピクセル画像として取り出す。この推定は、再びノイズを足せば元の途中状態に正確に戻るよう構成されている。画像編集では、元画像そのものが入力になる。</li>
+<li><strong>Pythonで直接編集する</strong>: 視覚言語コーディングエージェント（実験では GPT-6.2 Sol）が画像を見て、PIL・NumPy・OpenCV を使う短い Python スクリプトを書き、実行する。文字の描画、個数の調整、物体の移動・削除、状態の更新（例：カウントダウンから20秒引く、酢で牛乳を凝固させる）といった、計算で決まる変更をここで確定させる。</li>
+<li><strong>差分からマスクを作る</strong>: 編集前後のピクセル差分をしきい値処理し、膨張させて潜在グリッドへ落とす。外部のセグメンテーションモデルは要らない。「コードが変えた場所」がそのまま「描き直す場所」になる。</li>
+<li><strong>マスク内だけ描き直す</strong>: 凍結したフローマッチングモデルがマスク内だけをノイズ除去し、照明と質感を自然化する。ここで SDEdit（大きく変えられるが元がずれやすい）と FlowEdit（元を守るが形を変えにくい）を1つの重み λ で連続的につないだ「統一編集速度」を使い、エージェントが画像ごとに λ や開始ノイズ量などを選ぶ。最後に羽根状マスクで元画像と合成するため、未編集ピクセルは再構成誤差なしにそのまま残る。</li>
+<li><strong>見て直す</strong>: 出力を点検し、最大3ラウンドまで、早期停止／ハイパーパラメータ調整／コードの書き直し／小さな後処理編集のいずれかを選ぶ。生成ではコード編集は最大2ラウンド。</li>
+</ol>
+<p>モデル自体は一切学習しない。凍結したオープン系4モデル（FLUX.1-dev、Qwen-Image、LongCat-Image、MiniMax-H3-Image）と、14の公開ベンチマーク（生成7、単ターン編集4、多セッション編集3）で評価している。</p>
+<h3 id="_4">なぜ効くのか</h3>
+<p>効きどころは役割分担の切り分けにある。個数・字形・座標・算術・物理的な状態遷移は、確率的に「それらしく」生成するより、決定論的に計算して書き込むほうが確実だ。一方、コード編集だけの画像は貼り付けたように平坦になる。そこで拡散モデルには「構造は決まったものとして、見た目だけ自然化する」仕事だけをさせる。マスクで範囲を閉じ、未編集部を合成で守るため、直したい場所の外側が壊れない。</p>
+<p>もう1つは、失敗の直し方が局所的になることだ。プロンプトの書き直しは全体の再サンプリングだが、コードの書き直しは対象のピクセルだけを変える。だから多ターン編集でも、毎ターン元画像の未編集部がそのまま引き継がれ、誤差が積み上がらない。</p>
+<p>著者らはさらに、オープン系と専有モデルの差の多くは生成能力そのものより「テキストだけの条件付けインターフェース」にあるのではないか、と議論している。離散的制約をコードへ移すだけで凍結モデルが差を詰める、という結果はその見方と整合する。</p>
+<h3 id="_5">結果の読み方</h3>
+<ul>
+<li><strong>生成</strong>: 4モデルすべてが改善し、7ベンチマーク中6つでオープンソース最高水準。代表例として Qwen-Image の平均は69.9→79.9で、Nano-Banana-Pro（76.4）を上回り GPT-Image-2（81.3）に接近した。伸びが大きいのは個数・空間配置、世界知識を要する生成、文字描画で、密なプロンプトの品質は保たれている。中間プレビューが既に正確なら早期停止して触らない、という設計も効いている。</li>
+<li><strong>単ターン編集</strong>: 推論を要する RISEBench++ では42.0%（テスト時スケーリングで42.5%）で、単体のオープン系（14%未満）を大きく上回り、Nano-Banana-3（40.6%）や GPT-Image-2（31.9%）も超えた。「20秒引く」「油を水の下に沈める」のような計算をコード側で済ませる強さが出ている。</li>
+<li><strong>テスト時スケーリング</strong>: 複数軌跡の検証と自己批評を足すと GEditBench v2 で1134.1 Elo・1位になる。ただし Nano-Banana-3 は1133.6 Elo で勝率は同率であり、差はごく僅かだ。「専有モデルを超えた」という見出しは、この僅差と追加計算の前提込みで読むべきである。</li>
+<li><strong>多ターン編集</strong>: 10ターンの LME-Bench で最終ターン成功率96〜98%（Qwen-Image 98%、MiniMax-H3-Image 96%）。単ターン編集モデルを逐次適用すると0〜7%まで崩れるのと対照的で、未編集ピクセル保持の効果が最もはっきり出ている。</li>
+<li><strong>部品の寄与（アブレーション）</strong>: コード編集のみでも推論系では強いが、写真では貼り付け感が残る（人間被写体のスコア3.31→局所ノイズ除去を足して6.37）。マスクなしの全面再描画は背景や文字を壊してスコアが下がり、λ の固定も「変える強さ」と「元を守る」のどちらかに偏る。マスクと画像ごとの λ 選択の両方が要る、という読み方になる。</li>
+</ul>
+<h3 id="_6">注意点・限界</h3>
+<ul>
+<li><strong>外部エージェント依存</strong>: 実験のエージェントは専有の GPT-6.2 Sol で、複数ラウンドの問い合わせによる遅延とコストがかかる。「オープンソース最高水準」は拡散モデル側の話で、システム全体がオープンなわけではない。著者らも、記録した編集軌跡を蒸留して高速化することを今後の方向として挙げているが、本論文で示された結果ではない。</li>
+<li><strong>計算量をそろえた比較ではない</strong>: 最大3ラウンドの再試行やテスト時スケーリングは、単一パス生成より多くの推論計算を使う。同じ計算予算で他手法に何ができるかは、この実験からは分からない。</li>
+<li><strong>視覚的グラウンディングが弱点</strong>: 混雑した場面でエージェントが対象を取り違えれば、コードが正確でも編集先が間違う。著者らが明示する限界の1つである。</li>
+<li><strong>静止2D画像のみ</strong>: 動画や3Dシーンには未対応。時間方向の一貫性や奥行きのある編集は今後の課題になる。</li>
+<li><strong>評価はベンチマークと判定モデル依存</strong>: 多くの指標は視覚言語モデルの判定や公開ベンチマークの手順に依存する。専有モデルの参照スコアの一部は公表値の引用であり、条件が完全にはそろっていない可能性がある。</li>
+</ul>
+<p>総じて、ひろゆきの仕事にも響く一本だと思う。「モデルを大きくする／学習し直す」前に、正確さが要る部分を決定論的な処理へ切り出し、モデルには得意な部分だけをさせる、という設計は、骨格行動認識で前処理や後処理にルールを置く判断とも通じる。生成AIの進歩が「モデルの改良」だけでなく「インターフェースの設計」でも起きている、という見方が持ち帰れる。</p>
+<h2 id="_7">深掘り候補</h2>
+<p>気になったら「深掘り候補」と言ってください。5日シリーズへの組み込みはしません。</p>
+<div class="point">このページは生成物です。直すときは <a href="2026-12-14.md">2026-12-14.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

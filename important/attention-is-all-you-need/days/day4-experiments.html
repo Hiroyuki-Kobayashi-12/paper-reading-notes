@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attention Is All You Need Day 4：実験の深掘り — 速く学習して、精度でも勝つ — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ important / attention-is-all-you-need / days</nav>
+<h1>Attention Is All You Need Day 4：実験の深掘り — 速く学習して、精度でも勝つ</h1>
+<p>day4-experiments.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#attention-is-all-you-need-day-4">Attention Is All You Need Day 4：実験の深掘り — 速く学習して、精度でも勝つ</a><ul>
+<li><a href="#_1">今日の問い</a></li>
+<li><a href="#1">1. 前日からのつながり</a></li>
+<li><a href="#2-5">2. 訓練レシピ（§5）</a><ul>
+<li><a href="#21-51">2.1 データとバッチ化（§5.1）</a></li>
+<li><a href="#22-52">2.2 ハードウェアと日程（§5.2）</a></li>
+<li><a href="#23-adam-53">2.3 最適化：Adam と学習率スケジュール（§5.3）</a></li>
+<li><a href="#24-54">2.4 正則化（§5.4）</a></li>
+</ul>
+</li>
+<li><a href="#3-61table-2">3. 機械翻訳の結果（§6.1、Table 2）</a><ul>
+<li><a href="#31-20-bleu">3.1 英独：アンサンブルを2.0 BLEU以上上回る</a></li>
+<li><a href="#32-418410">3.2 英仏：41.8と41.0の表記ゆれ</a></li>
+<li><a href="#33">3.3 推論の工夫：チェックポイント平均化とビームサーチ</a></li>
+</ul>
+</li>
+<li><a href="#4-63table-4">4. 構文解析への汎化（§6.3、Table 4）</a></li>
+<li><a href="#5">5. 今日の読みの核心：効率と精度の両立</a></li>
+<li><a href="#6">6. 今日のまとめ</a></li>
+<li><a href="#_2">理解度チェック</a><ul>
+<li><a href="#_3">解答・解説</a></li>
+</ul>
+</li>
+<li><a href="#_4">根拠にした章</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="attention-is-all-you-need-day-4">Attention Is All You Need Day 4：実験の深掘り — 速く学習して、精度でも勝つ</h1>
+<p>論文：Attention Is All You Need（Vaswani et al., Google Brain / Google Research / University of Toronto）
+arXiv:1706.03762（v7）
+位置づけ：本流（重要カテゴリー）・5日構成の4日目
+公式リポジトリ：https://github.com/tensorflow/tensor2tensor</p>
+<p><img alt="説明画像" src="../images/day4-experiments.svg" /></p>
+<h2 id="_1">今日の問い</h2>
+<p>Day 3 では、Transformer が「マルチヘッド注意・位置ごとの FFN・位置エンコーディング」という3種類の部品と、$d_{\text{model}}=512$ という1つの次元でできていることを見ました。今日は §5（Training）と §6.1・§6.3（Results）を精読し、その設計が実験で何を証明したのかを掘り下げます。結論を先に言えば、<strong>Transformer の実験結果の核心は「精度が高い」ことだけではなく、「単一モデルが、従来のアンサンブルを、ごく一部の訓練コストで上回った」こと</strong>にあります。Day 2 で見た「RNN は速く学習できない」という問題設定への回答が、ここで数値として示されます。</p>
+<h2 id="1">1. 前日からのつながり</h2>
+<p>Day 3 のまとめは、「部品は3種類、次元は1つ」という設計の単純さでした。ただし、設計が単純でも、学習できなければ意味がありません。今日の §5 は、その単純な部品をどう学習させるかという「レシピ」であり、§6 は、そのレシピで焼き上がったモデルの成績表です。レシピと成績をセットで読むことで、「なぜこの結果が衝撃だったのか」が分かります。</p>
+<h2 id="2-5">2. 訓練レシピ（§5）</h2>
+<h3 id="21-51">2.1 データとバッチ化（§5.1）</h3>
+<p>訓練データは2つの機械翻訳タスクです（§5.1）。</p>
+<table>
+<thead>
+<tr>
+<th>タスク</th>
+<th>データ</th>
+<th>トークン化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WMT 2014 英独</td>
+<td>約450万文ペア</td>
+<td>バイトペアエンコーディング（BPE）、約37,000トークンの共有ソース・ターゲット語彙</td>
+</tr>
+<tr>
+<td>WMT 2014 英仏</td>
+<td>3,600万文</td>
+<td>32,000のワードピース語彙</td>
+</tr>
+</tbody>
+</table>
+<p>文ペアはおおよその系列長でバッチ化され、各訓練バッチは約25,000ソーストークン＋約25,000ターゲットトークンを含みます（§5.1）。「文の数」ではなく「トークン数」でバッチをそろえるのは、系列長のばらつきによる計算量の偏りを避ける工夫です。長い文ばかりのバッチと短い文ばかりのバッチでは、1ステップの計算量が大きく変わってしまいます。</p>
+<h3 id="22-52">2.2 ハードウェアと日程（§5.2）</h3>
+<p>訓練は8基の NVIDIA P100 GPU を搭載した1台のマシンで行われました（§5.2）。</p>
+<table>
+<thead>
+<tr>
+<th>モデル</th>
+<th>1ステップ</th>
+<th>ステップ数</th>
+<th>訓練時間</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ベースモデル</td>
+<td>約0.4秒</td>
+<td>100,000</td>
+<td>12時間</td>
+</tr>
+<tr>
+<td>ビッグモデル</td>
+<td>1.0秒</td>
+<td>300,000</td>
+<td>3.5日</td>
+</tr>
+</tbody>
+</table>
+<p>ここが Day 2 の問題設定と直結します。RNN は系列を順に処理するため、GPU の並列計算を活かしきれません。自己注意は全位置を並列に計算できるため、8基の GPU を効率よく使えます。<strong>「12時間でベースモデルが学習できる」という日程そのものが、並列化の恩恵の証拠</strong>です。</p>
+<h3 id="23-adam-53">2.3 最適化：Adam と学習率スケジュール（§5.3）</h3>
+<p>最適化手法は Adam（$\beta_{1}=0.9$、$\beta_{2}=0.98$、$\epsilon=10^{-9}$）です（§5.3）。$\beta_{2}=0.98$ は一般的なデフォルト値 0.999 ではない点に注意が必要です。</p>
+<p>学習率は式(3)に従って変化させます（§5.3）。</p>
+<p>$$lrate=d_{\text{model}}^{-0.5}\cdot\min({step_num}^{-0.5},{step_num}\cdot{warmup_steps}^{-1.5}) \tag{3}$$</p>
+<p>これは、最初の $warmup_steps=4000$ ステップで学習率を線形に増加させ、その後はステップ数の逆平方根に比例して減少させるスケジュールです。学習の序盤はパラメータがランダムに近い状態なので、小さな学習率から始めて徐々に上げる（ウォームアップ）ことで、学習の発散を防ぎます。ピークを過ぎたら、徐々に学習率を下げて細かい調整に入ります。<strong>この「上げてから下げる」スケジュールは、後の BERT や GPT の学習でも標準的な形として受け継がれました。</strong></p>
+<h3 id="24-54">2.4 正則化（§5.4）</h3>
+<p>正則化は3種類と述べられていますが、§5.4 で具体的に説明されるのは次の2つです（3つ目は §6.3 で言及される注意ドロップアウトです）。</p>
+<p><strong>残差ドロップアウト。</strong>各サブ層の出力（サブ層入力に加算され正規化される前）と、エンコーダ・デコーダ両スタックでの埋め込み＋位置エンコーディングの和にドロップアウトを適用します。ベースモデルでは $P_{drop}=0.1$ です（§5.4）。</p>
+<p><strong>ラベル平滑化。</strong>$\epsilon_{ls}=0.1$ のラベル平滑化を用います。論文は「これは、モデルがより不確かになることを学ぶため、パープレキシティを悪化させるが、精度と BLEU スコアを改善する」と明記しています（§5.4）。正解に100%の確率を割り当てず、少しだけ他の選択肢にも確率を配ることで、モデルの過信を防ぎます。<strong>パープレキシティ（PPL）だけを見ると悪化して見えるのに、翻訳品質（BLEU）は上がる</strong>——この逆転は、Day 5 の Table 3 の読み方にも効いてきます。</p>
+<h2 id="3-61table-2">3. 機械翻訳の結果（§6.1、Table 2）</h2>
+<h3 id="31-20-bleu">3.1 英独：アンサンブルを2.0 BLEU以上上回る</h3>
+<p>Table 2 は、WMT 2014 英独・英仏の newstest2014 テストにおける BLEU と訓練コスト（FLOPs）の比較です（§6.1）。</p>
+<table>
+<thead>
+<tr>
+<th>モデル</th>
+<th>BLEU（英独）</th>
+<th>BLEU（英仏）</th>
+<th>訓練コスト（英独）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ByteNet</td>
+<td>23.75</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>GNMT + RL</td>
+<td>24.6</td>
+<td>39.92</td>
+<td>$2.3\cdot 10^{19}$</td>
+</tr>
+<tr>
+<td>ConvS2S</td>
+<td>25.16</td>
+<td>40.46</td>
+<td>$9.6\cdot 10^{18}$</td>
+</tr>
+<tr>
+<td>MoE</td>
+<td>26.03</td>
+<td>40.56</td>
+<td>$2.0\cdot 10^{19}$</td>
+</tr>
+<tr>
+<td>GNMT + RL Ensemble</td>
+<td>26.30</td>
+<td>41.16</td>
+<td>$1.8\cdot 10^{20}$</td>
+</tr>
+<tr>
+<td>ConvS2S Ensemble</td>
+<td>26.36</td>
+<td>41.29</td>
+<td>$7.7\cdot 10^{19}$</td>
+</tr>
+<tr>
+<td><strong>Transformer（base）</strong></td>
+<td><strong>27.3</strong></td>
+<td><strong>38.1</strong></td>
+<td>$3.3\cdot 10^{18}$</td>
+</tr>
+<tr>
+<td><strong>Transformer（big）</strong></td>
+<td><strong>28.4</strong></td>
+<td><strong>41.8</strong></td>
+<td>$2.3\cdot 10^{19}$</td>
+</tr>
+</tbody>
+</table>
+<p>英独では、ビッグモデルが「これまでに報告された最良のモデル（アンサンブルを含む）を2.0 BLEU以上上回り、新しい最先端の BLEU スコア28.4を確立した」と述べられています（§6.1）。従来最良のアンサンブル（ConvS2S Ensemble、26.36）との差は約2.0 BLEU です。訓練は8基の P100 GPU で3.5日間でした（§6.1）。</p>
+<p>さらに重要なのは、ベースモデルでも「競争力のあるモデルのいずれの訓練コストのごく一部で、以前に発表されたすべてのモデルとアンサンブルを上回る」ことです（§6.1）。ベースモデルの英独 BLEU は27.3で、従来最良アンサンブルの26.36を上回り、訓練コストは $3.3\cdot 10^{18}$ FLOPs——ConvS2S Ensemble の $7.7\cdot 10^{19}$ の約23分の1です。</p>
+<p><strong>ここが実験結果の核心です。</strong>アンサンブルは、複数のモデルを訓練して組み合わせることで精度を上げる手法ですが、訓練コストはモデルの数だけ膨らみます。Transformer は単一モデルでそのアンサンブルを上回り、しかも訓練コストはごく一部でした。「精度」と「効率」の両方で勝ったことが、Transformer がその後の標準になった理由です。</p>
+<h3 id="32-418410">3.2 英仏：41.8と41.0の表記ゆれ</h3>
+<p>英仏では、ビッグモデルが Table 2 で41.8 BLEU を記録しています。しかし §6.1 の本文では「我々のビッグモデルは BLEU スコア41.0を達成し、以前の最先端モデルの訓練コストの1/4未満で、以前に発表されたすべての単一モデルを上回った」と述べられています。</p>
+<p><strong>41.8（Abstract・Table 2）と41.0（§6.1本文）の食い違いは、原論文自体の表記ゆれです。</strong>どちらが「正しい」かは論文内では決着しません。Day 1 の全文対訳でも、この点は確認メモとして記録しました。数値を引用するときは、出典（Table 2 か本文か）を明示するのが安全です。なお、英仏用ビッグモデルはドロップアウト率 $P_{drop}=0.1$（英独ビッグモデルの0.3ではなく）を用いています（§6.1）。データ量が大きい（3,600万文）ため、過学習の心配が小さく、ドロップアウトを弱めたものと読めます。</p>
+<p>また、ベースモデルの英仏 BLEU は38.1で、これは従来モデル（39.92〜41.29）を下回ります。<strong>ベースモデルが「すべてのモデルとアンサンブルを上回る」のは英独での話であり、英仏ではビッグモデルが必要です。</strong>論文の主張は、タスクごとに条件が違うことを押さえて読む必要があります。</p>
+<h3 id="33">3.3 推論の工夫：チェックポイント平均化とビームサーチ</h3>
+<p>結果の数値には、推論時の工夫も含まれています（§6.1）。</p>
+<ul>
+<li>ベースモデル：10分間隔で書き出された最後の5チェックポイントを平均した単一モデル</li>
+<li>ビッグモデル：最後の20チェックポイントを平均</li>
+<li>ビームサーチ：ビームサイズ4、長さペナルティ $\alpha=0.6$（開発セットでの実験後に選択）</li>
+<li>推論時の最大出力長：入力長＋50（可能な場合は早期終了）</li>
+</ul>
+<p>チェックポイント平均化は、訓練の終盤に得られた複数のパラメータの平均を取ることで、単一モデルのまま精度を安定させる手法です。アンサンブルが「複数のモデルを同時に使う」のに対し、こちらは「1つのモデルに平均してしまう」ため、推論コストは増えません。</p>
+<p>訓練コスト（FLOPs）の見積もり方法も明示されています。訓練時間×GPU数×各 GPU の持続的な単精度浮動小数点能力で計算し、K80・K40・M40・P100 についてそれぞれ2.8、3.7、6.0、9.5 TFLOPS の値を用いています（§6.1、脚注2）。異なるハードウェアで訓練されたモデル同士を、FLOPs という共通の物差しで比較するための工夫です。</p>
+<h2 id="4-63table-4">4. 構文解析への汎化（§6.3、Table 4）</h2>
+<p>§6.3 は、Transformer が翻訳以外のタスクにも汎化するかを確認します。課題は英語構成素構文解析で、「出力は強い構造的制約を受け、入力よりも大幅に長い」という特有の難しさがあります（§6.3）。また、RNN の系列対系列モデルは少量データの体制では最先端の結果を達成できていませんでした（§6.3）。</p>
+<p>実験設定は、$d_{model}=1024$ の4層 Transformer を、Penn Treebank の Wall Street Journal（WSJ）部分（約4万の訓練文）で訓練し、半教師あり設定では約1,700万文のコーパスも用います。語彙は WSJ のみで16Kトークン、半教師ありで32Kトークンです。タスク固有の調整は、開発セット（Section 22）上でドロップアウト・学習率・ビームサイズを選ぶ少数の実験のみで、他のパラメータは英独ベース翻訳モデルから変更していません。推論時は最大出力長を入力長＋300、ビームサイズ21、$\alpha=0.3$ です（§6.3）。</p>
+<p>結果（WSJ Section 23、Table 4）は次の通りです。</p>
+<table>
+<thead>
+<tr>
+<th>設定</th>
+<th>F1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Transformer（4層）、WSJ のみ</td>
+<td>91.3</td>
+</tr>
+<tr>
+<td>Transformer（4層）、半教師あり</td>
+<td>92.7</td>
+</tr>
+<tr>
+<td>参考：Dyer et al. (2016) の Recurrent Neural Network Grammar（生成モデル）</td>
+<td>93.3</td>
+</tr>
+</tbody>
+</table>
+<p>論文は「タスク固有のチューニングが欠けているにもかかわらず、モデルが驚くほど良い性能を示し、Recurrent Neural Network Grammar を除く、以前に報告されたすべてのモデルよりも良い結果をもたらす」と述べています（§6.3）。特に、約4万文の WSJ のみで訓練しても BerkeleyParser を上回る点は、RNN 系列対系列モデルとの対照として強調されています（§6.3）。</p>
+<p><strong>この実験の意味は、「翻訳専用の設計ではない」ことの証明です。</strong>構造的制約が強く出力が長い構文解析でも、ほぼ調整なしで最先端に迫る。後の BERT が事前学習モデルとして多様なタスクに転用される流れの、最初の兆しと読めます。</p>
+<h2 id="5">5. 今日の読みの核心：効率と精度の両立</h2>
+<p>§5・§6.1・§6.3 を通して読むと、実験の主張は3層になっています。</p>
+<ol>
+<li><strong>学習できる（§5）</strong>：ウォームアップ付き学習率スケジュール、残差ドロップアウト、ラベル平滑化というレシピで、注意だけのモデルが安定して学習できる。ベースモデルは12時間、ビッグモデルは3.5日。</li>
+<li><strong>精度で勝つ（§6.1）</strong>：英独28.4 BLEU でアンサンブルを含む従来最良を2.0 BLEU以上上回り、ベースモデルでも27.3でアンサンブル超え。訓練コストはごく一部。</li>
+<li><strong>汎化する（§6.3）</strong>：構文解析でも、タスク固有の調整ほぼなしで F1 91.3（WSJ のみ）／92.7（半教師あり）。</li>
+</ol>
+<p>Day 2 の問題設定——「RNN は並列化できず速く学習できない、CNN は遠い位置を結ぶのに手間がかかる」——への回答が、ここで「12時間の訓練」「単一モデルでアンサンブル超え」という数値になりました。明日（Day 5）は Table 3 のバリエーション分析（§6.2）を精読し、どの部品がどれだけ効いているかと、論文の限界・総括を扱います。</p>
+<h2 id="6">6. 今日のまとめ</h2>
+<ul>
+<li>訓練データ：WMT 2014 英独は約450万文ペア（BPE、約37,000トークンの共有語彙）、英仏は3,600万文（32,000ワードピース語彙）。バッチは約25,000ソーストークン＋約25,000ターゲットトークン（§5.1）</li>
+<li>ハードウェアと日程：8基の NVIDIA P100 GPU。ベースモデルは1ステップ約0.4秒・100,000ステップ・12時間、ビッグモデルは1ステップ1.0秒・300,000ステップ・3.5日（§5.2）</li>
+<li>最適化：Adam（$\beta_{1}=0.9$、$\beta_{2}=0.98$、$\epsilon=10^{-9}$）。学習率は式(3)で、最初の4,000ステップで線形に増加し、その後は逆平方根で減少（§5.3）</li>
+<li>正則化：残差ドロップアウト（ベースモデル $P_{drop}=0.1$）とラベル平滑化（$\epsilon_{ls}=0.1$。PPL は悪化するが BLEU は改善）（§5.4）</li>
+<li>英独（Table 2）：ビッグモデル28.4 BLEU でアンサンブルを含む従来最良（26.36）を2.0 BLEU以上上回る。ベースモデル27.3でもアンサンブル超えで、訓練コストは $3.3\cdot 10^{18}$ FLOPs とごく一部（§6.1）</li>
+<li>英仏：ビッグモデルは Table 2 で41.8 BLEU、§6.1本文では41.0と表記ゆれがある。英仏ビッグモデルの $P_{drop}=0.1$。ベースモデルの英仏38.1は従来モデルを下回る（§6.1）</li>
+<li>推論：最後の5（ベース）／20（ビッグ）チェックポイントの平均、ビームサイズ4・長さペナルティ $\alpha=0.6$、最大出力長は入力長＋50。FLOPs は訓練時間×GPU数×GPU能力で見積もり（P100 は9.5 TFLOPS）（§6.1）</li>
+<li>構文解析（Table 4）：4層・$d_{model}=1024$ の Transformer が WSJ のみ（約4万文）で F1 91.3、半教師あり（約1,700万文）で92.7。Recurrent Neural Network Grammar（93.3）を除く既存モデルを上回る（§6.3）</li>
+</ul>
+<h2 id="_2">理解度チェック</h2>
+<p>Q1. §5 の訓練レシピに関する記述として、正しいものはどれですか？
+- (a) 訓練は8基の NVIDIA P100 GPU で行われ、ベースモデルは100,000ステップ・12時間、ビッグモデルは300,000ステップ・3.5日かかった。最適化は Adam（$\beta_{1}=0.9$、$\beta_{2}=0.98$、$\epsilon=10^{-9}$）で、学習率は最初の4,000ステップで線形に増加し、その後はステップ数の逆平方根に比例して減少する
+- (b) ベースモデルは300,000ステップ・3.5日、ビッグモデルは100,000ステップ・12時間かかった
+- (c) 学習率は最初から一定で、ウォームアップは行われていない
+- (d) ラベル平滑化（$\epsilon_{ls}=0.1$）はパープレキシティと BLEU の両方を改善する</p>
+<p>Q2. §6.1 と Table 2 の機械翻訳結果に関する記述として、正しいものはどれですか？
+- (a) 英独ではビッグモデルが28.4 BLEU で、アンサンブルを含む従来最良（ConvS2S Ensemble の26.36）を2.0 BLEU以上上回った。ベースモデルも27.3 BLEU でアンサンブルを上回り、訓練コストは $3.3\cdot 10^{18}$ FLOPs とごく一部だった。英仏のビッグモデルは Table 2 で41.8 BLEU だが、§6.1本文では41.0と述べられており、原論文に表記ゆれがある
+- (b) 英独のビッグモデルは26.36 BLEU で、従来のアンサンブルと同程度だった
+- (c) ベースモデルは英仏でも38.1 BLEU で、従来のすべてのモデルとアンサンブルを上回った
+- (d) 英仏用ビッグモデルはドロップアウト率 $P_{drop}=0.3$ を用いた</p>
+<p>Q3. §6.3 の英語構成素構文解析に関する記述として、正しいものはどれですか？
+- (a) $d_{model}=1024$ の4層 Transformer を WSJ（約4万文）で訓練すると F1 91.3、半教師あり（約1,700万文）では92.7となり、Recurrent Neural Network Grammar（93.3）を除く既存モデルを上回った。タスク固有の調整はドロップアウト・学習率・ビームサイズを選ぶ少数の実験のみだった
+- (b) 構文解析では Transformer は既存モデルを大きく下回り、汎化しないことが示された
+- (c) WSJ のみの設定では F1 92.7、半教師ありでは91.3だった
+- (d) 構文解析用に、翻訳モデルからすべてのパラメータを変更して大規模な調整を行った</p>
+<h3 id="_3">解答・解説</h3>
+<ul>
+<li>Q1: (a)。§5.2 の通り、8基の P100 GPU でベースモデルは100,000ステップ・12時間、ビッグモデルは300,000ステップ・3.5日です。§5.3 の通り、Adam は $\beta_{1}=0.9$、$\beta_{2}=0.98$、$\epsilon=10^{-9}$ で、学習率は式(3)に従い最初の4,000ステップで線形に増加し、その後は逆平方根で減少します。(b) はベースとビッグの日程が逆、(c) はウォームアップがないとする誤り、(d) は §5.4 の通りラベル平滑化はパープレキシティを悪化させるため誤りです。</li>
+<li>Q2: (a)。§6.1 と Table 2 の通り、英独ビッグモデルは28.4 BLEU で従来最良アンサンブル26.36を2.0 BLEU以上上回り、ベースモデル27.3もアンサンブル超えで訓練コストは $3.3\cdot 10^{18}$ FLOPs です。英仏ビッグモデルは Table 2 で41.8、本文で41.0と表記ゆれがあります。(b) は数値の取り違え、(c) はベースモデルの英仏38.1が従来モデルを下回るため誤り、(d) は英仏ビッグモデルの $P_{drop}$ が0.1であるため誤りです。</li>
+<li>Q3: (a)。§6.3 と Table 4 の通り、4層・$d_{model}=1024$ の Transformer は WSJ のみで F1 91.3、半教師ありで92.7となり、Recurrent Neural Network Grammar（93.3）を除く既存モデルを上回りました。タスク固有の調整は少数の実験のみです。(b) は結果の逆、(c) は2つの設定の数値が逆、(d) は調整の程度が誤りです。</li>
+</ul>
+<h2 id="_4">根拠にした章</h2>
+<ul>
+<li><a href="../fulltext/05-training.html">§5 Training</a> — 訓練データ（英独約450万文ペア・BPE約37,000トークン、英仏3,600万文・32,000ワードピース）とトークン数でのバッチ化、8基の P100 GPU とベース12時間／ビッグ3.5日の日程、Adam（$\beta_{1}=0.9$、$\beta_{2}=0.98$、$\epsilon=10^{-9}$）と学習率の式(3)・ウォームアップ4,000ステップ、残差ドロップアウトとラベル平滑化</li>
+<li><a href="../fulltext/06-results.html">§6 Results</a> — Table 2 の英独・英仏 BLEU と訓練コスト、英独28.4とアンサンブル超え、英仏41.8／41.0の表記ゆれ、英仏ビッグモデルの $P_{drop}=0.1$、チェックポイント平均化とビームサーチ、FLOPs の見積もり方法、Table 4 の構文解析 F1（91.3／92.7）と実験設定</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="day4-experiments.md">day4-experiments.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

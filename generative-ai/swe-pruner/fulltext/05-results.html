@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>§5 Results（結果） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ generative-ai / swe-pruner / fulltext</nav>
+<h1>§5 Results（結果）</h1>
+<p>05-results.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#5-results">§5 Results（結果）</a><ul>
+<li><a href="#english">原文（English）</a><ul>
+<li><a href="#51-performance-on-multi-turn-tasks">5.1 Performance on Multi-Turn Tasks</a></li>
+<li><a href="#52-performance-on-single-turn-tasks">5.2 Performance on Single-Turn Tasks</a></li>
+<li><a href="#53-efficiency-impact">5.3 Efficiency Impact</a></li>
+</ul>
+</li>
+<li><a href="#_1">直訳</a><ul>
+<li><a href="#51">5.1 マルチターン課題での性能</a></li>
+<li><a href="#52">5.2 シングルターン課題での性能</a></li>
+<li><a href="#53">5.3 効率への影響</a></li>
+</ul>
+</li>
+<li><a href="#_2">章まとめ</a></li>
+<li><a href="#_3">確認メモ</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="5-results">§5 Results（結果）</h1>
+<h2 id="english">原文（English）</h2>
+<h3 id="51-performance-on-multi-turn-tasks">5.1 Performance on Multi-Turn Tasks</h3>
+<table>
+<thead>
+<tr>
+<th>Agent</th>
+<th>Rounds</th>
+<th>Solved</th>
+<th>Success (%)</th>
+<th>Tokens (M)</th>
+<th>Cost ($)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mini SWE Agent (Claude Sonnet 4.5)</td>
+<td>51.0</td>
+<td>353/500</td>
+<td>70.6</td>
+<td>0.911</td>
+<td>0.504</td>
+</tr>
+<tr>
+<td>+ SWE-Pruner</td>
+<td>41.7</td>
+<td>360/500</td>
+<td>72.0 $\uparrow$1.4%</td>
+<td>0.701 $\downarrow$23.1%</td>
+<td>0.369 $\downarrow$26.8%</td>
+</tr>
+<tr>
+<td>Mini SWE Agent (GLM 4.6)</td>
+<td>49.3</td>
+<td>277/500</td>
+<td>55.4</td>
+<td>0.791</td>
+<td>0.055</td>
+</tr>
+<tr>
+<td>+ SWE-Pruner</td>
+<td>36.6</td>
+<td>283/500</td>
+<td>56.6 $\uparrow$1.2%</td>
+<td>0.488 $\downarrow$38.3%</td>
+<td>0.035 $\downarrow$36.4%</td>
+</tr>
+</tbody>
+</table>
+<p>Table 1: Results on SWE-Bench Verified. SWE-Pruner reduces token consumption by 23–38% while improving success rates by 1.2–1.4 percentage points.</p>
+<p><img alt="Table 1 切り抜き" src="../images/table1.svg" /></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Avg Score</th>
+<th>Avg Rounds</th>
+<th>Tokens (K)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Streamlink</strong></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Claude Sonnet 4.5</td>
+<td>8.36</td>
+<td>23.4</td>
+<td>611.2</td>
+</tr>
+<tr>
+<td>+ SWE-Pruner</td>
+<td>8.59 $\uparrow$0.23</td>
+<td>23.9</td>
+<td>557.1 $\downarrow$8.9%</td>
+</tr>
+<tr>
+<td>GLM-4.6</td>
+<td>8.56</td>
+<td>18.2</td>
+<td>318.2</td>
+</tr>
+<tr>
+<td>+ SWE-Pruner</td>
+<td>8.56 $\uparrow$0.00</td>
+<td>25.0</td>
+<td>145.1 $\downarrow$54.4%</td>
+</tr>
+<tr>
+<td><strong>Reflex</strong></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Claude Sonnet 4.5</td>
+<td>8.68</td>
+<td>33.2</td>
+<td>1081.6</td>
+</tr>
+<tr>
+<td>+ SWE-Pruner</td>
+<td>8.85 $\uparrow$0.17</td>
+<td>32.4</td>
+<td>866.8 $\downarrow$19.9%</td>
+</tr>
+<tr>
+<td>GLM-4.6</td>
+<td>8.37</td>
+<td>26.1</td>
+<td>142.3</td>
+</tr>
+<tr>
+<td>+ SWE-Pruner</td>
+<td>8.23 $\downarrow$0.14</td>
+<td>36.7</td>
+<td>101.2 $\downarrow$28.9%</td>
+</tr>
+<tr>
+<td><strong>Conan</strong></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Claude Sonnet 4.5</td>
+<td>8.70</td>
+<td>23.9</td>
+<td>654.7</td>
+</tr>
+<tr>
+<td>+ SWE-Pruner</td>
+<td>8.84 $\uparrow$0.14</td>
+<td>23.5</td>
+<td>520.7 $\downarrow$20.5%</td>
+</tr>
+<tr>
+<td>GLM-4.6</td>
+<td>8.58</td>
+<td>21.4</td>
+<td>175.9</td>
+</tr>
+<tr>
+<td>+ SWE-Pruner</td>
+<td>8.45 $\downarrow$0.13</td>
+<td>27.7</td>
+<td>116.6 $\downarrow$33.7%</td>
+</tr>
+</tbody>
+</table>
+<p>Table 2: Results on SWE-QA across different repositories. SWE-Pruner achieves 29–54% token reduction on Streamlink, Reflex, and Conan repositories with minimal impact on task performance.</p>
+<p><img alt="Table 2 切り抜き" src="../images/table2.svg" /></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Rounds</th>
+<th>Success (%)</th>
+<th>Tokens (M)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mini SWE Agent</td>
+<td>52.3</td>
+<td>62.0</td>
+<td>0.972</td>
+</tr>
+<tr>
+<td>+ LLMLingua2</td>
+<td>42.1</td>
+<td>54.0</td>
+<td>0.856</td>
+</tr>
+<tr>
+<td>+ RAG</td>
+<td>40.2</td>
+<td>50.0</td>
+<td>0.771</td>
+</tr>
+<tr>
+<td>+ LLM Summarize</td>
+<td>41.3</td>
+<td>56.0</td>
+<td>0.794</td>
+</tr>
+<tr>
+<td>+ LongCodeZip</td>
+<td>44.3</td>
+<td>54.0</td>
+<td>0.889</td>
+</tr>
+<tr>
+<td>+ SWE-Pruner</td>
+<td>41.1</td>
+<td>64.0</td>
+<td>0.670</td>
+</tr>
+</tbody>
+</table>
+<p>Table 3: Comparison of context compression strategies on SWE-Bench. SWE-Pruner achieves highest success rate with lowest token usage.</p>
+<p><img alt="Table 3 切り抜き" src="../images/table3.svg" /></p>
+<p><strong>Evaluation across Diverse Tasks.</strong></p>
+<p>We integrate SWE-Pruner into the Mini SWE Agent [68] framework for SWE-Bench Verified [24] and the OpenHands [53] framework for SWE-QA [43], evaluating with different backbone models. On SWE-Bench Verified, SWE-Pruner achieves substantial token reductions of 23–38% across models while even improving success rates (by 1.2–1.4 percentage points). Notably, interaction rounds decrease by 18–26%. By filtering redundant information while preserving task-relevant code, SWE-Pruner enables agents to locate issues more precisely and make more decisive decisions, thereby reducing repeated reads of exploratory files and completing tasks earlier. We conduct in-depth case studies in Appendix I to illustrate these behavioral differences, showing how context pruning transforms both failure-to-success scenarios (with 83.3% token reduction) and successful trajectories (with 30.2% reduction in peak prompt length). On SWE-QA, similar efficiency gains emerge with 29–54% token reduction across repositories. Interestingly, we observe that GLM-4.6 exhibits increased rounds (29–41% more) while Claude Sonnet 4.5 maintains similar round counts with minor variations (within 3%). Through trajectory analysis, we find that after pruning, GLM tends to explore more files before formulating answers, suggesting a more conservative reasoning strategy when presented with focused context. Nevertheless, the overall token consumption remains substantially lower, demonstrating that SWE-Pruner maintains efficiency advantages regardless of the agent's exploration patterns. These model-agnostic efficiency gains directly translate to proportional cost savings. Detailed analysis is provided in Appendix E.</p>
+<table>
+<thead>
+<tr>
+<th>Methods</th>
+<th>Long Code Completion (4x constraint) $1/\tau$</th>
+<th>ES</th>
+<th>EM</th>
+<th>Long Code Completion (8x constraint) $1/\tau$</th>
+<th>ES</th>
+<th>EM</th>
+<th>Long Code QA (4x constraint) $1/\tau$</th>
+<th>Acc</th>
+<th>Long Code QA (8x constraint) $1/\tau$</th>
+<th>Acc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full</td>
+<td>1.0</td>
+<td>64.65</td>
+<td>40.5</td>
+<td>1.0</td>
+<td>64.65</td>
+<td>40.5</td>
+<td>1.0</td>
+<td>54.05</td>
+<td>1.0</td>
+<td>54.05</td>
+</tr>
+<tr>
+<td>No Context</td>
+<td>$\infty$</td>
+<td>44.90</td>
+<td>13.5</td>
+<td>$\infty$</td>
+<td>44.90</td>
+<td>13.5</td>
+<td>$\infty$</td>
+<td>38.39</td>
+<td>$\infty$</td>
+<td>38.39</td>
+</tr>
+<tr>
+<td>Selective-Context</td>
+<td>3.27</td>
+<td>52.48</td>
+<td>22.0</td>
+<td>7.49</td>
+<td>48.67</td>
+<td>17.0</td>
+<td>3.69</td>
+<td>55.36</td>
+<td>7.32</td>
+<td>51.79</td>
+</tr>
+<tr>
+<td>LLMLingua2</td>
+<td>3.32</td>
+<td>49.47</td>
+<td>15.5</td>
+<td>7.89</td>
+<td>44.74</td>
+<td>13.0</td>
+<td>3.57</td>
+<td>55.36</td>
+<td>7.68</td>
+<td>51.33</td>
+</tr>
+<tr>
+<td>RAG</td>
+<td>3.29</td>
+<td>58.97</td>
+<td>30.5</td>
+<td>6.60</td>
+<td>55.82</td>
+<td>29.0</td>
+<td>3.06</td>
+<td>58.04</td>
+<td>5.87</td>
+<td>55.86</td>
+</tr>
+<tr>
+<td>LongCodeZip</td>
+<td>2.77</td>
+<td>57.77</td>
+<td>28.0</td>
+<td>7.85</td>
+<td>56.08</td>
+<td>27.5</td>
+<td>3.98</td>
+<td>52.25</td>
+<td>7.39</td>
+<td>54.95</td>
+</tr>
+<tr>
+<td>SWE-Pruner</td>
+<td>5.56</td>
+<td>58.63</td>
+<td>31.5</td>
+<td>10.92</td>
+<td>57.58</td>
+<td>31.0</td>
+<td>13.95</td>
+<td>59.46</td>
+<td>14.84</td>
+<td>58.71</td>
+</tr>
+</tbody>
+</table>
+<p>Table 4: Main results on Long Code Completion and Long Code QA tasks. The table compares the performance and compression ratio ($1/\tau$) under 4x and 8x constraints. SWE-Pruner demonstrates superior effectiveness in maintaining high performance while achieving significant context compression.</p>
+<p><img alt="Table 4 切り抜き" src="../images/table4.svg" /></p>
+<p><strong>Comparison with Alternative Context Management Strategies.</strong></p>
+<p>To understand what design choices contribute to SWE-Pruner's effectiveness, we compare against three categories of baselines: token-level compression (LLMLingua2), coarse-grained retrieval (RAG), and generative summarization (LLM Summarize). Due to computational cost considerations, we conduct this comparison on a random subset with 50 samples of SWE-Bench Verified following Xia et al. [65], Chen et al. [6]. As shown in Table 3, our method achieves the best success rate (64%), outperforming the vanilla agent baseline (62%) despite using 31% fewer tokens. In contrast, LLMLingua2 and RAG degrade performance substantially (to 54% and 50%), likely because token-level pruning disrupts code syntax while coarse-grained retrieval misses fine-grained implementation details. LLM Summarize achieves moderate performance (56%) but incurs additional latency. These results validate our design choice of line-level granularity with task-aware filtering, striking an optimal balance between compression and information retention. The effectiveness of SWE-Pruner is further validated by consistent improvements on single-turn tasks (Table 4), where we observe similar advantages across diverse compression constraints.</p>
+<h3 id="52-performance-on-single-turn-tasks">5.2 Performance on Single-Turn Tasks</h3>
+<p>While SWE-Pruner is designed for coding agents, its query-aware, line-level pruning mechanism generalizes to single-turn tasks. We evaluate on Long Code Completion and Long Code QA under 4x and 8x compression constraints with Qwen2.5-Coder-7B-Instruct [21]. These benchmarks require direct completion or question answering without iterative exploration. Notably, SWE-Pruner achieves substantially higher effective compression ratios than baselines configured at identical compression targets. We also validate with Seed-Coder-8B-Instruct [5], obtaining similar results (see Appendix G).</p>
+<p>On Long Code Completion (Table 4), SWE-Pruner achieves up to 10.92x effective compression under the 8x constraint while maintaining an Edit Similarity (ES) score of 57.58 and an Exact Match (EM) rate of 31.0. As compression constraints tighten, token-level methods (LLMLingua2, Selective-Context) experience rapid performance degradation—Selective-Context drops to 48.67 ES under 8x constraint—whereas SWE-Pruner maintains stable performance through line-level granularity that preserves syntactic structure. Under the 4x constraint, SWE-Pruner achieves 5.56x compression with 58.63 ES and 31.5 EM, outperforming all baselines.</p>
+<p>On Long Code QA, the advantages become even more pronounced. SWE-Pruner achieves 14.84x compression under 8x constraint with 58.71% accuracy, substantially exceeding other baselines. Under the 4x constraint, our method achieves 13.95x compression while maintaining 59.46% accuracy, demonstrating that task-aware line-level pruning excels at identifying relevant code segments for question answering. This highlights the synergy between query-aware filtering and line-level granularity, validating that our approach generalizes effectively to single-turn code understanding tasks.</p>
+<h3 id="53-efficiency-impact">5.3 Efficiency Impact</h3>
+<p>Beyond token reduction, a critical consideration for practical deployment is the computational overhead introduced by the skimmer itself. As shown in Figure 4, our approach maintains remarkably low and stable first token latency across all sequence lengths, remaining below 100ms even at 8K tokens. In contrast, larger generative models exhibit exponential latency growth, with Qwen3-32B exceeding 1200ms and closed-source models incurring even more overhead. Since our skimmer employs only a 0.6B encoder, its computational cost is negligible and readily amortized by the reduced decoding cost from context compression.</p>
+<p>This lightweight characteristic validates the practical viability of our approach for real-world applications. Detailed latency measurements are provided in Table 6.</p>
+<p>Figure 4: First token latency comparison across different sequence lengths. SWE-Pruner maintains consistently low latency below 100 ms.</p>
+<p><img alt="Figure 4 切り抜き" src="../images/fig4.svg" /></p>
+<h2 id="_1">直訳</h2>
+<h3 id="51">5.1 マルチターン課題での性能</h3>
+<table>
+<thead>
+<tr>
+<th>エージェント</th>
+<th>ラウンド数</th>
+<th>解決数</th>
+<th>成功率 (%)</th>
+<th>トークン数 (M)</th>
+<th>コスト ($)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mini SWE Agent (Claude Sonnet 4.5)</td>
+<td>51.0</td>
+<td>353/500</td>
+<td>70.6</td>
+<td>0.911</td>
+<td>0.504</td>
+</tr>
+<tr>
+<td>+ SWE-Pruner</td>
+<td>41.7</td>
+<td>360/500</td>
+<td>72.0 $\uparrow$1.4%</td>
+<td>0.701 $\downarrow$23.1%</td>
+<td>0.369 $\downarrow$26.8%</td>
+</tr>
+<tr>
+<td>Mini SWE Agent (GLM 4.6)</td>
+<td>49.3</td>
+<td>277/500</td>
+<td>55.4</td>
+<td>0.791</td>
+<td>0.055</td>
+</tr>
+<tr>
+<td>+ SWE-Pruner</td>
+<td>36.6</td>
+<td>283/500</td>
+<td>56.6 $\uparrow$1.2%</td>
+<td>0.488 $\downarrow$38.3%</td>
+<td>0.035 $\downarrow$36.4%</td>
+</tr>
+</tbody>
+</table>
+<p>表1：SWE-Bench Verifiedでの結果。SWE-Prunerはトークン消費を23–38%削減しながら、成功率を1.2–1.4ポイント改善する。</p>
+<p><img alt="Table 1 切り抜き" src="../images/table1.svg" /></p>
+<table>
+<thead>
+<tr>
+<th>手法</th>
+<th>平均スコア</th>
+<th>平均ラウンド数</th>
+<th>トークン数 (K)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Streamlink</strong></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Claude Sonnet 4.5</td>
+<td>8.36</td>
+<td>23.4</td>
+<td>611.2</td>
+</tr>
+<tr>
+<td>+ SWE-Pruner</td>
+<td>8.59 $\uparrow$0.23</td>
+<td>23.9</td>
+<td>557.1 $\downarrow$8.9%</td>
+</tr>
+<tr>
+<td>GLM-4.6</td>
+<td>8.56</td>
+<td>18.2</td>
+<td>318.2</td>
+</tr>
+<tr>
+<td>+ SWE-Pruner</td>
+<td>8.56 $\uparrow$0.00</td>
+<td>25.0</td>
+<td>145.1 $\downarrow$54.4%</td>
+</tr>
+<tr>
+<td><strong>Reflex</strong></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Claude Sonnet 4.5</td>
+<td>8.68</td>
+<td>33.2</td>
+<td>1081.6</td>
+</tr>
+<tr>
+<td>+ SWE-Pruner</td>
+<td>8.85 $\uparrow$0.17</td>
+<td>32.4</td>
+<td>866.8 $\downarrow$19.9%</td>
+</tr>
+<tr>
+<td>GLM-4.6</td>
+<td>8.37</td>
+<td>26.1</td>
+<td>142.3</td>
+</tr>
+<tr>
+<td>+ SWE-Pruner</td>
+<td>8.23 $\downarrow$0.14</td>
+<td>36.7</td>
+<td>101.2 $\downarrow$28.9%</td>
+</tr>
+<tr>
+<td><strong>Conan</strong></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Claude Sonnet 4.5</td>
+<td>8.70</td>
+<td>23.9</td>
+<td>654.7</td>
+</tr>
+<tr>
+<td>+ SWE-Pruner</td>
+<td>8.84 $\uparrow$0.14</td>
+<td>23.5</td>
+<td>520.7 $\downarrow$20.5%</td>
+</tr>
+<tr>
+<td>GLM-4.6</td>
+<td>8.58</td>
+<td>21.4</td>
+<td>175.9</td>
+</tr>
+<tr>
+<td>+ SWE-Pruner</td>
+<td>8.45 $\downarrow$0.13</td>
+<td>27.7</td>
+<td>116.6 $\downarrow$33.7%</td>
+</tr>
+</tbody>
+</table>
+<p>表2：異なるリポジトリにおけるSWE-QAでの結果。SWE-PrunerはStreamlink、Reflex、Conanのリポジトリで、課題性能への影響を最小限に抑えながら29–54%のトークン削減を達成する。</p>
+<p><img alt="Table 2 切り抜き" src="../images/table2.svg" /></p>
+<table>
+<thead>
+<tr>
+<th>手法</th>
+<th>ラウンド数</th>
+<th>成功率 (%)</th>
+<th>トークン数 (M)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mini SWE Agent</td>
+<td>52.3</td>
+<td>62.0</td>
+<td>0.972</td>
+</tr>
+<tr>
+<td>+ LLMLingua2</td>
+<td>42.1</td>
+<td>54.0</td>
+<td>0.856</td>
+</tr>
+<tr>
+<td>+ RAG</td>
+<td>40.2</td>
+<td>50.0</td>
+<td>0.771</td>
+</tr>
+<tr>
+<td>+ LLM Summarize</td>
+<td>41.3</td>
+<td>56.0</td>
+<td>0.794</td>
+</tr>
+<tr>
+<td>+ LongCodeZip</td>
+<td>44.3</td>
+<td>54.0</td>
+<td>0.889</td>
+</tr>
+<tr>
+<td>+ SWE-Pruner</td>
+<td>41.1</td>
+<td>64.0</td>
+<td>0.670</td>
+</tr>
+</tbody>
+</table>
+<p>表3：SWE-Benchにおける文脈圧縮戦略の比較。SWE-Prunerは最も少ないトークン使用量で最も高い成功率を達成する。</p>
+<p><img alt="Table 3 切り抜き" src="../images/table3.svg" /></p>
+<p><strong>多様な課題にわたる評価。</strong></p>
+<p>我々はSWE-Prunerを、SWE-Bench Verified [24] についてはMini SWE Agent [68] フレームワークに、SWE-QA [43] についてはOpenHands [53] フレームワークに統合し、異なるバックボーンモデルで評価する。SWE-Bench Verifiedでは、SWE-Prunerはモデルを問わず23–38%という大幅なトークン削減を達成しながら、成功率さえも改善する（1.2–1.4ポイント）。注目すべきことに、対話ラウンド数は18–26%減少する。冗長な情報を除去しながら課題に関連するコードを保持することにより、SWE-Prunerはエージェントが問題をより正確に特定し、より決断力のある判断を下せるようにし、それによって探索用ファイルの繰り返し読み込みを減らし、課題をより早く完了させる。我々は付録Iでこれらの行動の違いを示す詳細なケーススタディを行い、文脈の刈り込みが、失敗から成功へ転じるシナリオ（トークン83.3%削減）と、成功した軌跡（ピークのプロンプト長30.2%削減）の両方をどのように変えるかを示す。SWE-QAでは、リポジトリを問わず29–54%のトークン削減という同様の効率向上が現れる。興味深いことに、GLM-4.6ではラウンド数が増加する（29–41%多い）一方、Claude Sonnet 4.5ではラウンド数がほぼ同様に保たれ、変動は小さい（3%以内）ことが観察される。軌跡分析を通じて、刈り込みの後、GLMは回答をまとめる前により多くのファイルを探索する傾向があり、これは、焦点の絞られた文脈を提示されたときに、より慎重な推論戦略を取ることを示唆していることが分かる。それでも全体のトークン消費は大幅に低いままであり、SWE-Prunerがエージェントの探索パターンにかかわらず効率上の優位性を保つことを示している。これらのモデルに依存しない効率向上は、そのまま比例したコスト削減につながる。詳細な分析は付録Eに示す。</p>
+<table>
+<thead>
+<tr>
+<th>手法</th>
+<th>Long Code Completion（4倍制約）$1/\tau$</th>
+<th>ES</th>
+<th>EM</th>
+<th>Long Code Completion（8倍制約）$1/\tau$</th>
+<th>ES</th>
+<th>EM</th>
+<th>Long Code QA（4倍制約）$1/\tau$</th>
+<th>Acc</th>
+<th>Long Code QA（8倍制約）$1/\tau$</th>
+<th>Acc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full</td>
+<td>1.0</td>
+<td>64.65</td>
+<td>40.5</td>
+<td>1.0</td>
+<td>64.65</td>
+<td>40.5</td>
+<td>1.0</td>
+<td>54.05</td>
+<td>1.0</td>
+<td>54.05</td>
+</tr>
+<tr>
+<td>No Context</td>
+<td>$\infty$</td>
+<td>44.90</td>
+<td>13.5</td>
+<td>$\infty$</td>
+<td>44.90</td>
+<td>13.5</td>
+<td>$\infty$</td>
+<td>38.39</td>
+<td>$\infty$</td>
+<td>38.39</td>
+</tr>
+<tr>
+<td>Selective-Context</td>
+<td>3.27</td>
+<td>52.48</td>
+<td>22.0</td>
+<td>7.49</td>
+<td>48.67</td>
+<td>17.0</td>
+<td>3.69</td>
+<td>55.36</td>
+<td>7.32</td>
+<td>51.79</td>
+</tr>
+<tr>
+<td>LLMLingua2</td>
+<td>3.32</td>
+<td>49.47</td>
+<td>15.5</td>
+<td>7.89</td>
+<td>44.74</td>
+<td>13.0</td>
+<td>3.57</td>
+<td>55.36</td>
+<td>7.68</td>
+<td>51.33</td>
+</tr>
+<tr>
+<td>RAG</td>
+<td>3.29</td>
+<td>58.97</td>
+<td>30.5</td>
+<td>6.60</td>
+<td>55.82</td>
+<td>29.0</td>
+<td>3.06</td>
+<td>58.04</td>
+<td>5.87</td>
+<td>55.86</td>
+</tr>
+<tr>
+<td>LongCodeZip</td>
+<td>2.77</td>
+<td>57.77</td>
+<td>28.0</td>
+<td>7.85</td>
+<td>56.08</td>
+<td>27.5</td>
+<td>3.98</td>
+<td>52.25</td>
+<td>7.39</td>
+<td>54.95</td>
+</tr>
+<tr>
+<td>SWE-Pruner</td>
+<td>5.56</td>
+<td>58.63</td>
+<td>31.5</td>
+<td>10.92</td>
+<td>57.58</td>
+<td>31.0</td>
+<td>13.95</td>
+<td>59.46</td>
+<td>14.84</td>
+<td>58.71</td>
+</tr>
+</tbody>
+</table>
+<p>表4：Long Code Completion課題とLong Code QA課題での主要結果。この表は、4倍と8倍の制約の下での性能と圧縮率（$1/\tau$）を比較する。SWE-Prunerは、高い性能を保ちながら大幅な文脈圧縮を達成する点で優れた有効性を示す。</p>
+<p><img alt="Table 4 切り抜き" src="../images/table4.svg" /></p>
+<p><strong>代替的な文脈管理戦略との比較。</strong></p>
+<p>SWE-Prunerの有効性にどの設計上の選択が寄与しているかを理解するため、我々は3つのカテゴリのベースラインと比較する。すなわち、トークンレベルの圧縮（LLMLingua2）、粗粒度の検索（RAG）、生成による要約（LLM Summarize）である。計算コストの考慮から、我々はこの比較を、Xia et al. [65]、Chen et al. [6] に従い、SWE-Bench Verifiedの50サンプルからなるランダムな部分集合で行う。表3に示すように、我々の手法は最高の成功率（64%）を達成し、トークンを31%少なく使いながらも素のエージェントのベースライン（62%）を上回る。対照的に、LLMLingua2とRAGは性能を大幅に劣化させる（54%と50%へ）。これはおそらく、トークンレベルの刈り込みがコードの構文を壊す一方、粗粒度の検索は細粒度の実装の詳細を取りこぼすためである。LLM Summarizeは中程度の性能（56%）を達成するが、追加の遅延を招く。これらの結果は、課題を意識したフィルタリングを伴う行レベルの粒度という我々の設計上の選択を裏付け、圧縮と情報保持の最適なバランスを取っている。SWE-Prunerの有効性は、シングルターン課題（表4）での一貫した改善によってさらに裏付けられ、そこでは多様な圧縮制約にわたって同様の優位性が観察される。</p>
+<h3 id="52">5.2 シングルターン課題での性能</h3>
+<p>SWE-Prunerはコーディングエージェント向けに設計されているが、そのクエリを意識した行レベルの刈り込み機構はシングルターン課題にも一般化する。我々はQwen2.5-Coder-7B-Instruct [21] を用いて、4倍と8倍の圧縮制約の下でLong Code CompletionとLong Code QAを評価する。これらのベンチマークは、反復的な探索なしに直接の補完または質問応答を要求する。注目すべきことに、SWE-Prunerは、同一の圧縮目標に設定されたベースラインよりも大幅に高い実効圧縮率を達成する。我々はSeed-Coder-8B-Instruct [5] でも検証し、同様の結果を得た（付録G参照）。</p>
+<p>Long Code Completion（表4）では、SWE-Prunerは8倍制約の下で最大10.92倍の実効圧縮を達成しながら、Edit Similarity（ES）スコア57.58とExact Match（EM）率31.0を保つ。圧縮制約が厳しくなるにつれて、トークンレベルの手法（LLMLingua2、Selective-Context）は急速な性能劣化を経験する――Selective-Contextは8倍制約の下で48.67 ESまで落ちる――のに対し、SWE-Prunerは構文構造を保持する行レベルの粒度を通じて安定した性能を保つ。4倍制約の下では、SWE-Prunerは58.63 ESと31.5 EMで5.56倍の圧縮を達成し、すべてのベースラインを上回る。</p>
+<p>Long Code QAでは、優位性はさらに顕著になる。SWE-Prunerは8倍制約の下で58.71%の精度とともに14.84倍の圧縮を達成し、他のベースラインを大幅に上回る。4倍制約の下では、我々の手法は59.46%の精度を保ちながら13.95倍の圧縮を達成し、課題を意識した行レベルの刈り込みが質問応答に関連するコード断片の特定に優れていることを示す。これはクエリを意識したフィルタリングと行レベルの粒度の相乗効果を浮き彫りにし、我々のアプローチがシングルターンのコード理解課題へ効果的に一般化することを裏付ける。</p>
+<h3 id="53">5.3 効率への影響</h3>
+<p>トークン削減を超えて、実運用への展開における決定的な考慮事項は、スキマー自体が導入する計算オーバーヘッドである。図4に示すように、我々のアプローチはすべての系列長にわたって著しく低く安定した初回トークン遅延を保ち、8Kトークンでも100ms未満にとどまる。対照的に、より大きな生成モデルは指数関数的な遅延の増大を示し、Qwen3-32Bは1200msを超え、クローズドソースのモデルはさらに大きなオーバーヘッドを招く。我々のスキマーは0.6Bのエンコーダしか使わないため、その計算コストは無視できるほど小さく、文脈圧縮によるデコーディングコストの削減によって容易に相殺される。</p>
+<p>この軽量な特性は、実世界の応用における我々のアプローチの実用的な実現可能性を裏付ける。詳細な遅延測定は表6に示す。</p>
+<p>図4：異なる系列長における初回トークン遅延の比較。SWE-Prunerは一貫して100 ms未満の低い遅延を保つ。</p>
+<p><img alt="Figure 4 切り抜き" src="../images/fig4.svg" /></p>
+<h2 id="_2">章まとめ</h2>
+<ul>
+<li>SWE-Bench Verifiedでは、Claude Sonnet 4.5で成功率70.6%→72.0%、トークン0.911M→0.701M（23.1%減）、GLM 4.6で55.4%→56.6%、0.791M→0.488M（38.3%減）と、削減と成功率向上が両立した（表1）。</li>
+<li>対話ラウンド数も18–26%減少し、冗長な読み込みを減らすことでエージェントがより早く課題を終えられるようになった。</li>
+<li>SWE-QAでは29–54%のトークン削減。ただしGLM-4.6はラウンド数が29–41%増える（焦点の絞られた文脈でより慎重に探索する）一方、Claude Sonnet 4.5のラウンド数はほぼ不変だった（表2）。</li>
+<li>代替手法との比較（50サンプル）ではSWE-Prunerが成功率64%・トークン0.670Mで最良。LLMLingua2（54%）やRAG（50%）は構文破壊や詳細の取りこぼしで劣化した（表3）。</li>
+<li>シングルターンでも一般化し、Long Code QAで14.84倍圧縮・精度58.71%、Long Code Completionで10.92倍圧縮・ES 57.58を達成した（表4）。</li>
+<li>スキマーの初回トークン遅延は8Kトークンでも100ms未満で、0.6Bエンコーダのオーバーヘッドは無視できる（図4）。</li>
+</ul>
+<h2 id="_3">確認メモ</h2>
+<ul>
+<li>抽出テキストでは表1〜3が§5.1冒頭に、表4が本文段落の間に置かれていた（フロート配置）。原文の並びをそのまま保持した。</li>
+<li>表4は多段ヘッダー（課題×制約×指標）を1行のヘッダーに平坦化して再現した。数値は原文通り。</li>
+<li>「14.84x」等の「x」は原文テキストの表記通りに保持した。</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="05-results.md">05-results.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

@@ -248,7 +248,7 @@ style: |
 
 ## 核のアイデア：実行＝状態遷移
 
-![w:600](../images/day3-method.png)
+![w:600](../images/day3-method.svg)
 
 - 会話の追記（append-only）ではなく、**明示的で変更可能な実行状態**への置き換え
 - 各ステップでモデルが受け取るのは $(P, \Sigma_t, O_t)$ の3点だけ
@@ -280,7 +280,7 @@ $$A_t = (P,\ \Sigma_t,\ O_t)$$
 <!-- _header: "手法" -->
 ## 論文の Figure 1（全体像）
 
-![w:480](../images/fig1.png)
+![w:480](../images/fig1.svg)
 
 - 左：履歴型（履歴が伸び続ける）／右：SKILL.state（状態だけが回る）
 - 流れ：組み立て → 提案 → **決定的に検証** → 更新 → 行動実行、の循環
@@ -559,7 +559,7 @@ $$\sum_{t=1}^{T} |P_t| = \mathcal{O}(T)$$
 <!-- _header: "実験" -->
 ## 実験1：長期スケーリング（Table 1）
 
-![w:520](../images/table1.png)
+![w:520](../images/table1.svg)
 
 <div class="src">根拠：§5.2、Table 1（Warehouse、Gemini-3-Flash、5シード平均±SD）／切り抜き</div>
 
@@ -588,7 +588,7 @@ $$\sum_{t=1}^{T} |P_t| = \mathcal{O}(T)$$
 <!-- _footer: "ノイズは状態更新の段階で弾かれ、次へ持ち越されない" -->
 ## 実験2：ノイズ耐性（Table 2）
 
-![w:255](../images/table2.png)
+![w:255](../images/table2.svg)
 
 - 条件：T=50 固定で、無関係なテレメトリ等の「邪魔イベント」を毎ターン 5／20／50 件注入（性質は付録C）
 - Prompt型は 0.68 → **0.53** まで劣化。SKILL.state は全レベルで **0.97以上**を維持［§5.3、Table 2］
@@ -600,7 +600,7 @@ $$\sum_{t=1}^{T} |P_t| = \mathcal{O}(T)$$
 <!-- _footer: "状態を書き換えた瞬間に復帰する。回復は0ステップ" -->
 ## 実験3：状態回復（Table 3）
 
-![w:400](../images/table3.png)
+![w:400](../images/table3.svg)
 
 - 条件：外部の主体が、エージェントの知らないところで世界の状態を変える
 - 履歴型は古い事実に引きずられ **5〜8ターン**間違い続ける。SKILL.state は**回復ステップ 0**
@@ -612,7 +612,7 @@ $$\sum_{t=1}^{T} |P_t| = \mathcal{O}(T)$$
 <!-- _header: "実験" -->
 ## 実験4：公開ベンチマーク（Table 4）
 
-![w:1150](../images/table4.png)
+![w:1150](../images/table4.svg)
 
 <div class="src">根拠：§5.5、Table 4（Gemini-3-Flash）／切り抜き</div>
 
@@ -639,7 +639,7 @@ $$\sum_{t=1}^{T} |P_t| = \mathcal{O}(T)$$
 <!-- _footer: "効いているのは短さではなく、構造化された状態表現" -->
 ## 実験5：予算を揃えた統制実験（Table 5）
 
-![w:460](../images/table5.png)
+![w:460](../images/table5.svg)
 
 - 疑問への回答と結果：予算を約1,800に固定すると Truncated **0.18**、LLMLingua **0.22**、Summary-capped **0.52**、SKILL.state **0.94**
 - 切り捨て・統計的圧縮は重要な情報を消す。**効くのは短さではなく構造**
@@ -669,7 +669,7 @@ $$\sum_{t=1}^{T} |P_t| = \mathcal{O}(T)$$
 
 ## 付録Dの追加結果（Table 6〜8）
 
-![w:430](../images/table6.png)
+![w:430](../images/table6.svg)
 
 - Software Repository（Table 6）：T=100 で **0.78**（Prompt型 0.53）、累積トークン 90,200（同 1,848,500）
 - Gemma-4-31B（Table 7）は 0.42、Qwen-3-8B（Table 8）は 0.34。**プロンプトの有界性はモデルに依らず保たれる**［付録D］

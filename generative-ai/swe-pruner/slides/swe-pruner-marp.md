@@ -228,7 +228,7 @@ style: |
 <!-- _footer: "読む76.1%、実行12.1%、編集11.8%。狙いは明確" -->
 ## 実測：トークンは「読む」ことに消える
 
-![w:355](../images/fig2.png)
+![w:355](../images/fig2.svg)
 
 - Mini SWE Agent（Claude Sonnet 4.5）：**read 76.1%**／execute 12.1%／edit 11.8%
 - 早いラウンドの取得コードが残り続け、蓄積する
@@ -261,7 +261,7 @@ style: |
 
 ## 全体像：ミドルウェアとしてのSWE-Pruner
 
-![w:695](../images/fig3.png)
+![w:695](../images/fig3.svg)
 
 <div class="src">根拠：§3.1、Figure 3</div>
 
@@ -343,7 +343,7 @@ $$\bar{s}_j=\frac{1}{|T_j|}\sum_{t\in T_j}s_t \tag{2}$$
 <!-- _footer: "0.6Bでも、行選択に必要な知識は足りるという設計" -->
 ## バックボーン：Qwen3-Reranker-0.6B
 
-![w:680](../images/fig6.png)
+![w:680](../images/fig6.svg)
 
 - 効率とコード構造の事前知識が採用理由
 - 多層特徴融合（7・14・28層）＋双ヘッド構成
@@ -509,7 +509,7 @@ $$\mathcal{L}_{\text{total}}=(1-\lambda)\cdot\mathcal{L}_{\text{compress}}+\lamb
 
 ## SWE-Bench Verified（Table 1）
 
-![w:980](../images/table1.png)
+![w:980](../images/table1.svg)
 
 <div class="src">根拠：§5.1、Table 1</div>
 
@@ -537,7 +537,7 @@ $$\mathcal{L}_{\text{total}}=(1-\lambda)\cdot\mathcal{L}_{\text{compress}}+\lamb
 <!-- _footer: "分布ごと左へ寄る。入力だけでなく応答も絞れる" -->
 ## 効率の分布（Figure 1・7）
 
-![w:775](../images/fig1.png)
+![w:775](../images/fig1.svg)
 
 - プロンプト・補完・総トークン、ラウンドの全分布が改善
 - 付録E：Claudeは総トークン39.2%減、GLMは43.6%減
@@ -549,7 +549,7 @@ $$\mathcal{L}_{\text{total}}=(1-\lambda)\cdot\mathcal{L}_{\text{compress}}+\lamb
 <!-- _footer: "29〜54%削減。ただしGLMではラウンドが増える" -->
 ## SWE-QA（Table 2）
 
-![w:630](../images/table2.png)
+![w:630](../images/table2.svg)
 
 <div class="src">根拠：§5.1、Table 2</div>
 
@@ -576,7 +576,7 @@ $$\mathcal{L}_{\text{total}}=(1-\lambda)\cdot\mathcal{L}_{\text{compress}}+\lamb
 <!-- _footer: "行単位×課題意識が、最適な均衡という主張" -->
 ## 代替戦略との比較（Table 3）
 
-![w:820](../images/table3.png)
+![w:820](../images/table3.svg)
 
 - 50件サブセットで成功率**64.0%**（素は62.0%）
 - LLMLingua2 54.0%／RAG 50.0%／要約56.0%
@@ -590,7 +590,7 @@ $$\mathcal{L}_{\text{total}}=(1-\lambda)\cdot\mathcal{L}_{\text{compress}}+\lamb
 <!-- _footer: "単一ターンでも、実効圧縮率は他を大きく上回る" -->
 ## 単一ターン課題（Table 4）
 
-![w:900](../images/table4.png)
+![w:900](../images/table4.svg)
 
 <div class="src">根拠：§5.2、Table 4（Qwen2.5-Coder-7B）</div>
 
@@ -617,7 +617,7 @@ $$\mathcal{L}_{\text{total}}=(1-\lambda)\cdot\mathcal{L}_{\text{compress}}+\lamb
 <!-- _footer: "間引き自体の遅延は、誤差の範囲" -->
 ## 効率：スキマーの遅延（Figure 4）
 
-![w:610](../images/fig4.png)
+![w:610](../images/fig4.svg)
 
 - 8Kトークンでも初トークン遅延は約100ms
 - Qwen3-32Bは1200ms超。閉源モデルはさらに上

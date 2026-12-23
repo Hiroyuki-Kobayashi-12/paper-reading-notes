@@ -16,7 +16,7 @@ To validate the generalizability of our approach across different model architec
 
 Table 7: Results on Long Code Completion and Long Code QA with Seed-Coder-8B-Instruct. SWE-Pruner demonstrates consistent effectiveness across different model architectures, achieving superior compression while maintaining competitive task performance.
 
-![Table 7 切り抜き](../images/table7.png)
+![Table 7 切り抜き](../images/table7.svg)
 
 The results with Seed-Coder-8B-Instruct exhibit similar patterns to those observed with Qwen2.5-Coder-7B-Instruct. On Long Code Completion, SWE-Pruner achieves 8.13x compression under 8x constraint with 56.73 ES and 28.5 EM, outperforming Selective-Context (7.49x/49.89 ES/17.5 EM) and LongCodeZip (6.53x/54.91 ES/23.0 EM). On Long Code QA, the advantages are particularly pronounced: under 8x constraint, our method achieves 14.68x compression with 55.75% accuracy, substantially exceeding all baselines including RAG (6.65x/53.57%) and LongCodeZip (7.49x/50.91%). This cross-model consistency validates that the effectiveness of task-aware, line-level pruning is not specific to a particular model architecture but represents a generalizable approach to context compression for code understanding tasks.
 
@@ -36,7 +36,7 @@ The results with Seed-Coder-8B-Instruct exhibit similar patterns to those observ
 
 表7：Seed-Coder-8B-Instructを用いたLong Code CompletionとLong Code QAの結果。SWE-Prunerは異なるモデルアーキテクチャにわたって一貫した有効性を示し、競争力のある課題性能を維持しながら優れた圧縮を達成する。
 
-![Table 7 切り抜き](../images/table7.png)
+![Table 7 切り抜き](../images/table7.svg)
 
 Seed-Coder-8B-Instructでの結果は、Qwen2.5-Coder-7B-Instructで観察されたものと同様のパターンを示す。Long Code Completionでは、SWE-Prunerは8倍制約の下で8.13倍の圧縮を56.73 ESと28.5 EMで達成し、Selective-Context（7.49倍／49.89 ES／17.5 EM）とLongCodeZip（6.53倍／54.91 ES／23.0 EM）を上回る。Long Code QAでは優位性が特に顕著である。8倍制約の下で、我々の手法は14.68倍の圧縮を55.75%の精度で達成し、RAG（6.65倍／53.57%）やLongCodeZip（7.49倍／50.91%）を含むすべてのベースラインを大幅に上回る。このモデル横断的な一貫性は、課題を意識した行レベルのプルーニングの有効性が特定のモデルアーキテクチャに固有のものではなく、コード理解課題に対する文脈圧縮の汎化可能なアプローチを表すことを検証する。
 

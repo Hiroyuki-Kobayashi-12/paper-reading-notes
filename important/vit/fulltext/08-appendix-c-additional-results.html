@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Appendix C 追加の結果 — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ important / vit / fulltext</nav>
+<h1>Appendix C 追加の結果</h1>
+<p>08-appendix-c-additional-results.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#appendix-c">Appendix C 追加の結果</a><ul>
+<li><a href="#english">原文（English）</a></li>
+<li><a href="#_1">直訳</a></li>
+<li><a href="#_2">章まとめ</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="appendix-c">Appendix C 追加の結果</h1>
+<h2 id="english">原文（English）</h2>
+<p>We report detailed results corresponding to the figures presented in the paper.</p>
+<p>Table 5 corresponds to Figure 3 from the paper and shows transfer performance of different ViT models pre-trained on datasets of increasing size: ImageNet, ImageNet-21k, and JFT-300M.</p>
+<p>Table 6 corresponds to Figure 5 from the paper and shows the transfer performance of ViT, ResNet, and hybrid models of varying size, as well as the estimated computational cost of their pre-training.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+<th>ViT-B/16</th>
+<th>ViT-B/32</th>
+<th>ViT-L/16</th>
+<th>ViT-L/32</th>
+<th>ViT-H/14</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ImageNet</td>
+<td>CIFAR-10</td>
+<td>98.13</td>
+<td>97.77</td>
+<td>97.86</td>
+<td>97.94</td>
+<td>-</td>
+</tr>
+<tr>
+<td></td>
+<td>CIFAR-100</td>
+<td>87.13</td>
+<td>86.31</td>
+<td>86.35</td>
+<td>87.07</td>
+<td>-</td>
+</tr>
+<tr>
+<td></td>
+<td>ImageNet</td>
+<td>77.91</td>
+<td>73.38</td>
+<td>76.53</td>
+<td>71.16</td>
+<td>-</td>
+</tr>
+<tr>
+<td></td>
+<td>ImageNet ReaL</td>
+<td>83.57</td>
+<td>79.56</td>
+<td>82.19</td>
+<td>77.83</td>
+<td>-</td>
+</tr>
+<tr>
+<td></td>
+<td>Oxford Flowers-102</td>
+<td>89.49</td>
+<td>85.43</td>
+<td>89.66</td>
+<td>86.36</td>
+<td>-</td>
+</tr>
+<tr>
+<td></td>
+<td>Oxford-IIIT-Pets</td>
+<td>93.81</td>
+<td>92.04</td>
+<td>93.64</td>
+<td>91.35</td>
+<td>-</td>
+</tr>
+<tr>
+<td>ImageNet-21k</td>
+<td>CIFAR-10</td>
+<td>98.95</td>
+<td>98.79</td>
+<td>99.16</td>
+<td>99.13</td>
+<td>99.27</td>
+</tr>
+<tr>
+<td></td>
+<td>CIFAR-100</td>
+<td>91.67</td>
+<td>91.97</td>
+<td>93.44</td>
+<td>93.04</td>
+<td>93.82</td>
+</tr>
+<tr>
+<td></td>
+<td>ImageNet</td>
+<td>83.97</td>
+<td>81.28</td>
+<td>85.15</td>
+<td>80.99</td>
+<td>85.13</td>
+</tr>
+<tr>
+<td></td>
+<td>ImageNet ReaL</td>
+<td>88.35</td>
+<td>86.63</td>
+<td>88.40</td>
+<td>85.65</td>
+<td>88.70</td>
+</tr>
+<tr>
+<td></td>
+<td>Oxford Flowers-102</td>
+<td>99.38</td>
+<td>99.11</td>
+<td>99.61</td>
+<td>99.19</td>
+<td>99.51</td>
+</tr>
+<tr>
+<td></td>
+<td>Oxford-IIIT-Pets</td>
+<td>94.43</td>
+<td>93.02</td>
+<td>94.73</td>
+<td>93.09</td>
+<td>94.82</td>
+</tr>
+<tr>
+<td>JFT-300M</td>
+<td>CIFAR-10</td>
+<td>99.00</td>
+<td>98.61</td>
+<td>99.38</td>
+<td>99.19</td>
+<td>99.50</td>
+</tr>
+<tr>
+<td></td>
+<td>CIFAR-100</td>
+<td>91.87</td>
+<td>90.49</td>
+<td>94.04</td>
+<td>92.52</td>
+<td>94.55</td>
+</tr>
+<tr>
+<td></td>
+<td>ImageNet</td>
+<td>84.15</td>
+<td>80.73</td>
+<td>87.12</td>
+<td>84.37</td>
+<td>88.04</td>
+</tr>
+<tr>
+<td></td>
+<td>ImageNet ReaL</td>
+<td>88.85</td>
+<td>86.27</td>
+<td>89.99</td>
+<td>88.28</td>
+<td>90.33</td>
+</tr>
+<tr>
+<td></td>
+<td>Oxford Flowers-102</td>
+<td>99.56</td>
+<td>99.27</td>
+<td>99.56</td>
+<td>99.45</td>
+<td>99.68</td>
+</tr>
+<tr>
+<td></td>
+<td>Oxford-IIIT-Pets</td>
+<td>95.80</td>
+<td>93.40</td>
+<td>97.11</td>
+<td>95.83</td>
+<td>97.56</td>
+</tr>
+</tbody>
+</table>
+<p>Table 5: Top1 accuracy (in %) of Vision Transformer on various datasets when pre-trained on ImageNet, ImageNet-21k or JFT300M. These values correspond to Figure 3 in the main text. Models are fine-tuned at 384 resolution. Note that the ImageNet results are computed without additional techniques (Polyak averaging and 512 resolution images) used to achieve results in Table 2.</p>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>Epochs</th>
+<th>ImageNet</th>
+<th>ImageNet ReaL</th>
+<th>CIFAR-10</th>
+<th>CIFAR-100</th>
+<th>Pets</th>
+<th>Flowers</th>
+<th>exaFLOPs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ViT-B/32</td>
+<td>7</td>
+<td>80.73</td>
+<td>86.27</td>
+<td>98.61</td>
+<td>90.49</td>
+<td>93.40</td>
+<td>99.27</td>
+<td>55</td>
+</tr>
+<tr>
+<td>ViT-B/16</td>
+<td>7</td>
+<td>84.15</td>
+<td>88.85</td>
+<td>99.00</td>
+<td>91.87</td>
+<td>95.80</td>
+<td>99.56</td>
+<td>224</td>
+</tr>
+<tr>
+<td>ViT-L/32</td>
+<td>7</td>
+<td>84.37</td>
+<td>88.28</td>
+<td>99.19</td>
+<td>92.52</td>
+<td>95.83</td>
+<td>99.45</td>
+<td>196</td>
+</tr>
+<tr>
+<td>ViT-L/16</td>
+<td>7</td>
+<td>86.30</td>
+<td>89.43</td>
+<td>99.38</td>
+<td>93.46</td>
+<td>96.81</td>
+<td>99.66</td>
+<td>783</td>
+</tr>
+<tr>
+<td>ViT-L/16</td>
+<td>14</td>
+<td>87.12</td>
+<td>89.99</td>
+<td>99.38</td>
+<td>94.04</td>
+<td>97.11</td>
+<td>99.56</td>
+<td>1567</td>
+</tr>
+<tr>
+<td>ViT-H/14</td>
+<td>14</td>
+<td>88.08</td>
+<td>90.36</td>
+<td>99.50</td>
+<td>94.71</td>
+<td>97.11</td>
+<td>99.71</td>
+<td>4262</td>
+</tr>
+<tr>
+<td>ResNet50x1</td>
+<td>7</td>
+<td>77.54</td>
+<td>84.56</td>
+<td>97.67</td>
+<td>86.07</td>
+<td>91.11</td>
+<td>94.26</td>
+<td>50</td>
+</tr>
+<tr>
+<td>ResNet50x2</td>
+<td>7</td>
+<td>82.12</td>
+<td>87.94</td>
+<td>98.29</td>
+<td>89.20</td>
+<td>93.43</td>
+<td>97.02</td>
+<td>199</td>
+</tr>
+<tr>
+<td>ResNet101x1</td>
+<td>7</td>
+<td>80.67</td>
+<td>87.07</td>
+<td>98.48</td>
+<td>89.17</td>
+<td>94.08</td>
+<td>95.95</td>
+<td>96</td>
+</tr>
+<tr>
+<td>ResNet152x1</td>
+<td>7</td>
+<td>81.88</td>
+<td>87.96</td>
+<td>98.82</td>
+<td>90.22</td>
+<td>94.17</td>
+<td>96.94</td>
+<td>141</td>
+</tr>
+<tr>
+<td>ResNet152x2</td>
+<td>7</td>
+<td>84.97</td>
+<td>89.69</td>
+<td>99.06</td>
+<td>92.05</td>
+<td>95.37</td>
+<td>98.62</td>
+<td>563</td>
+</tr>
+<tr>
+<td>ResNet152x2</td>
+<td>14</td>
+<td>85.56</td>
+<td>89.89</td>
+<td>99.24</td>
+<td>91.92</td>
+<td>95.75</td>
+<td>98.75</td>
+<td>1126</td>
+</tr>
+<tr>
+<td>ResNet200x3</td>
+<td>14</td>
+<td>87.22</td>
+<td>90.15</td>
+<td>99.34</td>
+<td>93.53</td>
+<td>96.32</td>
+<td>99.04</td>
+<td>3306</td>
+</tr>
+<tr>
+<td>R50x1+ViT-B/32</td>
+<td>7</td>
+<td>84.90</td>
+<td>89.15</td>
+<td>99.01</td>
+<td>92.24</td>
+<td>95.75</td>
+<td>99.46</td>
+<td>106</td>
+</tr>
+<tr>
+<td>R50x1+ViT-B/16</td>
+<td>7</td>
+<td>85.58</td>
+<td>89.65</td>
+<td>99.14</td>
+<td>92.63</td>
+<td>96.65</td>
+<td>99.40</td>
+<td>274</td>
+</tr>
+<tr>
+<td>R50x1+ViT-L/32</td>
+<td>7</td>
+<td>85.68</td>
+<td>89.04</td>
+<td>99.24</td>
+<td>92.93</td>
+<td>96.97</td>
+<td>99.43</td>
+<td>246</td>
+</tr>
+<tr>
+<td>R50x1+ViT-L/16</td>
+<td>7</td>
+<td>86.60</td>
+<td>89.72</td>
+<td>99.18</td>
+<td>93.64</td>
+<td>97.03</td>
+<td>99.40</td>
+<td>859</td>
+</tr>
+<tr>
+<td>R50x1+ViT-L/16</td>
+<td>14</td>
+<td>87.12</td>
+<td>89.76</td>
+<td>99.31</td>
+<td>93.89</td>
+<td>97.36</td>
+<td>99.11</td>
+<td>1668</td>
+</tr>
+</tbody>
+</table>
+<p>Table 6: Detailed results of model scaling experiments. These correspond to Figure 5 in the main paper. We show transfer accuracy on several datasets, as well as the pre-training compute (in exaFLOPs).</p>
+<h2 id="_1">直訳</h2>
+<p>本論文で提示した図に対応する詳細な結果を報告する。</p>
+<p>表5は本論文の図3に対応し、サイズが増大するデータセット、すなわちImageNet、ImageNet-21k、JFT-300Mで事前学習した異なるViTモデルの転移性能を示す。</p>
+<p>表6は本論文の図5に対応し、さまざまなサイズのViT、ResNet、ハイブリッドモデルの転移性能と、それらの事前学習の推定計算コストを示す。</p>
+<p>表5：ImageNet、ImageNet-21k、またはJFT300Mで事前学習した場合の、さまざまなデータセットにおけるVision TransformerのTop1精度（％）。これらの値は本文の図3に対応する。モデルは384の解像度でファインチューニングされる。なお、ImageNetの結果は、表2の結果を達成するために使用した追加手法（Polyak平均と512解像度画像）なしで計算されている。</p>
+<p><img alt="Table 5 切り抜き" src="../images/table5.svg" /></p>
+<p>表6：モデルスケーリング実験の詳細な結果。これらは本論文の図5に対応する。いくつかのデータセットにおける転移精度と、事前学習の計算量（exaFLOPs単位）を示す。</p>
+<p><img alt="Table 6 切り抜き" src="../images/table6.svg" /></p>
+<h2 id="_2">章まとめ</h2>
+<ul>
+<li>表5は図3の詳細値で、事前学習データがImageNet→ImageNet-21k→JFT-300Mと大きくなるほど、概ね転移性能が向上することを示す。例えばViT-L/16のImageNet精度は76.53→85.15→87.12と上がる。</li>
+<li>表5のViT-H/14はImageNet事前学習の行がなく（-）、ImageNet-21kでImageNet 85.13、JFT-300Mで88.04である。</li>
+<li>表5の値は384解像度でファインチューニングしたもので、表2で使ったPolyak平均と512解像度は使っていない。</li>
+<li>表6は図5の詳細値で、ViT・ResNet・ハイブリッドの転移精度と事前学習計算量（exaFLOPs）を並べる。最大のViT-H/14（14エポック）は4262 exaFLOPsでImageNet 88.08。</li>
+<li>表6では、同じ7エポックでもViT-B/16（224 exaFLOPs、ImageNet 84.15）はResNet152x2（563 exaFLOPs、84.97）に近い精度をより少ない計算量で出すなど、計算量対精度の比較ができる。</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="08-appendix-c-additional-results.md">08-appendix-c-additional-results.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

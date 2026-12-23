@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Appendix F: Detailed Efficiency Analysis（効率の詳細分析） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ generative-ai / swe-pruner / fulltext</nav>
+<h1>Appendix F: Detailed Efficiency Analysis（効率の詳細分析）</h1>
+<p>13-appendix-f-detailed-efficiency-analysis.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#appendix-f-detailed-efficiency-analysis">Appendix F: Detailed Efficiency Analysis（効率の詳細分析）</a><ul>
+<li><a href="#english">原文（English）</a></li>
+<li><a href="#_1">直訳</a></li>
+<li><a href="#_2">章まとめ</a></li>
+<li><a href="#_3">確認メモ</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="appendix-f-detailed-efficiency-analysis">Appendix F: Detailed Efficiency Analysis（効率の詳細分析）</h1>
+<h2 id="english">原文（English）</h2>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>64</th>
+<th>128</th>
+<th>512</th>
+<th>2048</th>
+<th>8192</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen3-0.6B</td>
+<td>26.18</td>
+<td>26.31</td>
+<td>32.00</td>
+<td>29.64</td>
+<td>76.73</td>
+</tr>
+<tr>
+<td>Qwen3-4B</td>
+<td>64.75</td>
+<td>97.24</td>
+<td>104.93</td>
+<td>99.10</td>
+<td>241.97</td>
+</tr>
+<tr>
+<td>Qwen3-14B</td>
+<td>97.17</td>
+<td>78.11</td>
+<td>143.65</td>
+<td>129.97</td>
+<td>529.45</td>
+</tr>
+<tr>
+<td>Qwen3-32B</td>
+<td>73.99</td>
+<td>55.46</td>
+<td>84.01</td>
+<td>274.22</td>
+<td>1188.67</td>
+</tr>
+<tr>
+<td>SWE-Pruner</td>
+<td>44.70</td>
+<td>43.91</td>
+<td>42.05</td>
+<td>49.05</td>
+<td>102.00</td>
+</tr>
+</tbody>
+</table>
+<p>Table 6: Average TTFT (ms) for different models and input lengths. SWE-Pruner maintains consistently low latency across all sequence lengths.</p>
+<p><img alt="Table 6 切り抜き" src="../images/table6.svg" /></p>
+<p>To complement the efficiency analysis in Section 5.3, we provide detailed first token latency measurements across different models and input lengths. Table 6 presents a comprehensive comparison demonstrating how SWE-Pruner maintains stable and low latency across various sequence lengths compared to larger generative models.</p>
+<p>The latency analysis reveals critical insights for practical agent deployments. At 8192 tokens, SWE-Pruner achieves 102.00ms TTFT—a $7.5\times$ speedup compared to Qwen3-32B (1188.67ms) and $5.2\times$ compared to Qwen3-14B (529.45ms)—while exhibiting sublinear scaling ($2.1\times$ increase from 2048 to 8192 tokens vs. Qwen3-32B's $14.1\times$). Crucially, in real-world deployments with closed-source models like Claude Sonnet 4.5, API latency typically ranges from 500ms to several seconds per request, making our pruning overhead (40–50ms) less than 10% of typical roundtrip times. This marginal cost is amortized many times over through 23–54% token reductions (Table 1), yielding proportional savings in both inference time and API costs. Combined with 18.3–25.7% reductions in interaction rounds across models, the efficiency gains compound throughout multi-turn agent trajectories, delivering substantial end-to-end improvements despite the upfront pruning cost.</p>
+<h2 id="_1">直訳</h2>
+<table>
+<thead>
+<tr>
+<th>モデル</th>
+<th>64</th>
+<th>128</th>
+<th>512</th>
+<th>2048</th>
+<th>8192</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen3-0.6B</td>
+<td>26.18</td>
+<td>26.31</td>
+<td>32.00</td>
+<td>29.64</td>
+<td>76.73</td>
+</tr>
+<tr>
+<td>Qwen3-4B</td>
+<td>64.75</td>
+<td>97.24</td>
+<td>104.93</td>
+<td>99.10</td>
+<td>241.97</td>
+</tr>
+<tr>
+<td>Qwen3-14B</td>
+<td>97.17</td>
+<td>78.11</td>
+<td>143.65</td>
+<td>129.97</td>
+<td>529.45</td>
+</tr>
+<tr>
+<td>Qwen3-32B</td>
+<td>73.99</td>
+<td>55.46</td>
+<td>84.01</td>
+<td>274.22</td>
+<td>1188.67</td>
+</tr>
+<tr>
+<td>SWE-Pruner</td>
+<td>44.70</td>
+<td>43.91</td>
+<td>42.05</td>
+<td>49.05</td>
+<td>102.00</td>
+</tr>
+</tbody>
+</table>
+<p>表6：異なるモデルと入力長に対する平均TTFT（ms）。SWE-Prunerはすべての系列長にわたって一貫して低いレイテンシを維持する。列見出しは入力長である。</p>
+<p><img alt="Table 6 切り抜き" src="../images/table6.svg" /></p>
+<p>5.3節の効率分析を補完するため、異なるモデルと入力長にわたる詳細な初回トークンレイテンシの測定値を提供する。表6は、より大きな生成モデルと比較して、SWE-Prunerがさまざまな系列長にわたって安定した低いレイテンシを維持することを示す包括的な比較を提示する。</p>
+<p>レイテンシ分析は、実用的なエージェント展開にとって重要な洞察を明らかにする。8192トークンでは、SWE-Prunerは102.00msのTTFTを達成する。これはQwen3-32B（1188.67ms）と比較して $7.5\times$ の高速化、Qwen3-14B（529.45ms）と比較して $5.2\times$ の高速化であり、劣線形のスケーリングを示す（2048から8192トークンで $2.1\times$ の増加、対してQwen3-32Bは $14.1\times$）。重要なことに、Claude Sonnet 4.5のようなクローズドソースモデルを用いる実世界の展開では、APIレイテンシは通常リクエストあたり500msから数秒の範囲であるため、我々のプルーニングオーバーヘッド（40–50ms）は典型的なラウンドトリップ時間の10%未満になる。この限界コストは、23–54%のトークン削減（表1）によって何倍にも償却され、推論時間とAPIコストの両方で比例した節約をもたらす。モデル全体で18.3–25.7%の対話ラウンド削減と組み合わさることで、効率の利得はマルチターンのエージェント軌跡を通じて複利的に積み重なり、前段のプルーニングコストにもかかわらず、大幅なエンドツーエンドの改善をもたらす。</p>
+<h2 id="_2">章まとめ</h2>
+<ul>
+<li>表6は入力長64〜8192に対する各モデルの平均TTFT（ms）で、SWE-Prunerは42.05〜102.00msと安定して低い。</li>
+<li>8192トークンではSWE-Prunerが102.00msで、Qwen3-32B（1188.67ms）比 $7.5\times$、Qwen3-14B（529.45ms）比 $5.2\times$ の高速化と主張される。</li>
+<li>2048→8192トークンでの増加はSWE-Prunerが $2.1\times$ と劣線形で、Qwen3-32Bの $14.1\times$ と対比される。</li>
+<li>プルーニングオーバーヘッド40–50msは、500ms〜数秒のAPIレイテンシに対して10%未満であり、23–54%のトークン削減で償却される。</li>
+<li>18.3–25.7%のラウンド削減と合わさり、マルチターン軌跡全体で効率利得が積み重なると結論づけられる。</li>
+</ul>
+<h2 id="_3">確認メモ</h2>
+<ul>
+<li>表6の列見出し「Input Length」は抽出テキストで2行に分かれていたため、入力長の値（64、128、512、2048、8192）を列見出しとして再現し、直訳側のキャプションにその旨を補った。</li>
+<li>本文の倍率は表の値から単純計算した値と一致しない箇所がある（例：1188.67 / 102.00 ≒ 11.7倍で本文は $7.5\times$、Qwen3-32Bの2048→8192は274.22→1188.67で約4.3倍だが本文は $14.1\times$）。数値はすべて原文通り収録した。</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="13-appendix-f-detailed-efficiency-analysis.md">13-appendix-f-detailed-efficiency-analysis.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

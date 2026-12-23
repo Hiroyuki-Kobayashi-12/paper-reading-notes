@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ViT Day 4：実験の深掘り — 大規模事前学習が帰納バイアスに勝つ条件を実測する — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ important / vit / days</nav>
+<h1>ViT Day 4：実験の深掘り — 大規模事前学習が帰納バイアスに勝つ条件を実測する</h1>
+<p>day4-experiments.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#vit-day-4">ViT Day 4：実験の深掘り — 大規模事前学習が帰納バイアスに勝つ条件を実測する</a><ul>
+<li><a href="#_1">今日の問い</a></li>
+<li><a href="#1-41">1. 実験設定：スケーラビリティを測るための土俵（§4.1）</a><ul>
+<li><a href="#_2">データセットと転移先</a></li>
+<li><a href="#_3">モデル変種と比較対象</a></li>
+<li><a href="#_4">学習・ファインチューニング・指標</a></li>
+</ul>
+</li>
+<li><a href="#2-sota-42table-2">2. SOTA 比較：最大モデルは勝ち、しかも事前学習は安い（§4.2、Table 2）</a></li>
+<li><a href="#3-43figure-34table-5">3. 事前学習データ要件：境界はどこにあるか（§4.3、Figure 3・4、Table 5）</a><ul>
+<li><a href="#1figure-3table-5">系列1：データセットを大きくしていく（Figure 3、Table 5）</a></li>
+<li><a href="#2figure-4">系列2：同じデータの部分集合で、モデル固有の性質を見る（Figure 4）</a></li>
+</ul>
+</li>
+<li><a href="#4-vit-44figure-5table-6">4. スケーリング研究：統制比較でも ViT が支配する（§4.4、Figure 5、Table 6）</a></li>
+<li><a href="#5-45">5. 内部表現の検査：空間関係は本当に学べているか（§4.5）</a></li>
+<li><a href="#6-46b12">6. 自己教師あり学習：ラベルなしでも学べるか（§4.6、付録B.1.2）</a></li>
+<li><a href="#7">7. 実験の読み方：数値を鵜呑みにしないための注意点</a></li>
+<li><a href="#8">8. 今日のまとめ</a></li>
+<li><a href="#_5">理解度チェック</a><ul>
+<li><a href="#_6">解答・解説</a></li>
+</ul>
+</li>
+<li><a href="#_7">根拠にした章</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="vit-day-4">ViT Day 4：実験の深掘り — 大規模事前学習が帰納バイアスに勝つ条件を実測する</h1>
+<p>論文：An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale（Alexey Dosovitskiy, Lucas Beyer, Alexander Kolesnikov, Dirk Weissenborn, Xiaohua Zhai, Thomas Unterthiner, Mostafa Dehghani, Matthias Minderer, Georg Heigold, Sylvain Gelly, Jakob Uszkoreit, Neil Houlsby）
+arXiv:2010.11929（v2）
+位置づけ：本流（重要カテゴリー）・5日構成の4日目
+公式リポジトリ：https://github.com/google-research/vision_transformer</p>
+<p><img alt="説明画像" src="../images/day4-experiments.svg" /></p>
+<h2 id="_1">今日の問い</h2>
+<p>Day 3 では手法を確認しました。ViT は画像をパッチ列に変え、[class] トークンと学習可能な1次元位置埋め込みを足して標準 Transformer エンコーダへ渡すだけであり、画像固有の帰納バイアスが手作業で入るのはパッチ分割と高解像度時の位置埋め込みの2次元補間だけでした（§3.1・§3.2）。その代償として、空間関係はゼロから学習しなければなりません。</p>
+<p>今日は §4（Experiments）を精読し、<strong>その代償を払い切れるのはどんな条件か</strong>を実験の設計と数値で確認します。結論を先に言えば、答えは一貫して「事前学習データが十分大きいとき」です。小さいデータでは ViT は ResNet に負け、大きいデータでは追い越し、しかも同じ性能に必要な事前学習計算量は ResNet より約2〜4倍少なくて済みます（§4.3・§4.4）。今日はこの主張が、単なる最大モデルの自慢ではなく、データ量と計算量を軸にした統制比較で裏づけられていることを見ます。</p>
+<h2 id="1-41">1. 実験設定：スケーラビリティを測るための土俵（§4.1）</h2>
+<h3 id="_2">データセットと転移先</h3>
+<p>事前学習には大きさの異なる3つを使います。ILSVRC-2012 ImageNet（1kクラス・1.3M枚）、その上位集合である ImageNet-21k（21kクラス・14M枚）、そして JFT（18kクラス・303M枚の高解像度画像）です（§4.1）。事前学習データセットは、下流タスクのテストセットに関して重複除去されています（§4.1）。これは地味ですが重要な統制で、転移先のテスト画像が事前学習に混ざって精度を押し上げる、という批判をあらかじめ封じています。</p>
+<p>転移先は ImageNet（元の検証ラベルと、クリーンアップされた ReaL ラベルの両方）、CIFAR-10/100、Oxford-IIIT Pets、Oxford Flowers-102、そして19タスクの VTAB 分類スイートです（§4.1）。VTAB はタスクごとに1,000個の学習例で低データ転移を評価し、タスクは Natural（Pets、CIFAR など）、Specialized（医療・衛星画像）、Structured（位置特定のような幾何学的理解を要するタスク）の3群に分かれます（§4.1）。つまり「事前学習は大規模、下流は小規模」という、NLP の成功方程式そのものの形で評価しています。</p>
+<h3 id="_3">モデル変種と比較対象</h3>
+<p>ViT の設定は BERT のものに基づき、「Base」と「Large」は BERT から直接採用し、より大きな「Huge」を追加しています（§4.1、Table 1）。</p>
+<table>
+<thead>
+<tr>
+<th>モデル</th>
+<th>層数</th>
+<th>隠れ次元 $D$</th>
+<th>MLP サイズ</th>
+<th>ヘッド数</th>
+<th>パラメータ数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ViT-Base</td>
+<td>12</td>
+<td>768</td>
+<td>3072</td>
+<td>12</td>
+<td>86M</td>
+</tr>
+<tr>
+<td>ViT-Large</td>
+<td>24</td>
+<td>1024</td>
+<td>4096</td>
+<td>16</td>
+<td>307M</td>
+</tr>
+<tr>
+<td>ViT-Huge</td>
+<td>32</td>
+<td>1280</td>
+<td>5120</td>
+<td>16</td>
+<td>632M</td>
+</tr>
+</tbody>
+</table>
+<p>表記 ViT-L/16 は「Large バリアント＋16×16入力パッチ」を意味し、系列長はパッチサイズの2乗に反比例するため、パッチが小さいほど計算コストが高くなります（§4.1）。</p>
+<p>比較対象の CNN は素の ResNet ではありません。Batch Normalization を Group Normalization に置き換え、標準化畳み込みを用いた「ResNet (BiT)」で、これらの変更は転移を改善するとされています（§4.1）。ハイブリッドは CNN の中間特徴マップをパッチサイズ1「ピクセル」で ViT に入力し、系列長の異なる2条件（ResNet50 の stage 4 出力、または stage 4 を除いて stage 3 を拡張した出力で系列長4倍）が用意されます（§4.1）。相手を弱くして勝つのではなく、転移に強い形に整えた ResNet と比べている点は、結果を読むときの前提になります。</p>
+<h3 id="_4">学習・ファインチューニング・指標</h3>
+<p>すべてのモデル（ResNet を含む）は Adam（$\beta_1=0.9$、$\beta_2=0.999$）、バッチサイズ4096、高い weight decay $0.1$ で学習され、この weight decay はすべてのモデルの転移に有用だったとされます（§4.1）。付録D.1 では、一般的な慣行とは対照的に、この設定では Adam が ResNet に対して SGD よりわずかに優れていることも示されます（§4.1）。ファインチューニングは全モデルでモーメンタム付き SGD、バッチサイズ512です（§4.1）。</p>
+<p>付録Bの詳細も押さえておきます。事前学習の解像度は224、バッチサイズ4096、学習率ウォームアップは10kステップです（付録B.1、Table 3）。JFT-300M では7〜14エポック、weight decay 0.1、Dropout 0.0。ImageNet-21k では ViT-B が90エポック、ViT-L が30/90エポックで、weight decay 0.03、Dropout 0.1。ImageNet でスクラッチ学習する場合は300エポック、weight decay 0.3、Dropout 0.1と、強い正則化が鍵だったと明記されます（付録B.1、Table 3）。ファインチューニングは特に言及がなければ解像度384、cosine 学習率減衰、weight decay なし、global norm 1 の勾配クリッピングで、学習率は小さなグリッドサーチで選ばれます（付録B.1.1、Table 4）。</p>
+<p>指標は2種類です。ファインチューニング精度は各データセットでファインチューニングした後の性能、few-shot 精度は凍結した表現から正則化最小二乗回帰を閉形式で解いて得る精度です（§4.1）。主にファインチューニング性能に焦点を当て、ファインチューニングが高コストすぎる場合の高速な評価に線形 few-shot 精度を使います（§4.1）。後で見る §4.3 の Figure 4 が few-shot、Figure 3 がファインチューニングであることは、数値の絶対値を比べるときに意識する必要があります。</p>
+<h2 id="2-sota-42table-2">2. SOTA 比較：最大モデルは勝ち、しかも事前学習は安い（§4.2、Table 2）</h2>
+<p>まず最大モデル ViT-H/14 と ViT-L/16 を、文献中の最先端 CNN と比べます。比較対象は、大きな ResNet で教師あり転移学習を行う Big Transfer（BiT）と、ラベルを取り除いた ImageNet と JFT-300M で半教師あり学習した大きな EfficientNet である Noisy Student です（§4.2）。事前学習コストは TPUv3-core-days（学習に使った TPU v3 コア数×学習日数）で報告されます（§4.2）。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Ours-JFT（ViT-H/14）</th>
+<th>Ours-JFT（ViT-L/16）</th>
+<th>Ours-I21k（ViT-L/16）</th>
+<th>BiT-L（ResNet152x4）</th>
+<th>Noisy Student（EfficientNet-L2）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ImageNet</td>
+<td><strong>88.55</strong> ±0.04</td>
+<td>87.76 ±0.03</td>
+<td>85.30 ±0.02</td>
+<td>87.54 ±0.02</td>
+<td>88.4/88.5*</td>
+</tr>
+<tr>
+<td>ImageNet ReaL</td>
+<td><strong>90.72</strong> ±0.05</td>
+<td>90.54 ±0.03</td>
+<td>88.62 ±0.05</td>
+<td>90.54</td>
+<td>90.55</td>
+</tr>
+<tr>
+<td>CIFAR-10</td>
+<td><strong>99.50</strong> ±0.06</td>
+<td>99.42 ±0.03</td>
+<td>99.15 ±0.03</td>
+<td>99.37 ±0.06</td>
+<td>–</td>
+</tr>
+<tr>
+<td>CIFAR-100</td>
+<td><strong>94.55</strong> ±0.04</td>
+<td>93.90 ±0.05</td>
+<td>93.25 ±0.05</td>
+<td>93.51 ±0.08</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Oxford-IIIT Pets</td>
+<td><strong>97.56</strong> ±0.03</td>
+<td>97.32 ±0.11</td>
+<td>94.67 ±0.15</td>
+<td>96.62 ±0.23</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Oxford Flowers-102</td>
+<td>99.68 ±0.02</td>
+<td><strong>99.74</strong> ±0.00</td>
+<td>99.61 ±0.02</td>
+<td>99.63 ±0.03</td>
+<td>–</td>
+</tr>
+<tr>
+<td>VTAB（19タスク）</td>
+<td><strong>77.63</strong> ±0.23</td>
+<td>76.28 ±0.46</td>
+<td>72.72 ±0.21</td>
+<td>76.29 ±1.70</td>
+<td>–</td>
+</tr>
+<tr>
+<td>TPUv3-core-days</td>
+<td>2.5k</td>
+<td>0.68k</td>
+<td>0.23k</td>
+<td>9.9k</td>
+<td>12.3k</td>
+</tr>
+</tbody>
+</table>
+<p>（Table 2。精度は3回のファインチューニング実行の平均と標準偏差。*は Touvron et al. (2020) で報告されたわずかに改善された88.5%の結果。なお Table 2 の ImageNet 結果では、ViT-L/16 は解像度512、ViT-H/14 は518でファインチューニングし、係数0.9999の Polyak 平均化も使っています（§4.1）。）</p>
+<p>読みどころは3つあります。</p>
+<p>第一に、JFT-300M で事前学習したより小さい ViT-L/16 が、同じデータセットで事前学習した BiT-L をすべてのタスクで上回り、学習に必要な計算リソースは実質的により少なくて済みます（§4.2）。0.68k 対 9.9k TPUv3-core-days、およそ14分の1です。より大きな ViT-H/14 は特に ImageNet、CIFAR-100、VTAB のような難しいデータセットでさらに改善し、それでも従来の最先端より実質的に少ない計算量（2.5k）で事前学習できています（§4.2）。</p>
+<p>第二に、公開データセット ImageNet-21k で事前学習した ViT-L/16 も、ほとんどのデータセットで良い性能を示し、事前学習のリソースはさらに少なく、8コアの標準的なクラウド TPUv3 で約30日で学習できるとされます（§4.2）。JFT-300M は誰でも使えるデータではないため、「公開データでもここまで行く」という一列が、再現可能性の観点で重要です。ただし VTAB は72.72と、JFT 事前学習の76.28／77.63には明確に届きません。データ量の差は転移性能にそのまま残ります。</p>
+<p>第三に、著者ら自身が留保を付けています。事前学習の効率はアーキテクチャの選択だけでなく、学習スケジュール、オプティマイザ、weight decay など他のパラメータにも影響され得る、というものです（§4.2）。だからこそ §4.4 で統制された研究を行う、と宣言しています。Table 2 の「安くて強い」をそのままアーキテクチャの勝利と読まず、§4.4 まで待つのが正しい読み方です。</p>
+<p>VTAB の内訳（Figure 2）では、ViT-H/14 は Natural と Structured で BiT-R152x4 などの従来手法を上回り、Specialized では上位2モデルの性能が同程度でした（§4.2）。幾何学的理解を要する Structured で勝っていることは、「空間関係をゼロから学ぶ」モデルが位置特定のような課題でも不利にならないことを示す、意外性のある結果です。医療・衛星画像の Specialized で差が付かない点は、Day 5 の限界の議論でもう一度触れます。</p>
+<h2 id="3-43figure-34table-5">3. 事前学習データ要件：境界はどこにあるか（§4.3、Figure 3・4、Table 5）</h2>
+<p>ここが論文の主張の心臓部です。ViT は JFT-300M のような大きなデータで事前学習すると良い性能を示しますが、ResNet より帰納バイアスが少ない中で、データセットサイズはどれほど決定的なのか。著者らは2系列の実験で答えます（§4.3）。</p>
+<h3 id="1figure-3table-5">系列1：データセットを大きくしていく（Figure 3、Table 5）</h3>
+<p>ImageNet、ImageNet-21k、JFT-300M と大きさが増していくデータセットで ViT を事前学習します。小さいデータセットでの性能を高めるため、weight decay、dropout、label smoothing の3つの正則化パラメータは最適化されています（§4.3）。つまり小データ側は、ViT にとって不利な条件ではなく、調整したうえでの結果です。</p>
+<p>結果は明快です。最も小さい ImageNet で事前学習すると、ViT-Large は適度な正則化にもかかわらず ViT-Base より劣ります。ImageNet-21k では両者は同程度になり、JFT-300M でのみ、より大きなモデルの完全な恩恵が見られます（§4.3）。BiT CNN は ImageNet 事前学習では ViT を上回りますが、より大きなデータセットでは ViT が追い越します（§4.3）。</p>
+<p>付録Cの Table 5 で具体値を確認します（384解像度でファインチューニングし、Table 2 の Polyak 平均と512解像度は使っていないため、Table 2 より数値は低めです）。</p>
+<table>
+<thead>
+<tr>
+<th>事前学習</th>
+<th>ViT-B/16 の ImageNet</th>
+<th>ViT-L/16 の ImageNet</th>
+<th>ViT-H/14 の ImageNet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ImageNet</td>
+<td>77.91</td>
+<td>76.53</td>
+<td>–</td>
+</tr>
+<tr>
+<td>ImageNet-21k</td>
+<td>83.97</td>
+<td>85.15</td>
+<td>85.13</td>
+</tr>
+<tr>
+<td>JFT-300M</td>
+<td>84.15</td>
+<td>87.12</td>
+<td>88.04</td>
+</tr>
+</tbody>
+</table>
+<p>ImageNet 事前学習では Large（76.53）が Base（77.91）に負け、ImageNet-21k で逆転し（85.15 対 83.97）、JFT-300M で差が開きます（87.12 対 84.15）。「モデルを大きくする恩恵は、データが十分大きいときにだけ出る」という、スケーリングの条件つき主張がこの表に凝縮されています。なお ImageNet で事前学習したモデルも再び ImageNet へファインチューニングされていますが、これはファインチューニング時の解像度増加が性能を改善するためです（§4.3 脚注）。</p>
+<h3 id="2figure-4">系列2：同じデータの部分集合で、モデル固有の性質を見る（Figure 4）</h3>
+<p>第二の系列では、JFT-300M のランダムな部分集合（9M、30M、90M）と全体で学習します。ここでは小さい部分集合に追加の正則化を行わず、全設定で同じハイパーパラメータを使い、正則化の効果ではなくモデル固有の性質を評価します。early-stopping は使い、学習中に達成された最良の検証精度を報告し、計算量節約のため few-shot 線形精度で評価します（§4.3）。</p>
+<p>結果は系列1と一致します。ViT は小さいデータセットでは、同程度の計算コストの ResNet より過学習します。例えば ViT-B/32 は ResNet50 よりわずかに高速ですが、9M 部分集合でははるかに劣り、90M 以上の部分集合ではより良くなります。ResNet152x2 と ViT-L/16 についても同じです（§4.3）。</p>
+<p>著者らの解釈は、畳み込みの帰納バイアスは小さいデータセットに有用だが、大きなデータセットでは関連するパターンをデータから直接学習することで十分であり、むしろ有益である、というものです（§4.3）。帰納バイアスは「無料の事前知識」であると同時に「構造の制約」でもあり、データが制約を上回る量あれば、制約なしの方が天井が高い。これが Day 2 の問題設定、Day 3 の手法とつながる、論文全体の論理の要です。</p>
+<p>ついでに、ImageNet の few-shot 結果（Figure 4）と VTAB の低データ結果（Table 2）は、非常に低データな転移に対して有望に見えるとも述べられます（§4.3）。事前学習が大規模なら、下流が1,000例でも転移できる。ここが実務的には一番効く含意かもしれません。</p>
+<h2 id="4-vit-44figure-5table-6">4. スケーリング研究：統制比較でも ViT が支配する（§4.4、Figure 5、Table 6）</h2>
+<p>§4.2 の留保（効率はスケジュールやオプティマイザにも依存する）に応えるのが、JFT-300M からの転移性能による統制されたスケーリング研究です。この設定ではデータサイズが性能のボトルネックにならず、各モデルの事前学習コストに対する性能を評価します（§4.4）。モデル集合は ResNet 7種、ViT 6種、ハイブリッド5種で、7エポック事前学習を基本に、一部は14エポックです（§4.4）。</p>
+<p>観察されたパターンは3つです（§4.4）。</p>
+<ol>
+<li>ViT は性能／計算量のトレードオフにおいて ResNet を支配し、同じ性能に到達するのに約2〜4倍少ない計算量を使います（5データセット平均）。</li>
+<li>ハイブリッドは小さい計算予算では ViT をわずかに上回りますが、より大きなモデルでは差が消えます。畳み込みによる局所特徴処理があらゆるサイズで ViT を助けると予想するかもしれないため、これはやや驚くべき結果だと著者らは述べます。</li>
+<li>ViT は試した範囲内では飽和していないように見え、将来のスケーリングの取り組みを動機づけます。</li>
+</ol>
+<p>付録Cの Table 6 で具体例を見ます。ViT-B/16（7エポック）は224 exaFLOPs で ImageNet 84.15。ResNet152x2（7エポック）は563 exaFLOPs で84.97、ResNet200x3（14エポック）は3306 exaFLOPs で87.22です。ハイブリッド R50+ViT-B/32 は106 exaFLOPs で84.90と、小さい予算では確かに効率が良く、R50+ViT-L/16（14エポック）は1668 exaFLOPs で87.12、純粋な ViT-L/16（14エポック）の1567 exaFLOPs で87.12と並びます。最大の ViT-H/14（14エポック）は4262 exaFLOPs で ImageNet 88.08です（Table 6。Table 2 の88.55との差は、高解像度ファインチューニングと Polyak 平均化の有無によるものです）。</p>
+<p>ハイブリッドの優位が小さい予算でだけ現れて消えることは、§4.3 のデータ量の議論と同じ構図です。CNN の局所処理という帰納バイアスの助けは、規模が小さいときの補助輪であり、大きくすると要らなくなる。補助輪を付けたまま大きくしても損はしないが、得もしない。ならば構造は単純な方がよい、というのが ViT の設計判断の実験的裏づけになります。</p>
+<p>「試した範囲では飽和していない」という第三のパターンも重要です。これは上限の主張ではなく、「もっと大きくしたらどうなるかは未検証だが、伸びは止まっていない」という、スケーリング研究への招待です。限界として Day 5 で回収します。</p>
+<h2 id="5-45">5. 内部表現の検査：空間関係は本当に学べているか（§4.5）</h2>
+<p>実験の最後に、著者らは ViT が画像データをどう処理しているかを内部表現から分析します（§4.5）。詳細な分析は付録D.7 にあり、Day 5 で扱うので、ここでは要点だけ押さえます。</p>
+<p>初期の線形埋め込みフィルタの上位主成分は、各パッチ内の微細構造を表すもっともらしい基底関数に似ています（§4.5、Figure 7左）。位置埋め込みは、画像内の距離を類似度の中に符号化することを学習し、近いパッチほど類似した位置埋め込みを持ち、行・列構造も現れ、大きなグリッドではときに正弦波構造も見えます（§4.5、Figure 7中央）。手作りの2次元対応埋め込みが改善をもたらさなかった理由は、2次元トポロジーをモデル自身が学んでしまうからだ、と説明されます（§4.5）。</p>
+<p>注意距離（注意重みに基づく、情報が統合される画像空間での平均距離。CNN の受容野サイズに類似）の分析では、いくつかのヘッドは最も低い層ですでに画像の大部分に注意を向けており、大域的統合の能力が実際に使われています。他のヘッドは低層で一貫して小さい注意距離を持ち、この局所化された注意はハイブリッドではあまり顕著ではないことから、CNN の初期畳み込み層と同様の機能を果たしている可能性が示唆されます。注意距離は深さとともに増加し、モデルは分類に意味的に関連する領域へ注意を向けます（§4.5、Figure 6・7右）。</p>
+<p>つまり ViT は、局所性を持たない構造から出発して、必要な局所性と大域性の両方を学習で獲得しています。帰納バイアスを「持っていない」のではなく、「データから作る」ことが、内部表現のレベルでも確認できたわけです。</p>
+<h2 id="6-46b12">6. 自己教師あり学習：ラベルなしでも学べるか（§4.6、付録B.1.2）</h2>
+<p>Transformer の NLP での成功は、スケーラビリティだけでなく大規模な自己教師あり事前学習にも由来します。著者らは BERT の masked language modeling を模倣した masked patch prediction で、予備的な探索を行います（§4.6）。</p>
+<p>自己教師あり事前学習により、より小さい ViT-B/16 は ImageNet で79.9%の精度を達成します。スクラッチからの学習に対して2%の有意な改善ですが、教師あり事前学習にはまだ4%及びません（§4.6）。</p>
+<p>付録B.1.2 の詳細では、パッチ埋め込みの50%を破損させ（学習可能な <code>[mask]</code> 埋め込みへの置換80%、ランダムな他パッチ10%、そのまま10%）、破損した各パッチの3ビット平均色（512色）を予測します。JFT 上でバッチサイズ4096、1Mステップ（約14エポック）学習し、予測対象の3案（平均色のみ、4×4縮小版の並列予測、L2回帰）はいずれもかなり機能しましたが、L2はわずかに劣り、few-shot 性能が最良だった平均色のみが最終結果として報告されています。BERT で使われた15%の破損率も、few-shot 指標ではわずかに劣っていました（付録B.1.2）。また、事前学習100kステップ以降は下流性能への収穫逓減が見られ、ImageNet での事前学習でも同様の向上が得られたとされます（付録B.1.2）。</p>
+<p>この実験は「小実験」と位置づけられ、対照的事前学習の探索は将来の研究に委ねられています（§4.6）。ラベル付き大規模データが前提だった §4.2〜4.4 に対して、ラベルなしでも改善が出ることを示した点が、次の一手への布石です。</p>
+<h2 id="7">7. 実験の読み方：数値を鵜呑みにしないための注意点</h2>
+<ul>
+<li><strong>Table 2 と Table 5／6 の数値は条件が違う</strong>：Table 2 の ImageNet は高解像度（512／518）ファインチューニング＋Polyak 平均化つき、Table 5 は384解像度で追加手法なし、Table 6 も同様です（§4.1、付録C）。ViT-H/14 の ImageNet が88.55（Table 2）と88.04／88.08（Table 5／6）で違うのは矛盾ではなく条件差です。</li>
+<li><strong>効率の主張には留保が付く</strong>：事前学習効率はスケジュール、オプティマイザ、weight decay にも影響され得るため、著者らは §4.4 の統制研究で補強しています（§4.2）。「2〜4倍少ない計算量」は、その統制下での5データセット平均です（§4.4）。</li>
+<li><strong>小データ側は調整済みの結果</strong>：§4.3 系列1では正則化パラメータを最適化したうえで、それでも ViT-Large が ViT-Base に劣っています（§4.3）。逆に系列2では正則化なし・同一ハイパーパラメータでモデル固有の性質を見ています（§4.3）。2つの設計が同じ結論を指すことが強さです。</li>
+<li><strong>相手は強化された ResNet</strong>：ベースラインは Group Normalization＋標準化畳み込みの ResNet (BiT) で、学習も Adam＋高い weight decay と、転移に有利な条件に整えられています（§4.1）。それでも大規模事前学習では ViT が上回ります。</li>
+<li><strong>公開データでの到達点</strong>：ImageNet-21k 事前学習の ViT-L/16 は ImageNet 85.30、VTAB 72.72で、JFT 事前学習には届きません（Table 2）。最大の結果は JFT-300M という大規模データに依存しており、データの入手可能性が再現の条件になります。</li>
+</ul>
+<h2 id="8">8. 今日のまとめ</h2>
+<ul>
+<li>設定（§4.1）：事前学習は ImageNet（1.3M枚）／ImageNet-21k（14M枚）／JFT（303M枚）で、テストセットとの重複は除去済み。転移先は ImageNet／ReaL、CIFAR-10/100、Pets、Flowers-102、19タスク VTAB（各1,000例）。ViT 変種は Base 86M／Large 307M／Huge 632M（Table 1）。相手は Group Normalization＋標準化畳み込みの ResNet (BiT)。学習は全モデル Adam・バッチ4096・weight decay 0.1、ファインチューニングはモーメンタム付き SGD・バッチ512</li>
+<li>SOTA 比較（§4.2、Table 2）：JFT 事前学習 ViT-H/14 が ImageNet 88.55±0.04、VTAB 77.63±0.23などで最良、事前学習は2.5k TPUv3-core-days（BiT-L 9.9k、Noisy Student 12.3k）。ViT-L/16（JFT）も全タスクで BiT-L を上回り0.68k。ImageNet-21k 事前学習 ViT-L/16 も良好で0.23k（8コア TPUv3 で約30日）だが VTAB は72.72。効率の主張にはスケジュール等への依存という留保があり、統制研究は §4.4</li>
+<li>VTAB 内訳（Figure 2）：ViT-H/14 は Natural と Structured で従来手法を上回り、Specialized では上位2モデルが同程度</li>
+<li>データ要件（§4.3）：小さいデータでは ViT-Large は ViT-Base に劣り（ImageNet 事前学習で76.53 対 77.91、Table 5）、ImageNet-21k で同程度〜逆転、JFT-300M で初めて大型化の恩恵が出る。BiT CNN は ImageNet 事前学習では ViT を上回るが、より大きなデータでは ViT が追い越す。JFT 部分集合（9M／30M／90M／全体、正則化なし・同一ハイパーパラメータ）でも、小データでは ViT が過学習しやすく、90M以上で逆転する。畳み込みの帰納バイアスは小データで有用、大データではデータから直接学ぶ方が十分で有益</li>
+<li>スケーリング（§4.4、Figure 5、Table 6）：JFT-300M からの転移で、ViT は同じ性能に約2〜4倍少ない計算量で到達し、性能／計算量トレードオフで ResNet を支配する。ハイブリッドは小さい計算予算でのみわずかに優位で、大型では差が消える。試した範囲では ViT は飽和していない</li>
+<li>内部表現（§4.5）：初期埋め込みフィルタはパッチ内微細構造の基底関数らしく、位置埋め込みは距離・行列構造を学習する。低層でも大域注意ヘッドと局所注意ヘッドが共存し、注意距離は深さとともに増加する</li>
+<li>自己教師あり（§4.6、付録B.1.2）：masked patch prediction（50%破損、3ビット平均色512色を予測）で ViT-B/16 が ImageNet 79.9%（スクラッチ比+2%、教師あり事前学習には4%及ばない）。対照的事前学習は将来課題</li>
+</ul>
+<p>明日（Day 5）は §5（結論）と付録D（追加分析）を中心に、限界・総括を行います。位置埋め込みや注意の分析の詳細、自己教師ありやスケーリングの未検証範囲など、「大規模事前学習が帰納バイアスに勝つ」という主張がどこまで言えて、どこから先が言えないのかを切り分け、implementation.md を完成させます。</p>
+<h2 id="_5">理解度チェック</h2>
+<p>Q1. 事前学習データ量とモデルサイズの関係について、§4.3 と Table 5 の記述と一致するものはどれですか？
+- (a) ImageNet 事前学習でも ViT-Large は ViT-Base を上回り、大型化の恩恵はデータ量によらない
+- (b) ImageNet 事前学習では ViT-Large が ViT-Base に劣り（ImageNet 精度76.53 対 77.91）、ImageNet-21k で同程度〜逆転し、JFT-300M で初めて大型化の完全な恩恵が見られる
+- (c) BiT CNN はどのデータ量でも ViT を上回る
+- (d) 正則化パラメータを最適化すれば、小データでも ViT は ResNet を上回る</p>
+<p>Q2. スケーリング研究（§4.4）の結論として正しいものはどれですか？
+- (a) ViT は同じ性能に ResNet より約2〜4倍多い計算量を要する
+- (b) ハイブリッドはあらゆる計算予算で ViT を上回る
+- (c) ViT は同じ性能に約2〜4倍少ない計算量で到達して性能／計算量トレードオフで ResNet を支配し、ハイブリッドの優位は小さい計算予算だけで大型では差が消え、ViT は試した範囲では飽和していない
+- (d) ViT の性能は試した範囲で飽和しており、これ以上のスケーリングは無意味である</p>
+<p>Q3. Table 2 の結果とその留保について、§4.2 の記述と一致するものはどれですか？
+- (a) ViT-H/14 は ImageNet 88.55、VTAB 77.63で、事前学習は2.5k TPUv3-core-daysと BiT-L の9.9kより少なく、ただし事前学習効率はスケジュールやオプティマイザ等にも影響され得るため §4.4 で統制研究を行う
+- (b) ViT-H/14 の事前学習コストは Noisy Student の12.3kより大きい
+- (c) ImageNet-21k 事前学習の ViT-L/16 は VTAB でも JFT 事前学習と同等である
+- (d) 自己教師あり事前学習の ViT-B/16 は教師あり事前学習を上回った</p>
+<h3 id="_6">解答・解説</h3>
+<ul>
+<li>Q1: (b)。§4.3 の通り、最も小さい ImageNet で事前学習すると ViT-Large は正則化を最適化しても ViT-Base より劣り、ImageNet-21k で同程度、JFT-300M でのみ大型化の完全な恩恵が見られます。Table 5 の ImageNet 精度は ViT-L/16 が76.53→85.15→87.12、ViT-B/16 が77.91→83.97→84.15です。BiT CNN は ImageNet 事前学習では ViT を上回りますが、より大きなデータでは ViT が追い越します。</li>
+<li>Q2: (c)。§4.4 の3つのパターンの通りです。ViT は同じ性能に約2〜4倍少ない計算量（5データセット平均）で到達し、ハイブリッドは小さい計算予算でのみわずかに優位で大型では差が消え、ViT は試した範囲では飽和していないように見えます。</li>
+<li>Q3: (a)。Table 2 の通り ViT-H/14（JFT）は ImageNet 88.55±0.04、VTAB 77.63±0.23、2.5k TPUv3-core-daysで、BiT-L は9.9k、Noisy Student は12.3kです。ただし著者らは事前学習効率が学習スケジュール、オプティマイザ、weight decay 等にも影響され得ると注意し、統制研究を §4.4 で提供しています。ImageNet-21k 事前学習の VTAB は72.72で JFT 事前学習に届かず、自己教師あり ViT-B/16 の79.9%は教師あり事前学習に4%及びません（§4.6）。</li>
+</ul>
+<h2 id="_7">根拠にした章</h2>
+<ul>
+<li><a href="../fulltext/04-experiments.html">§4 Experiments</a> — 設定（§4.1、Table 1）、SOTA 比較（§4.2、Table 2、Figure 2）と効率への留保、事前学習データ要件（§4.3、Figure 3・4）、スケーリング研究（§4.4、Figure 5）、内部表現の検査（§4.5、Figure 6・7）、自己教師あり学習（§4.6）</li>
+<li><a href="../fulltext/07-appendix-b-experiment-details.html">付録B Experiment Details</a> — 学習ハイパーパラメータ（Table 3、解像度224・バッチ4096・ウォームアップ10kステップ、正則化の強さ）、ファインチューニング設定（Table 4、解像度384）、masked patch prediction の詳細（付録B.1.2、50%破損・512色予測）</li>
+<li><a href="../fulltext/08-appendix-c-additional-results.html">付録C Additional Results</a> — Table 5（Figure 3 の詳細値、384解像度・Polyak 平均なし）と Table 6（Figure 5 の詳細値、exaFLOPs）</li>
+<li><a href="../fulltext/03-method.html">§3 Method</a> — 帰納バイアスの少なさとハイブリッド構成（Day 3 の回収）</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="day4-experiments.md">day4-experiments.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

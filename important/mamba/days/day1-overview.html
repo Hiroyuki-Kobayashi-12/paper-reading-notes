@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mamba Day 1：全体説明 — 「選択する」状態空間モデル — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ important / mamba / days</nav>
+<h1>Mamba Day 1：全体説明 — 「選択する」状態空間モデル</h1>
+<p>day1-overview.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#mamba-day-1">Mamba Day 1：全体説明 — 「選択する」状態空間モデル</a><ul>
+<li><a href="#_1">今日の問い</a></li>
+<li><a href="#1-abstract">1. 論文の全体像：何を提案したのか（Abstract）</a></li>
+<li><a href="#2-ssm-1">2. 問題設定：注意の代償と、SSM の弱点（§1）</a></li>
+<li><a href="#3-ssm2">3. 背景：状態空間モデル（SSM）の仕組み（§2）</a></li>
+<li><a href="#4-ssm-mamba-3">4. 手法の全体像：選択的 SSM と Mamba ブロック（§3）</a><ul>
+<li><a href="#41-31">4.1 動機：圧縮としての選択（§3.1）</a></li>
+<li><a href="#42-ssm-32">4.2 選択による SSM の改善（§3.2）</a></li>
+<li><a href="#43-ssm-33">4.3 選択的 SSM の効率的な実装（§3.3）</a></li>
+<li><a href="#44-ssm-34">4.4 単純化された SSM アーキテクチャ（§3.4）</a></li>
+<li><a href="#45-3536">4.5 選択機構の性質（§3.5・§3.6）</a></li>
+</ul>
+</li>
+<li><a href="#5-4">5. 実験の概観（§4）</a><ul>
+<li><a href="#51-41">5.1 合成タスク（§4.1）</a></li>
+<li><a href="#52-42">5.2 言語モデリング（§4.2）</a></li>
+<li><a href="#53-dna-43">5.3 DNA モデリング（§4.3）</a></li>
+<li><a href="#54-44">5.4 音声モデリングと生成（§4.4）</a></li>
+<li><a href="#55-45">5.5 速度とメモリ（§4.5）</a></li>
+<li><a href="#56-46">5.6 アブレーション（§4.6）</a></li>
+</ul>
+</li>
+<li><a href="#6-56">6. 議論と結論（§5・§6）</a></li>
+<li><a href="#7-5">7. 5日間の読み方</a></li>
+<li><a href="#_2">今日のまとめ</a></li>
+<li><a href="#_3">理解度チェック</a><ul>
+<li><a href="#_4">解答・解説</a></li>
+</ul>
+</li>
+<li><a href="#_5">根拠にした章</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="mamba-day-1">Mamba Day 1：全体説明 — 「選択する」状態空間モデル</h1>
+<p>論文：Mamba: Linear-Time Sequence Modeling with Selective State Spaces（Albert Gu, Tri Dao）
+arXiv:2312.00752（v2）
+位置づけ：本流（重要カテゴリー）・5日構成の1日目
+公式リポジトリ：https://github.com/state-spaces/mamba</p>
+<p><img alt="説明画像" src="../images/day1-overview.svg" /></p>
+<h2 id="_1">今日の問い</h2>
+<p>昨日まで読んだ Attention Is All You Need は、再帰を捨てて注意だけで系列を扱う設計でした。今日から読む Mamba は、その Transformer に対して正面から問いを投げます。<strong>注意なしで、Transformer と同等の品質を、系列長に線形のコストで出せるか。</strong>結論を先に言えば、鍵は新しい部品の発明ではなく、状態空間モデル（SSM）のパラメータを「入力依存」に変えるという一点です。今日は論文全体を一望し、この一点がなぜ効くのか、代償は何で、それをどう乗り越えたのかを掴みます。</p>
+<h2 id="1-abstract">1. 論文の全体像：何を提案したのか（Abstract）</h2>
+<p>Abstract の要点は3点です（Abstract）。</p>
+<p><strong>問題：</strong>基盤モデルはほぼ普遍的に Transformer とその注意モジュールに基づいています。長い系列での計算の非効率を解消するために、線形注意、ゲート付き畳み込み・再帰モデル、構造化状態空間モデル（SSM）など、系列長に対して2乗未満（subquadratic）のアーキテクチャが多数開発されてきました。しかし、それらは言語のような重要なモダリティでは注意ほど性能が出ていませんでした（Abstract）。</p>
+<p><strong>診断と提案：</strong>著者らは、こうしたモデルの弱点の鍵が「内容に基づく推論（content-based reasoning）ができないこと」にあると特定します。第一の改善は、SSM のパラメータを入力の関数にすること。これにより、現在のトークンに応じて、系列長方向に情報を選択的に伝播させたり忘れたりできます。第二に、この変更で効率的な畳み込みが使えなくなる代わりに、再帰モードでのハードウェア対応の並列アルゴリズムを設計します。最後に、この選択的 SSM を、注意も MLP ブロックすらもない単純化されたアーキテクチャ（Mamba）に統合します（Abstract）。</p>
+<p><strong>成果：</strong>Mamba は高速な推論（Transformer の <strong>5倍のスループット</strong>）と系列長に対する線形スケーリングを両立し、実データでは100万長の系列まで性能が向上します。言語モデリングでは、Mamba-3B が同サイズの Transformer を上回り、2倍サイズの Transformer に匹敵します（Abstract）。</p>
+<p>著者は Albert Gu と Tri Dao の2名です。公式リポジトリ https://github.com/state-spaces/mamba は論文 §1 に明記され、本日実在を確認しました。</p>
+<p>この論文が「重要」カテゴリーに置かれた理由は、Transformer の代替候補として最も影響力の大きい提案の一つだからです。タグは自然言語・状態空間モデル・長文脈で横断します。Attention を読んだ直後に読むことで、「注意の2乗コスト」という代償への応答として位置づけられます。</p>
+<h2 id="2-ssm-1">2. 問題設定：注意の代償と、SSM の弱点（§1）</h2>
+<p>§1 は、基盤モデルの背骨（backbone）がほぼ単一の系列モデル、すなわち Transformer とその核である注意層に支配されている現状から始まります（§1）。自己注意の効能は、文脈ウィンドウ内に情報を密にルーティングできることにあります。しかし、その性質自体が根本的な欠点を生みます。有限のウィンドウの外をモデル化できないこと、そしてウィンドウ長に対する2乗スケーリングです（§1）。効率的な注意の変種は膨大に研究されてきましたが、注意を有効にしている性質そのものを犠牲にすることが多く、規模とドメインを横断して経験的に有効だと示されたものはまだありませんでした（§1）。</p>
+<p>一方、構造化状態空間系列モデル（SSM）は有望な候補として現れていました。RNN と CNN の組み合わせと解釈でき、古典的な状態空間モデルに着想を得ています。再帰としても畳み込みとしても非常に効率的に計算でき、系列長に対して線形ないしほぼ線形にスケールします。長距離依存をモデル化する原理的な仕組みを持ち、Long Range Arena のようなベンチマークを支配してきました（§1）。音声や視覚のような連続信号データでは成功していますが、テキストのような離散的で情報密度の高いデータのモデル化では、あまり有効ではありませんでした（§1）。</p>
+<p>つまり、構図はこうです。<strong>Transformer は品質が高いが2乗コスト。SSM は線形コストだが、離散データで品質が足りない。</strong>Mamba の問いは、この両立です。</p>
+<p>§1 は提案を3つの要素で提示します。</p>
+<ol>
+<li><strong>選択機構（Selection Mechanism）：</strong>従来モデルの鍵となる限界は、入力依存の方法でデータを効率的に選択する能力、すなわち特定の入力に集中したり無視したりする能力の欠如です。選択的コピーや帰納ヘッド（induction heads）といった合成タスクからの直観に基づき、SSM パラメータを入力に基づいてパラメータ化する単純な選択機構を設計します。これにより、無関係な情報をふるい落とし、関連する情報を無期限に記憶できます（§1）。</li>
+<li><strong>ハードウェア対応アルゴリズム：</strong>この単純な変更は計算上の技術的課題を生みます。実際、従来の SSM は計算効率のために時間不変・入力不変でなければなりませんでした。これを、畳み込みではなくスキャンで再帰的に計算しつつ、GPU メモリ階層間の IO アクセスを避けるために拡張された状態を実体化（materialize）しない、ハードウェア対応アルゴリズムで克服します。結果として、理論面（系列長に線形。畳み込みベースの SSM は擬似線形）でも現代のハードウェア上（A100 GPU で最大 <strong>3倍</strong>高速）でも、従来法より速くなります（§1）。</li>
+<li><strong>アーキテクチャ：</strong>従来の SSM アーキテクチャの設計と Transformer の MLP ブロックを単一のブロックに統合し、単純で均一なアーキテクチャ（Mamba）にします（§1）。</li>
+</ol>
+<p>そして §1 は、Mamba が汎用基盤モデルの背骨に適する性質を3点挙げます。(i) 高品質：選択性により言語やゲノミクスのような密度の高いモダリティで強い性能。(ii) 高速な訓練と推論：訓練時は計算とメモリが系列長に線形にスケールし、推論時の自己回帰的な展開は、過去要素のキャッシュを必要としないため、1ステップあたり定数時間。(iii) 長い文脈：品質と効率の両立により、実データで系列長 <strong>1M</strong> まで性能が向上します（§1）。</p>
+<h2 id="3-ssm2">3. 背景：状態空間モデル（SSM）の仕組み（§2）</h2>
+<p>§2 は、提案の土台である構造化 SSM（S4）を定義します。</p>
+<p>S4 は、1次元の関数・系列 $x(t)\in\mathbb{R}\mapsto y(t)\in\mathbb{R}$ を、暗黙の潜在状態 $h(t)\in\mathbb{R}^{N}$ を通じて写像する連続システムに着想を得ています（§2）。</p>
+<p>$$h'(t)=\bm{A}h(t)+\bm{B}x(t) \tag{1a}$$
+$$y(t)=\bm{C}h(t) \tag{1b}$$</p>
+<p>S4 モデルは4つのパラメータ $(\Delta,\bm{A},\bm{B},\bm{C})$ で定義され、系列から系列への変換を2段階で定義します（§2）。</p>
+<p><strong>離散化（Discretization）。</strong>第一段階は「連続パラメータ」$(\Delta,\bm{A},\bm{B})$ を「離散パラメータ」$(\overline{\bm{A}},\overline{\bm{B}})$ に変換します。ゼロ次ホールド（ZOH）では次の式になります（§2）。</p>
+<p>$$\overline{\bm{A}}=\exp(\Delta\bm{A})\qquad\overline{\bm{B}}=(\Delta\bm{A})^{-1}(\exp(\Delta\bm{A})-\bm{I})\cdot\Delta\bm{B} \tag{4}$$</p>
+<p>$\Delta$ は、連続システムをどれだけ細かく刻むかを決めるステップサイズのような量です。後で見るように、この $\Delta$ が入力依存になることが選択機構の核心の一つです。</p>
+<p><strong>計算（Computation）。</strong>離散化後は、モデルは2つの方法で計算できます。線形再帰として、</p>
+<p>$$h_t=\overline{\bm{A}}h_{t-1}+\overline{\bm{B}}x_t \tag{2a}$$
+$$y_t=\bm{C}h_t \tag{2b}$$</p>
+<p>あるいは大域畳み込みとして、</p>
+<p>$$\overline{\bm{K}}=(\bm{C}\overline{\bm{B}},\bm{C}\overline{\bm{A}}\overline{\bm{B}},\dots,\bm{C}\overline{\bm{A}}^{k}\overline{\bm{B}},\dots) \tag{3a}$$
+$$y=x\ast\overline{\bm{K}} \tag{3b}$$</p>
+<p>通常は、効率的で並列化可能な訓練には畳み込みモード（3）を、効率的な自己回帰推論には再帰モード（2）を使います（§2）。<strong>訓練は畳み込みで並列に、推論は再帰で定数メモリに。</strong>この二面性が SSM の魅力です。</p>
+<p><strong>線形時不変性（LTI）。</strong>式（1）〜（3）の重要な性質は、モデルの動力学が時間を通じて一定であることです。$(\Delta,\bm{A},\bm{B},\bm{C})$、したがって $(\overline{\bm{A}},\overline{\bm{B}})$ も、すべての時間ステップで固定されています。この性質を線形時不変性（linear time invariance, LTI）と呼びます（§2）。これまでの構造化 SSM はすべて LTI でした。効率の制約のためです。しかし本論文の核心的な洞察は、<strong>LTI モデルには特定の種類のデータをモデル化する上での根本的な限界がある</strong>こと、そして技術的貢献は、効率のボトルネックを克服しながら LTI 制約を取り除くことにあります（§2）。</p>
+<p><strong>構造と次元。</strong>効率的な計算には $\bm{A}$ 行列に構造を課す必要があり、最も一般的なのは対角構造で、本論文でもこれを使います。バッチサイズ $B$、長さ $L$、$D$ チャネルの入力系列に対して、SSM は各チャネルに独立に適用されます。隠れ状態全体の次元は入力あたり $DN$ で、系列長にわたる計算には $O(BLDN)$ の時間とメモリが必要です。これが §3.3 で扱う効率ボトルネックの根源です（§2）。</p>
+<p>§2 の末尾では、SSM アーキテクチャの系譜が整理されます。線形注意は退化した線形 SSM と見なせること、H3 は SSM を2つのゲート接続で挟んだアーキテクチャ、Hyena は同じアーキテクチャで S4 層を MLP でパラメータ化した大域畳み込みに置き換えたもの、RetNet は追加のゲートとより単純な SSM を使うこと、などが挙げられています（§2）。これらは §4 のベースラインになります。</p>
+<h2 id="4-ssm-mamba-3">4. 手法の全体像：選択的 SSM と Mamba ブロック（§3）</h2>
+<h3 id="41-31">4.1 動機：圧縮としての選択（§3.1）</h3>
+<p>§3.1 は、選択がなぜ必要かを「圧縮」の観点から説明します。系列モデリングの根本的な問題は、文脈をより小さい状態へ圧縮することです。注意は圧縮をまったく行わず、文脈全体を保持する（KV キャッシュ）ため、推論は非効率ですが品質は高い。一方、再帰モデルは文脈を有限の状態へ圧縮するため効率的ですが、圧縮の仕方が内容に依存しなければ、重要な情報を残し、不要な情報を捨てることができません（§3.1）。</p>
+<p>この直観を検証する合成タスクが2つ提示されます（§3.1、Figure 2）。</p>
+<ul>
+<li><strong>選択的コピー（Selective Copying）：</strong>通常のコピータスクは入出力要素の間隔が一定で、線形再帰や大域畳み込みのような時不変モデルで容易に解けます。選択的コピーは入力間の間隔がランダムで、内容に応じて入力を選択的に記憶したり無視したりできる時変モデルを必要とします。</li>
+<li><strong>帰納ヘッド（Induction Heads）：</strong>文脈に基づいて答えを検索する連想想起（associative recall）の例で、LLM の鍵となる能力です。例えば「Harry Potter」というバイグラムを見た後、再び「Harry」が現れたら「Potter」を予測できる、という課題です（§4.1.2）。</li>
+</ul>
+<h3 id="42-ssm-32">4.2 選択による SSM の改善（§3.2）</h3>
+<p>選択機構をモデルに組み込む方法の一つは、系列に沿った相互作用に影響するパラメータを入力依存にすることです（§3.2）。Algorithm 1（S4）と Algorithm 2（S6）の違いは単純で、<strong>いくつかのパラメータ $\Delta,\bm{B},\bm{C}$ を入力の関数にすること</strong>、そしてそれに伴うテンソル形状の変更です（§3.2）。</p>
+<table>
+<thead>
+<tr>
+<th>パラメータ</th>
+<th>S4（従来）</th>
+<th>S6（選択的）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$\bm{A}$</td>
+<td>(D,N) パラメータ</td>
+<td>(D,N) パラメータ（変更なし）</td>
+</tr>
+<tr>
+<td>$\bm{B}$</td>
+<td>(D,N) パラメータ</td>
+<td>(B,L,N) $\leftarrow s_B(x)$</td>
+</tr>
+<tr>
+<td>$\bm{C}$</td>
+<td>(D,N) パラメータ</td>
+<td>(B,L,N) $\leftarrow s_C(x)$</td>
+</tr>
+<tr>
+<td>$\Delta$</td>
+<td>(D) $\leftarrow\tau_\Delta($パラメータ$)$</td>
+<td>(B,L,D) $\leftarrow\tau_\Delta($パラメータ $+s_\Delta(x))$</td>
+</tr>
+<tr>
+<td>$\overline{\bm{A}},\overline{\bm{B}}$</td>
+<td>(D,N)</td>
+<td>(B,L,D,N)</td>
+</tr>
+<tr>
+<td>計算</td>
+<td>時不変：再帰または畳み込み</td>
+<td>時変：再帰（スキャン）のみ</td>
+</tr>
+</tbody>
+</table>
+<p>パラメータ化は具体的に、$s_B(x)=\mathsf{Linear}_N(x)$、$s_C(x)=\mathsf{Linear}<em>N(x)$、$s</em>\Delta(x)=\mathsf{Broadcast}_D(\mathsf{Linear}<em>1(x))$、$\tau</em>\Delta=\mathsf{softplus}$ と選ばれています（§3.2）。</p>
+<p>重要なのは、これらのパラメータが今や長さ次元 $L$ を持つこと、つまりモデルが時不変から時変へ変わったことです。その代償として、畳み込み（3）との等価性が失われます（§3.2）。<strong>選択性を得る代わりに、畳み込みによる高速訓練を失う。</strong>これが次の §3.3 の課題です。</p>
+<p>直観的には、$\Delta$ が大きいトークンは状態に強く書き込まれ（注目する）、$\Delta$ が小さいトークンはほぼ無視されます。$\bm{B}$ は入力を状態へどう書き込むか、$\bm{C}$ は状態からどう読み出すかを、トークンごとに変えます。$\bm{A}$ 自体は入力依存にしませんが、離散化を通じて $\overline{\bm{A}}=\exp(\Delta\bm{A})$ が入力依存になるため、忘却の速さもトークンごとに変わります。</p>
+<h3 id="43-ssm-33">4.3 選択的 SSM の効率的な実装（§3.3）</h3>
+<p>§3.3 は、選択性を保ちながら GPU で効率的に計算する方法を示します。</p>
+<p>従来モデルが LTI だった理由は、再帰モードでは潜在状態 $h$（形状 (B,L,D,N)）を計算・実体化する必要があり、入力・出力（形状 (B,L,D)）より状態次元 $N$ 倍大きいからです。畳み込みモードは状態計算を回避し、大きさ (B,L,D) の畳み込みカーネルだけを実体化できました（§3.3.1）。LTI SSM はこの二面性により、効率の代償なしに実効的な状態次元を $N$ 倍（$\approx 10$〜$100$）にできました（§3.3.1）。</p>
+<p>選択的スキャン（selective scan）は、3つの古典的技法でこれに対処します（§3.3.2）。</p>
+<ol>
+<li><strong>カーネル融合（kernel fusion）：</strong>スキャンの入力 $(\overline{\bm{A}},\overline{\bm{B}})$（大きさ (B,L,D,N)）を GPU の HBM（高帯域メモリ）に用意する代わりに、SSM パラメータ $(\Delta,\bm{A},\bm{B},\bm{C})$ を遅い HBM から速い SRAM へ直接読み込み、離散化と再帰を SRAM 内で実行し、最終出力（大きさ (B,L,D)）だけを HBM へ書き戻します。状態 $h$ は効率的なメモリ階層の中でのみ実体化されます。</li>
+<li><strong>並列スキャン（parallel scan）：</strong>再帰は逐次的ですが、作業効率の良い並列スキャンアルゴリズムで並列化できます。</li>
+<li><strong>再計算（recomputation）：</strong>逆伝播に必要な中間状態は保存せず、入力を HBM から SRAM へ読み込む際に逆伝播で再計算します。</li>
+</ol>
+<p>結果として、融合された選択的スキャン層は、FlashAttention を使った最適化済み Transformer 実装と同じメモリ要件になります（§3.3.2）。詳細は付録 D にあります。</p>
+<p>計算量の観点でも、素朴な再帰計算は $O(BLDN)$ FLOPs、畳み込み計算は $O(BLD\log(L))$ FLOPs で、前者は定数係数が小さいため、長い系列で状態次元 $N$ が大きすぎなければ、再帰モードの方が実際に FLOPs が少なくなる場合があります（§3.3.2）。</p>
+<h3 id="44-ssm-34">4.4 単純化された SSM アーキテクチャ（§3.4）</h3>
+<p>§3.4 は Mamba ブロックの設計です。H3 アーキテクチャは、線形注意に着想を得たブロックと MLP ブロックを交互に重ねる構成でした。Mamba はこの2つを1つに統合し、均一に積み重ねます（§3.4、Figure 3）。</p>
+<ul>
+<li>モデル次元 $D$ を拡張係数 $E$ で拡張します。各ブロックのパラメータの大部分（$3ED^2$）は線形射影にあり、内側の SSM の寄与はより小さいです。</li>
+<li>実験では常に $E=2$ に固定し、ブロックを2段重ねることで、Transformer の MHA＋MLP ブロックの $12D^2$ パラメータに合わせます。</li>
+<li>活性化関数は SiLU / Swish を使い、ゲート付き MLP が SwiGLU になることに動機づけられています。</li>
+<li>任意の正規化層（LayerNorm を選択）を追加で使います。</li>
+</ul>
+<p>H3 ブロックと比べると、Mamba は最初の乗算ゲートを活性化関数に置き換えています。MLP ブロックと比べると、Mamba は主分岐に SSM を追加しています（Figure 3）。</p>
+<h3 id="45-3536">4.5 選択機構の性質（§3.5・§3.6）</h3>
+<p>§3.5 は選択機構の性質を論じます。最も重要な接続として、<strong>RNN の古典的なゲーティング機構は、SSM に対する選択機構の一例</strong>であることが示されます（§3.5.1）。また、$\Delta$ の解釈として、$\Delta$ が大きいことは現在の入力に集中すること、小さいことは過去の文脈を保持することに対応する、といった読み方が提示されます（§3.5.2）。§3.6 では追加のモデル詳細として、実数値と複素数値のパラメータ化のトレードオフなどが論じられます。音声の実験（§4.4）だけが複素数値に切り替えた唯一の実験です。</p>
+<h2 id="5-4">5. 実験の概観（§4）</h2>
+<p>§4 は、合成タスク（§4.1）、言語（§4.2）、DNA（§4.3）、音声（§4.4）、速度・メモリ（§4.5）、アブレーション（§4.6）の順に評価します。</p>
+<h3 id="51-41">5.1 合成タスク（§4.1）</h3>
+<p><strong>選択的コピー（Figure 4）：</strong>ゲートなし＋S4 は精度 18.3、ゲートなし＋S6 は 97.0、H3＋S4 は 57.0、H3＋S6 は 99.7、Mamba＋S4 は 56.4、Mamba（S6）は <strong>99.8</strong> です。アーキテクチャのゲーティングだけでは部分的な改善にとどまり、選択機構が課題を容易に解きます（§4.1.1）。</p>
+<p><strong>帰納ヘッド（Figure 5）：</strong>系列長 256 で訓練した2層モデルが、100万長の系列、すなわち訓練時の <strong>4000倍</strong> 長い系列まで完全に汎化します。他のどの手法も2倍を超えません（§4.1.2）。注意モデルはメモリ制限のため系列長 $2^{14}=16384$ までしかテストされていません。</p>
+<h3 id="52-42">5.2 言語モデリング（§4.2）</h3>
+<p>Pile データセットで、GPT-3 の仕様に合わせたモデルサイズで評価します（§4.2）。</p>
+<p><strong>スケーリング則（Figure 6）：</strong>約125M〜約1.3B パラメータのモデルで、Mamba は非常に強い Transformer レシピ（Transformer++、PaLM・LLaMA 系：回転埋め込み、SwiGLU MLP、RMSNorm、線形バイアスなし、より高い学習率）に匹敵する性能を出した<strong>初めての注意なしモデル</strong>です。特に系列長が長くなるほどその傾向が強まります（§4.2.1）。</p>
+<p><strong>下流評価（Table 1）：</strong>ゼロショット評価で、各モデルサイズにおいて Mamba はすべての評価で同クラス最良であり、一般に2倍サイズのベースラインに匹敵します（Table 1）。平均スコアの例は、Mamba-130M が 44.7、Mamba-370M が 50.0、Mamba-790M が 57.1、Mamba-1.4B が 59.7、Mamba-2.8B が 63.3（Pile パープレキシティ 6.22）です。比較対象の Pythia や RWKV は、同じトークナイザ・データセット・訓練長（300B トークン）で訓練されています。Mamba と Pythia は文脈長 2048、RWKV は 1024 で訓練されています（§4.2.2）。</p>
+<p>§1 の要約では、Mamba-3B の品質が2倍サイズの Transformer に匹敵し、常識推論の平均で Pythia-3B より4ポイント高く、Pythia-7B すら上回ると述べられています（§1）。</p>
+<h3 id="53-dna-43">5.3 DNA モデリング（§4.3）</h3>
+<p>HG38（ヒトゲノム1つ分、訓練分割で約45億トークン）で事前訓練します（§4.3）。</p>
+<ul>
+<li><strong>モデルサイズのスケーリング（Figure 7 左）：</strong>短い系列長 1024 で訓練しても、Mamba は HyenaDNA と Transformer++ の両方より良くスケールします。最大の約40M パラメータでは、Mamba は約 <strong>3〜4倍少ないパラメータ</strong>で Transformer++ と HyenaDNA に匹敵します（§4.3.1）。</li>
+<li><strong>文脈長のスケーリング（Figure 7 右）：</strong>系列長を $2^{10}=1024$ から $2^{20}=1048576$ まで増やすと、Mamba は長さ1M の極端に長い系列でも長い文脈を活用でき、事前訓練パープレキシティが文脈とともに改善します。一方、HyenaDNA は系列長とともに悪化します。LTI モデルは情報を選択的に無視できないため、非常に長い畳み込みカーネルが長い系列全体の情報を集約し、ノイズが多くなる、という解釈が示されます（§4.3.2）。</li>
+<li><strong>合成種分類（Figure 8）：</strong>DNA の99%を共有する類人猿5種（human, chimpanzee, gorilla, orangutan, bonobo）の分類という、HyenaDNA の課題より大幅に難しい設定で評価します（§4.3.3）。</li>
+</ul>
+<h3 id="54-44">5.4 音声モデリングと生成（§4.4）</h3>
+<p>YouTubeMix（4時間のソロピアノ、16000 Hz）での自己回帰事前訓練では、訓練系列長を $2^{13}=8192$ から $2^{20}\approx10^6$ まで増やすと、Mamba と SaShiMi（S4+MLP）ベースラインの両方が改善しますが、Mamba が終始良く、長い長さで差が広がります（§4.4.1、Figure 9）。最大系列長は、1分クリップしか利用できないため $60\text{s}\cdot16000\text{Hz}=960000$ に制限されます。</p>
+<p>SC09 音声生成では、小さい Mamba モデルが最先端の（そしてはるかに大きい）GAN・拡散ベースのモデルを上回ります（§4.4.2）。数値の例として、Mamba 6.1M は FID 0.94 / mIS 88.54、24.3M は FID 0.67 / mIS 144.9 で、SaShiMi 5.8M の FID 1.99 を大きく下回ります。§1 では、難しい音声生成データセットで FID を半分以下に削減したと要約されています。</p>
+<h3 id="55-45">5.5 速度とメモリ（§4.5）</h3>
+<p>効率的な SSM スキャン（状態拡張 $N=16$）は、系列長 2K を超えると、知る限り最良の注意実装（FlashAttention-2）より速く、PyTorch の標準スキャン実装より最大 <strong>20〜40倍</strong>高速です（§4.5）。Mamba は同程度のサイズの Transformer より <strong>4〜5倍</strong>高い推論スループットを達成します。KV キャッシュがないため、はるかに大きいバッチサイズを使えるからです。例えば、未訓練の Mamba-6.9B は、5倍小さい Transformer-1.3B より高い推論スループットを持ちます（§4.5）。</p>
+<h3 id="56-46">5.6 アブレーション（§4.6）</h3>
+<p>約350M モデル、Chinchilla トークン数での言語モデリングで詳細なアブレーションを行います（§4.6）。</p>
+<ul>
+<li>従来の非選択的（LTI）SSM の間では性能は非常に似ています。</li>
+<li>複素数値の S4 変種を実数値に置き換えても性能はあまり変わりません。</li>
+<li>選択的 SSM（S6）に置き換えると性能が大幅に改善します。パープレキシティは LTI の約10.24〜10.75 から、H3+S6 で 8.95、Mamba で 8.69 へ下がります。</li>
+<li>選択的 $\Delta$ のみでは 9.81、選択なしでは 10.93、すべて選択的では 8.71 です。</li>
+<li>状態次元 $N$ を1から16へ増やすと、$\bm{B},\bm{C}$ が選択的な場合にのみ 9.73 から 8.71 へ改善します。パラメータの増加は約1%で、1.0を超えるパープレキシティ改善が得られます（§4.6.2）。</li>
+</ul>
+<h2 id="6-56">6. 議論と結論（§5・§6）</h2>
+<p>§5 は限界を率直に述べます。</p>
+<ul>
+<li><strong>連続・離散スペクトラムのトレードオフ：</strong>構造化 SSM はもともと連続システムの離散化として定義され、音声・動画のような連続時間データへの強い帰納バイアスを持っていました。選択機構はテキストや DNA のような離散モダリティでの弱点を克服しますが、逆に LTI SSM が得意なデータでの性能を妨げる場合があります（§5）。</li>
+<li><strong>下流の affordance：</strong>Transformer ベースの基盤モデルには、ファインチューニング、プロンプティング、文脈内学習、指示チューニング、RLHF、量子化など豊かなエコシステムがあります。SSM のような代替モデルに同様の性質があるかは未検証です（§5）。</li>
+<li><strong>スケーリング：</strong>経験的評価は小さいモデルサイズに限られ、Llama のような強いオープンソース LLM や、7B パラメータ規模以上で評価された RWKV・RetNet の閾値以下です。より大きいサイズでも Mamba が有利に比較できるかは未評価です（§5）。</li>
+</ul>
+<p>§6 の結論は簡潔です。構造化状態空間モデルに選択機構を導入することで、系列長に線形にスケールしながら文脈依存の推論が可能になります。単純な注意なしアーキテクチャに組み込むと、Mamba は多様なドメインで最先端の結果を達成し、強い Transformer モデルに匹敵するか上回ります。ゲノミクス、音声、動画のような長い文脈を必要とする新しいモダリティでの応用が期待され、Mamba は汎用系列モデルの背骨の強い候補であると結ばれます（§6）。</p>
+<h2 id="7-5">7. 5日間の読み方</h2>
+<p>この論文は6章＋付録A〜Eです。5日間の配分は次の通りです。</p>
+<table>
+<thead>
+<tr>
+<th>日</th>
+<th>範囲</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Day 1（今日）</td>
+<td>全体</td>
+<td>全体説明＋全文対訳＋解説スライド</td>
+</tr>
+<tr>
+<td>Day 2（12-14）</td>
+<td>§1・§2</td>
+<td>問題設定と背景（注意の2乗コスト、SSM の離散化・LTI）</td>
+</tr>
+<tr>
+<td>Day 3（12-15）</td>
+<td>§3</td>
+<td>手法の詳細（選択機構、selective scan、Mamba ブロック）＋ implementation.md 初版</td>
+</tr>
+<tr>
+<td>Day 4（12-16）</td>
+<td>§4</td>
+<td>実験の深掘り（合成・言語・DNA・音声・速度・アブレーション）</td>
+</tr>
+<tr>
+<td>Day 5（12-17）</td>
+<td>§5・§6・付録</td>
+<td>限界・総括（連続・離散トレードオフ、スケーリング未検証）＋ implementation.md 完成</td>
+</tr>
+</tbody>
+</table>
+<p>なお、Mamba の次の1本（ストック）は、この5日間のうちに候補をそろえてアンケートで決めます。</p>
+<h2 id="_2">今日のまとめ</h2>
+<ul>
+<li>Mamba は、注意も MLP もない単純化されたアーキテクチャに選択的 SSM を統合した、線形時間の系列モデルである（Abstract）</li>
+<li>問題の構図は、Transformer の品質と2乗コスト、SSM の線形コストと離散データでの品質不足の両立である（§1）</li>
+<li>SSM は $(\Delta,\bm{A},\bm{B},\bm{C})$ で定義され、離散化後は再帰（2）としても畳み込み（3）としても計算できる。訓練は畳み込み、推論は再帰が通常の使い方である（§2）</li>
+<li>従来 SSM はすべて線形時不変（LTI）で、パラメータが時間を通じて固定されていた。これが内容に基づく選択を妨げる根本的な限界である（§2）</li>
+<li>選択機構は $\Delta,\bm{B},\bm{C}$ を入力の関数にし、モデルを時変にする。代償として畳み込みとの等価性が失われる（§3.2）</li>
+<li>selective scan はカーネル融合・並列スキャン・再計算により、状態を SRAM 内でのみ実体化し、FlashAttention 並みのメモリ要件で線形時間に計算する（§3.3.2）</li>
+<li>Mamba ブロックは H3 と MLP を統合した単一ブロックで、$E=2$、2段で Transformer の $12D^2$ パラメータに合わせる。活性化は SiLU（§3.4）</li>
+<li>合成タスクでは選択的コピー 99.8、帰納ヘッドは訓練長256から100万長（4000倍）まで完全汎化する（§4.1）</li>
+<li>言語では約125M〜1.3B で Transformer++ に匹敵する初めての注意なしモデルとなり、Table 1 の各サイズで同クラス最良、2倍サイズに匹敵する（§4.2）</li>
+<li>DNA では約3〜4倍少ないパラメータで匹敵し、文脈1Mまで改善する。音声 SC09 では FID 0.94（6.1M）と SaShiMi を大きく下回る（§4.3・§4.4）</li>
+<li>速度はスキャン最大20〜40倍、推論スループット4〜5倍。アブレーションでは選択性がパープレキシティを約10.9から8.7へ下げる（§4.5・§4.6）</li>
+<li>限界は、連続・離散トレードオフ、下流 affordance の未検証、7B規模以上のスケーリング未評価である（§5）</li>
+</ul>
+<p>明日（Day 2）は §1・§2 を精読し、注意の2乗コストがなぜ問題なのか、SSM の離散化と LTI が何を意味するのかを、選択機構への伏線として読み解きます。</p>
+<h2 id="_3">理解度チェック</h2>
+<p>Q1. 選択機構の変更として、§3.2 の記述と一致するものはどれですか？
+- (a) $\bm{A}$ を入力の関数にし、$\Delta,\bm{B},\bm{C}$ は固定する
+- (b) $\Delta,\bm{B},\bm{C}$ を入力の関数にし、パラメータに長さ次元 $L$ を持たせて時変にする。代償として畳み込みとの等価性が失われる
+- (c) 注意ヘッドの数を増やして選択性を実現する
+- (d) 畳み込みカーネルを長くして選択性を実現する</p>
+<p>Q2. selective scan の工夫として、§3.3.2 の記述と一致するものはどれですか？
+- (a) 状態 $h$（B,L,D,N）を HBM に実体化して保存する
+- (b) カーネル融合でパラメータを SRAM へ読み込み離散化と再帰を SRAM 内で行い、並列スキャンで並列化し、中間状態は保存せず再計算する
+- (c) 畳み込みモードに戻して FFT で計算する
+- (d) KV キャッシュを圧縮して保存する</p>
+<p>Q3. 言語モデリングの結果として、§4.2 の記述と一致するものはどれですか？
+- (a) Mamba は Transformer++ に匹敵する初めての注意なしモデルで、Table 1 の各サイズで同クラス最良、一般に2倍サイズのベースラインに匹敵する
+- (b) Mamba は小さいサイズでのみ Transformer を上回り、1B を超えると劣る
+- (c) Mamba の推論スループットは Transformer と同程度である
+- (d) Mamba は言語では有効でなく、音声と DNA でのみ有効である</p>
+<h3 id="_4">解答・解説</h3>
+<ul>
+<li>Q1: (b)。§3.2 の通り、$\Delta,\bm{B},\bm{C}$ を入力の関数にし、長さ次元 $L$ を持たせて時不変から時変へ変えます。$\bm{A}$ 自体はパラメータのままですが、離散化を通じて $\overline{\bm{A}}$ は入力依存になります。代償として畳み込み（3）との等価性が失われます。</li>
+<li>Q2: (b)。§3.3.2 の通り、カーネル融合・並列スキャン・再計算の3技法を使います。状態は効率的なメモリ階層（SRAM）内でのみ実体化され、融合層のメモリ要件は FlashAttention を使った最適化済み Transformer と同じになります。</li>
+<li>Q3: (a)。§4.2.1 の通り、約125M〜1.3B で Transformer++ に匹敵する初めての注意なしモデルです。Table 1 では各サイズで同クラス最良で、一般に2倍サイズに匹敵します。推論スループットは4〜5倍です（§4.5）。</li>
+</ul>
+<h2 id="_5">根拠にした章</h2>
+<ul>
+<li><a href="../fulltext/00-abstract.html">Abstract</a> — 内容に基づく推論の弱点、選択機構とハードウェア対応アルゴリズム、5倍スループット、Mamba-3B</li>
+<li><a href="../fulltext/01-introduction.html">§1 Introduction</a> — Transformer 支配と2乗コスト、SSM の長所と離散データでの弱点、3要素の提案、1M 文脈</li>
+<li><a href="../fulltext/02-state-space-models.html">§2 State Space Models</a> — 連続システム（1）、離散化（4）、再帰（2）と畳み込み（3）、LTI、$O(BLDN)$</li>
+<li><a href="../fulltext/03-selective-state-space-models.html">§3 Selective State Space Models</a> — 圧縮としての選択、$\Delta,\bm{B},\bm{C}$ の入力依存化、selective scan、Mamba ブロック、ゲーティングとの接続</li>
+<li><a href="../fulltext/04-empirical-evaluation.html">§4 Empirical Evaluation</a> — 合成タスク、言語 Table 1・Figure 6、DNA、音声、速度、アブレーション</li>
+<li><a href="../fulltext/05-discussion.html">§5 Discussion</a> — 連続・離散トレードオフ、下流 affordance、スケーリングの限界</li>
+<li><a href="../fulltext/06-conclusion.html">§6 Conclusion</a> — 選択機構による線形スケーリングと文脈依存推論、汎用背骨の候補</li>
+<li><a href="../fulltext/07-appendix-a-selection-mechanism.html">Appendix A</a> — 選択機構とゲーティング等の関係</li>
+<li><a href="../fulltext/08-appendix-b-related-work.html">Appendix B</a> — SSM 系譜と長文脈モデルの関連研究</li>
+<li><a href="../fulltext/09-appendix-c-mechanics.html">Appendix C</a> — 選択的 SSM の定理の証明</li>
+<li><a href="../fulltext/10-appendix-d-hardware-aware-algorithm.html">Appendix D</a> — カーネル融合と再計算の詳細</li>
+<li><a href="../fulltext/11-appendix-e-experimental-details.html">Appendix E</a> — 実験詳細と追加結果（Table 3〜7）</li>
+<li><a href="../fulltext/99-references.html">References</a> — 引用文献</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="day1-overview.md">day1-overview.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

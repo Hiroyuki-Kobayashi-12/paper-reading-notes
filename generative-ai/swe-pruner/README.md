@@ -9,7 +9,7 @@
 
 ## 進捗
 
-- Day 1（12-23）全体説明＋全文対訳（19ファイル）＋解説スライド（Marp v3・全42枚） — 完了（days/day1-overview.md、画像: images/day1-overview.png、スライド: slides/swe-pruner-marp.md）
+- Day 1（12-23）全体説明＋全文対訳（19ファイル）＋解説スライド（Marp v3・全42枚） — 完了（days/day1-overview.md、画像: images/day1-overview.svg、スライド: slides/swe-pruner-marp.md）
 - Day 2（12-24）問題設定と背景 — 予定
 - Day 3（12-25）手法の詳細 — 予定（implementation.md 初版）
 - Day 4（12-26）実験の深掘り — 予定
@@ -19,4 +19,4 @@
 
 - 主張は条件つき：トークン削減23〜54%はエージェント課題（SWE-Bench Verified／SWE-QA）での値で、モデル・リポジトリにより幅がある。単一ターン課題の最大14.84倍圧縮は Long Code QA の8倍制約下の実効圧縮率（Abstract、§5）。
 - 実装は Python リポジトリ中心で、多言語対応は今後の課題と著者ら自身が述べている（Limitations）。
-- 図表切り抜き画像（fig1〜7、table1〜10）と説明画像はバイナリのため別途対応。全文対訳には参照のみ埋め込み済み。
+- 図表切り抜き画像（fig1〜7、table1〜10）と説明画像はSVG化して収録済み。全文対訳から相対パスで参照する。

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今朝の速報（2026-12-15） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../index.html">paper-reading-notes 本棚</a> ／ digest</nav>
+<h1>今朝の速報（2026-12-15）</h1>
+<p>2026-12-15.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#2026-12-15">今朝の速報（2026-12-15）</a><ul>
+<li><a href="#abstract">Abstract（英文そのまま）</a></li>
+<li><a href="#abstract_1">Abstract（日本語の直訳）</a></li>
+<li><a href="#3">3行まとめ</a></li>
+<li><a href="#_1">アブストラクトの解説</a><ul>
+<li><a href="#_2">何が問題なのか</a></li>
+<li><a href="#_3">何を提案したのか</a></li>
+<li><a href="#_4">なぜ効くのか</a></li>
+<li><a href="#_5">結果の読み方</a></li>
+<li><a href="#_6">注意点・限界</a></li>
+</ul>
+</li>
+<li><a href="#_7">深掘り候補</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="2026-12-15">今朝の速報（2026-12-15）</h1>
+<ul>
+<li>分野: コンピュータビジョン</li>
+<li>論文: SAMTok-v2: A Flexible-Prompt Object Tokenizer with Dense Grounded Data at Scale</li>
+<li>著者: Haobo Yuan, Yueyi Sun, Yujing Wang, Ceyuan Yang, Haodong Duan, Xin Zhang, Ming Zeng, Cheng Chen, Guangcan Mai, Lu Qi, Yunhai Tong, Tao Zhang, Yikang Zhou, Yuhao Wang, Haochen Wang, Jiacong Wang, Qingyu Shi, Dengxian Gong, Zhengdong Hu, Yuanzheng Wu, Zhuochen Wang, Bingyue Peng, Ming-Hsuan Yang, Xiangtai Li</li>
+<li>arXiv ID: 2612.14240</li>
+<li>投稿日: 2026-12-09</li>
+<li>arXiv: https://arxiv.org/abs/2612.14240</li>
+</ul>
+<h2 id="abstract">Abstract（英文そのまま）</h2>
+<p>Pixel-level abilities let a multimodal large language model (MLLM) perceive and refer to image regions. SAMTok shows that two discrete tokens can represent an object, enabling an unchanged MLLM to learn region understanding and mask generation through next-token prediction. However, its tokenizer requires mask inputs, its training data provide limited dense grounded descriptions, and balancing region understanding with mask generation remains challenging. We present SAMTok-v2 with four significant improvements: (1) A flexible-prompt object tokenizer maps point, box, and mask prompts to a shared two-token representation. (2) DenseWorld-v2 annotates 11.2M SA-1B images with object masks and dense captions linked through phrase-to-object associations. We use these interleaved text and object tokens for mid-training with general VQA replay. (3) Post-training constructs experts for segmentation, region captioning, dense grounded captioning, and VQA. Cold-start SFT on expert-generated responses and multi-teacher on-policy distillation (MOPD) integrate their capabilities, with balanced loss contributions across expert routes. (4) Re-Refer repairs referring expressions for segmentation evaluation, giving the Re-RES benchmark, while a DGC benchmark separately measures caption content and phrase-to-mask grounding. SAMTok-v2 4B achieves 79.5 gIoU on GRES, 65.5 grounded recall on DGC, and 68.6 on REGC. Its average across six VQA benchmarks is 79.1, 0.5 points below its backbone. We also provide various model sizes from 0.8B to 27B.</p>
+<h2 id="abstract_1">Abstract（日本語の直訳）</h2>
+<p>ピクセルレベルの能力により、マルチモーダル大規模言語モデル（MLLM）は画像領域を知覚し、指示できるようになる。SAMTok は、2つの離散トークンで物体を表せることを示し、変更していない MLLM が次トークン予測を通じて領域理解とマスク生成を学べるようにした。しかし、そのトークナイザはマスク入力を必要とし、学習データが提供する密なグラウンディング付き記述は限られており、領域理解とマスク生成のバランスを取ることは依然として難しい。我々は、4つの大きな改善を持つ SAMTok-v2 を提示する。(1) 柔軟なプロンプトを受け付ける物体トークナイザが、点・箱・マスクのプロンプトを共通の2トークン表現へ写像する。(2) DenseWorld-v2 は、11.2M枚の SA-1B 画像に、フレーズと物体の対応付けで結ばれた物体マスクと密なキャプションを注釈する。我々は、これらの交互配置されたテキストと物体トークンを、一般VQAのリプレイを伴う中間学習に使う。(3) 後段学習では、セグメンテーション、領域キャプション生成、密なグラウンディング付きキャプション生成、VQA のための専門家を構築する。専門家が生成した応答による Cold-start SFT と、多教師オンポリシー蒸留（MOPD）がその能力を統合し、専門家の経路間で損失の寄与のバランスを取る。(4) Re-Refer はセグメンテーション評価のための指示表現を修復し、Re-RES ベンチマークを与える。一方、DGC ベンチマークはキャプション内容とフレーズからマスクへのグラウンディングを分けて測る。SAMTok-v2 4B は、GRES で79.5 gIoU、DGC で65.5のグラウンディング再現率、REGC で68.6を達成する。6つのVQAベンチマークの平均は79.1で、バックボーンより0.5点低い。0.8Bから27Bまでのさまざまなモデルサイズも提供する。</p>
+<h2 id="3">3行まとめ</h2>
+<ul>
+<li><strong>何をした</strong>: 点・箱・マスクのどの指示でも物体を共通の2トークンに変換するトークナイザ、11.2M枚分の密グラウンディングデータ DenseWorld-v2、4人の専門家を蒸留で1モデルに統合する後段学習を組み合わせ、MLLMが領域理解とマスク生成を次トークン予測だけで行えるようにした。</li>
+<li><strong>何が新しい</strong>: 入力の自由度（従来はマスク必須）、データの密さ（フレーズとマスクの対応付きキャプション）、能力の統合（専門家ごとの損失均等化つき MOPD）の3点を同時に解いた点。評価側の修復（Re-RES）と分離測定（DGC-Bench）もセットで出している。</li>
+<li><strong>なぜ注目か</strong>: 4Bモデルで DGC のグラウンディング再現率が従来 SAMTok の28.4から65.5へ跳ね上がり、一般VQAはバックボーン比-0.5点に留まる。「物体＝2トークン」というインターフェースが実用域に入ったことを示す一本。</li>
+</ul>
+<h2 id="_1">アブストラクトの解説</h2>
+<p><img alt="説明画像：SAMTok-v2 と2トークンの物体表現" src="images/2026-12-15-samtok-v2.svg" /></p>
+<h3 id="_2">何が問題なのか</h3>
+<p>MLLM（画像と言語を扱う大規模モデル）は「この画像に何が写っているか」は答えられても、「この部分はどこか」「その物体の輪郭はどれか」というピクセルレベルの指示が苦手だ。従来の対処は、MLLMにセグメンテーション専用デコーダを外付けする方法が主流で、モデル構成が複雑になる。</p>
+<p>前作 SAMTok は発想を変え、物体1つを2つの離散トークンで表し、MLLMの語彙にそのトークンを足すだけで、領域理解もマスク生成も通常の次トークン予測として学習できるようにした。ただし3つの弱点が残っていた。</p>
+<ul>
+<li><strong>入力がマスク必須</strong>: ユーザーが点や箱で物体を指しても受け付けられない。実利用の指示はむしろ点・箱が自然である。</li>
+<li><strong>学習データが薄い</strong>: 検出・セグメンテーションの既存ラベルの流用が中心で、「文章中のこのフレーズがこのマスクに対応する」という密な対応付けが不足していた。</li>
+<li><strong>能力が両立しない</strong>: 領域を理解する版とマスクを生成する版が別モデルになり、1つのチェックポイントにまとめると互いを邪魔し合った。</li>
+</ul>
+<h3 id="_3">何を提案したのか</h3>
+<p>SAMTok-v2 は、この3点に正面から答える4点セットである。</p>
+<ol>
+<li><strong>柔軟プロンプト・トークナイザ</strong>: SAM2系のエンコーダを土台に、点・箱・マスク（とその組合せ）を共通のエンコーダと残差ベクトル量子化（RVQ）で、同じ2トークン（各2,048エントリのコードブック2段、計4,096種の物体トークン）へ写像する。学習時にプロンプト種別をランダムに落とす（prompt dropout）ことで、欠けた入力でも同じマスクを復元できるよう鍛える。トークナイザは凍結され、MLLM側の学習では物体コードを事前計算して使う。</li>
+<li><strong>DenseWorld-v2 データ</strong>: SA-1B の11.2M枚に、自動パイプライン（タグ付け→SAM3でセグメンテーション→領域説明→フレーズと物体の対応付け）で密なキャプションを付ける。教師モデル（Gemini 3.1 Pro）の出力約168K件で蒸留した4Bの再キャプション生成器を全画像に回す構成で、キャプションは平均111.3語、グラウンディング付きフレーズは平均12.5個、24.8%が複数物体を指す。フレーズの直後に物体トークン列を差し込む交互配置形式で中間学習し、一般VQAを約8%混ぜて（リプレイ）汎用能力の劣化を防ぐ。</li>
+<li><strong>専門家＋蒸留による統合</strong>: セグメンテーション（RLで「対象なし」の棄却も学習）、領域説明（生成した説明で再び位置特定させる循環報酬）、密グラウンディング説明、一般VQAの4専門家を別々に作り、専門家の応答で初期化する Cold-start SFT の後に、学生自身の生成に対して専門家がトークン単位で教える MOPD（多教師オンポリシー蒸留）で1モデルに統合する。肝は損失の均等化で、短いマスク生成と長い説明文を単純にトークン平均すると長い側が支配するため、専門家経路ごとに正規化して等重みで足す。</li>
+<li><strong>評価の修復と分離</strong>: Re-Refer は指示表現の誤り・曖昧さ（13.5%が該当）を検出して最小限に書き直し、Re-RES ベンチマークを作る。DGC-Bench はキャプション内容の正しさとフレーズ→マスクの対応を分けて測り、参照キャプションに載っていない正しい物体も評価対象に残す。</li>
+</ol>
+<p>モデルは0.8B〜27Bの系列（加えて35B-A3B MoEの中間学習版）で、コード・重み・データ・ベンチマークは公開されている。</p>
+<h3 id="_4">なぜ効くのか</h3>
+<p>効きどころは「インターフェースの統一」にある。点でも箱でもマスクでも、言語で指しても、すべて同じ2トークンに落ちるので、MLLMは入力形式ごとの分岐を持たずに済み、文章の中に物体を埋め込む表現（「赤い車〈物体トークン〉の隣の人〈物体トークン〉」）がそのまま学習信号になる。DenseWorld-v2 の密な対応付けが、この形式で大量に学べる教材を用意した。</p>
+<p>統合の側では、能力同士の干渉を「混ぜて一緒に学習」ではなく「専門家に分けてから蒸留」で回避している。特に MOPD の損失均等化は、応答長の違うタスクを束ねるときの地味だが決定的な工夫で、短い出力のセグメンテーションが長い説明文に埋もれない。</p>
+<h3 id="_5">結果の読み方</h3>
+<ul>
+<li><strong>トークナイザ再構成</strong>: 2トークンのまま、点入力の再構成IoUが従来の5.6から62.6、箱入力が12.3から67.7へ改善し、箱+マスクでは71.8（従来71.2）と同等を保つ。「入力を自由にしても精度を落とさない」という主張の裏付けになっている。</li>
+<li><strong>4Bモデルの主結果</strong>: GRES 79.5 gIoU（従来比+8.2）、REGC 68.6（+6.3）、DGC グラウンディング再現率65.5（従来28.4から倍増）。密な説明生成の伸びが最大で、データの効果が最も出ている。VQA平均79.1はバックボーン（Qwen3.5 4B）比-0.5点で、汎用能力をほぼ保ったままピクセル能力を足せている。</li>
+<li><strong>部品の寄与</strong>: 4Bでは Cold-start SFT だけで GRES の伸び（+5.7）のほぼ全てが移るが、領域説明は変わらず DGC は少し下がる。続く MOPD が REGC を+3.8し、DGC を回復させる。短い離散出力はオフライン蒸留で移り、開いた生成はオンポリシー蒸留が要る、という切り分けが読み取れる。</li>
+<li><strong>スケーリング</strong>: データを増やすと DGC が大きく伸びる（SA-1Bで+11.0、COCOで+7.5）一方、モデルを4Bより大きくしてもグラウンディング再現率の伸びは限定的。0.8Bでは4専門家の統合でVQAが下がり、容量の不足が見える。</li>
+<li><strong>評価修復の効果</strong>: 表現を修復すると、同じマスク条件で全モデルの gIoU が9.8〜13.8点上がる。既存ベンチマークの順位差の一部は注釈ノイズだった、という警告として読める。</li>
+</ul>
+<h3 id="_6">注意点・限界</h3>
+<ul>
+<li><strong>2トークン圧縮の天井</strong>: トークンを2から4に増やすと再構成IoUが+2.2点上がる。細い境界や複雑な形状では、短さと忠実度のトレードオフが残る。点入力の62.6も、箱+マスクの71.8には届かない。</li>
+<li><strong>データは蒸留生成</strong>: 11.2M件のキャプションは教師から蒸留した4Bモデルの出力で、フレーズ幻覚率は2.4%（教師は1.1%）。大規模化に伴う誤りの蓄積は十分には議論されていない。</li>
+<li><strong>自前ベンチマークへの依存</strong>: DGC-Bench の物体プールは自社のデータエンジンで注釈されており、DGC の大躍進は「自分たちの物差し」での測定でもある。Re-RES も修復パイプライン自体の正しさに依存する（人間監査では誤り率71.6%→15.2%まで下がるが、ゼロではない）。</li>
+<li><strong>単一ドメイン</strong>: 土台は SA-1B の自然画像で、文書・医療などのドメインは未検証。RES（通常の指示セグメンテーション）では78.4と、比較手法の一部（81.5など）には届いていない点も、万能ではないことを示す。</li>
+<li><strong>規模の非単調性</strong>: REGC は4Bで68.6、9Bで64.9、27Bで68.3と単調でなく、論文はこの落ち込みを説明していない。</li>
+</ul>
+<p>総じて、ひろゆきの仕事にも響く一本だと思う。「専用ヘッドを足す」前に「表現のインターフェースを統一して既存の学習機構に乗せる」という設計は、骨格行動認識で入力表現をどう揃えるかという判断とも通じる。データエンジンと評価修復まで含めて1本にまとめた構成も、実験の進め方の参考になる。</p>
+<h2 id="_7">深掘り候補</h2>
+<p>気になったら「深掘り候補」と言ってください。5日シリーズへの組み込みはしません。</p>
+<div class="point">このページは生成物です。直すときは <a href="2026-12-15.md">2026-12-15.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

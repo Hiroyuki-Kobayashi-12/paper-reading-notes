@@ -64,11 +64,11 @@ Table 6: Detailed results of model scaling experiments. These correspond to Figu
 
 表5：ImageNet、ImageNet-21k、またはJFT300Mで事前学習した場合の、さまざまなデータセットにおけるVision TransformerのTop1精度（％）。これらの値は本文の図3に対応する。モデルは384の解像度でファインチューニングされる。なお、ImageNetの結果は、表2の結果を達成するために使用した追加手法（Polyak平均と512解像度画像）なしで計算されている。
 
-![Table 5 切り抜き](../images/table5.png)
+![Table 5 切り抜き](../images/table5.svg)
 
 表6：モデルスケーリング実験の詳細な結果。これらは本論文の図5に対応する。いくつかのデータセットにおける転移精度と、事前学習の計算量（exaFLOPs単位）を示す。
 
-![Table 6 切り抜き](../images/table6.png)
+![Table 6 切り抜き](../images/table6.svg)
 
 ## 章まとめ
 

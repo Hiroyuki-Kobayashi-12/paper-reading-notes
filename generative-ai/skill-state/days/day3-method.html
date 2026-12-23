@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SKILL.state — Day 3：手法の詳細 — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ generative-ai / skill-state / days</nav>
+<h1>SKILL.state — Day 3：手法の詳細</h1>
+<p>day3-method.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#skillstate-day-3">SKILL.state — Day 3：手法の詳細</a><ul>
+<li><a href="#1-19">1. 実行サイクルの全体像 — 1ステップは9つの操作</a></li>
+<li><a href="#2-31-1">2. 3.1 実行状態とスキーマ設計 — 「状態」はドメインごとに1回だけ作る</a><ul>
+<li><a href="#21">2.1 状態に入れるのは「未来の実行に必要な情報」だけ</a></li>
+<li><a href="#22-intercode-ctf-5">2.2 具体例：InterCode CTF の5フィールド・スキーマ</a></li>
+<li><a href="#23">2.3 なぜスキーマを固定するのか</a></li>
+</ul>
+</li>
+<li><a href="#3-32">3. 3.2 推論と状態遷移 — 推論は「使い捨ての計算」、残るのは状態だけ</a><ul>
+<li><a href="#31-llm-13">3.1 LLM が1ステップで出す3つの出力</a></li>
+<li><a href="#32-null">3.2 状態更新の数式 — null 削除セマンティクス付きのマージ</a></li>
+<li><a href="#33">3.3 検証とロールバック・リトライ — 壊れたパッチは状態を汚さない</a></li>
+</ul>
+</li>
+<li><a href="#4-33-o1-ot">4. 3.3 計算量解析 — O(1) のプロンプトと O(T) の累積トークン</a><ul>
+<li><a href="#41-ot2">4.1 会話型ランタイムはなぜ O(T²) になるのか</a></li>
+<li><a href="#42-skillstate-o1-ot">4.2 SKILL.state はなぜ O(1) / O(T) なのか</a></li>
+<li><a href="#43">4.3 この解析の前提 — 状態が「十分統計量」であること</a></li>
+</ul>
+</li>
+<li><a href="#5-1-item_12-b3">5. 具体例で追う1ステップ — 倉庫の「item_12 を出荷せよ」（付録 B.3）</a></li>
+<li><a href="#6-a4-skillstate">6. プロンプトの実物 — 付録 A.4 の SKILL.state ランタイム用テンプレート</a><ul>
+<li><a href="#langgraph-a3">参考：LangGraph 風ランタイム（A.3）との違い</a></li>
+</ul>
+</li>
+<li><a href="#7-3">7. 今日のまとめ — 手法の設計判断を3つに整理する</a></li>
+<li><a href="#_1">理解度チェック</a><ul>
+<li><a href="#_2">問題</a></li>
+<li><a href="#_3">解答と解説</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="skillstate-day-3">SKILL.state — Day 3：手法の詳細</h1>
+<p><strong>論文：</strong> SKILL.state: Scalable Long-Horizon Agent Skills（Badhe et al., arXiv:2608.26263v2）
+<strong>日付：</strong> 2026-12-05（3日目／全5日）
+<strong>今日の範囲：</strong> 第3節「SKILL.state」（3.1〜3.3）、Algorithm 1、付録 A.4（SKILL.state のプロンプト実物）、付録 B.3（倉庫環境の具体的な実行例）</p>
+<p><img alt="説明画像" src="../images/day3-method.svg" /></p>
+<blockquote>
+<p>前回まで：Day 1 で「会話履歴をため込む実行モデルが長期的には破綻する」という問題提起と、Day 2 で「なぜ履歴の蓄積が遅延・文脈汚染・誤った状態復元を招くのか」という問題設定を確認した。今日はいよいよ、その解決策である SKILL.state ランタイムの中身を、数式とアルゴリズムと具体例で読み解く。</p>
+</blockquote>
+<hr />
+<h2 id="1-19">1. 実行サイクルの全体像 — 1ステップは9つの操作</h2>
+<p>SKILL.state の実行は、ステップ t ごとに次の9ステップ（Algorithm 1）を繰り返すだけの、驚くほど単純なループである。</p>
+<ol>
+<li>手順仕様 P と初期状態 Σ₀ を受け取る</li>
+<li>t = 0, …, T について繰り返す</li>
+<li>最新の観測 O_t を受け取る</li>
+<li>プロンプト (P, Σ_t, O_t) を構築する</li>
+<li>LLM に (R_t, ΔΣ_t, a_t) を生成させる</li>
+<li>ΔΣ_t を検証する</li>
+<li>Σ_{t+1} ← Σ_t ⊕ ΔΣ_t</li>
+<li>a_t を実行する</li>
+<li>ループへ戻る</li>
+</ol>
+<p>ポイントは、ステップ4のプロンプトに含まれるのが <strong>(P, Σ_t, O_t) の3つだけ</strong> ということだ。過去の観測も、過去の行動も、過去の推論も、一切入らない。これが式 (2) である。</p>
+<p>$$A_t = (P, \Sigma_t, O_t) \tag{2}$$</p>
+<ul>
+<li><strong>P（procedural specification）</strong>：不変の手順仕様。「何をするか」の定義書。実行中は変わらない。</li>
+<li><strong>Σ_t（structured execution state）</strong>：ステップ t 時点の構造化された実行状態。「いま世界がどうなっているか」の正本。</li>
+<li><strong>O_t（latest observation）</strong>：環境から届いた最新の観測だけ。「いま起きたこと」。</li>
+</ul>
+<p>この3つ組だけが LLM に渡される。ここが従来の会話型ランタイムとの決定的な違いである。会話型ではプロンプトが「仕様＋これまでの全履歴＋最新観測」だったのに対し、SKILL.state では履歴の部分が、<strong>検証済みの構造化状態 Σ_t 1つに置き換わっている</strong>。</p>
+<hr />
+<h2 id="2-31-1">2. 3.1 実行状態とスキーマ設計 — 「状態」はドメインごとに1回だけ作る</h2>
+<h3 id="21">2.1 状態に入れるのは「未来の実行に必要な情報」だけ</h3>
+<p>SKILL.state では実行状態を第一級のランタイム抽象化として扱う。状態に含まれるのは、<strong>未来の実行に必要な情報だけ</strong>。過去の経緯を物語として残すのではなく、「次に何をすべきかを決めるのに必要な事実」だけを、構造化されたスキーマに沿って保持する。</p>
+<p>ここで重要な設計判断が、<strong>スキーマはタスクごとではなくドメインごとに一度だけ作る</strong>という点だ。論文の具体例がこれをよく示している。</p>
+<h3 id="22-intercode-ctf-5">2.2 具体例：InterCode CTF の5フィールド・スキーマ</h3>
+<p>InterCode CTF は100の異なる Linux CTF 課題からなるベンチマークだが、SKILL.state は100課題すべてに<strong>同じ静的な5フィールドのスキーマ</strong>を使い回す。</p>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>discovered_flags</code></td>
+<td>これまでに発見したフラグ</td>
+</tr>
+<tr>
+<td><code>tested_hypotheses</code></td>
+<td>試し済みの仮説（＝繰り返しを防ぐ記録）</td>
+</tr>
+<tr>
+<td><code>active_files</code></td>
+<td>作業中のファイル</td>
+</tr>
+<tr>
+<td><code>working_dir</code></td>
+<td>現在の作業ディレクトリ</td>
+</tr>
+<tr>
+<td><code>cmd_summary</code></td>
+<td>これまでのコマンドの要約</td>
+</tr>
+</tbody>
+</table>
+<p>100課題が違っても、CTF というドメインで「次の一手を決めるのに必要な情報」はこの5項目に集約できる、という設計だ。スキーマをタスクごとに作り直す必要がないから、導入コストはドメインあたり1回で済む。</p>
+<p>なお倉庫管理環境（SkillExecBench 環境1）では、状態は500の独立した棚（shelf_0〜shelf_499）の在庫マッピングで、各棚はアイテムID文字列1つか null（空）を保持する。こちらも「棚ごとの中身」という構造がドメインとして固定されている。</p>
+<h3 id="23">2.3 なぜスキーマを固定するのか</h3>
+<p>スキーマが固定されているからこそ、次に説明する「検証」が決定的（deterministic）にできる。LLM が自由形式の文章で状態を書き換えるのではなく、<strong>決められたキーに対する差分（パッチ）</strong>を出すだけの設計になっているため、ランタイム側が「このキーはスキーマに存在するか」「型は合っているか」を機械的に判定できる。スキーマの所有権はモデルではなくランタイム側にある、というのが SKILL.state の設計思想である。</p>
+<hr />
+<h2 id="3-32">3. 3.2 推論と状態遷移 — 推論は「使い捨ての計算」、残るのは状態だけ</h2>
+<h3 id="31-llm-13">3.1 LLM が1ステップで出す3つの出力</h3>
+<p>現在の実行コンテキスト (P, Σ_t, O_t) を受け取った LLM は、次の3つ組を生成する（式 (3)）。</p>
+<p>$$(R_t, \Delta\Sigma_t, a_t) \tag{3}$$</p>
+<ul>
+<li><strong>R_t</strong>：マルチステップの Chain-of-Thought 推論トレース。「どう考えたか」の過程。</li>
+<li><strong>ΔΣ_t</strong>：構造化された状態更新。JSON 辞書形式の「キーの変更と削除」の差分。</li>
+<li><strong>a_t</strong>：実行するアクション。</li>
+</ul>
+<p>ここで最も重要なのが、<strong>R_t の扱い</strong>である。ステップ内のマルチステップ推論は、生成中は完全に保たれる。複雑な演繹的計画には推論が必要だからだ。しかし、状態遷移が検証されて適用されたら、<strong>推論トレース R_t は永久に破棄され、二度と後続のプロンプトに現れない</strong>。</p>
+<p>つまり推論は「状態遷移と次の行動を作るための一時的な計算」であって、成果物ではない。成果物は ΔΣ_t と a_t だけだ。著者らはこれを「一過性の推論を永続的な構造化状態へ投影する（projects transient reasoning into persistent structured state）」と表現している。未来の実行に必要な情報だけが、状態という形で生き残る。</p>
+<h3 id="32-null">3.2 状態更新の数式 — null 削除セマンティクス付きのマージ</h3>
+<p>状態の更新は次の式 (4) で定義される。</p>
+<p>$$\Sigma_{t+1} = \Sigma_t \oplus \Delta\Sigma_t \tag{4}$$</p>
+<p>⊕ はランタイムの辞書マージ演算子で、<strong>null 削除セマンティクス（null-deletion semantics）</strong>を持つ。具体的には、ΔΣ_t の中で値が null に設定されたキーは、Σ_t から削除される。つまり LLM は「このキーを null にする」というパッチを出すことで、状態から情報を消すことができる。</p>
+<p>この仕組みが重要なのは、状態が「増えるだけの記録」ではなく、<strong>現在を映す生きた表現</strong>であるためだ。たとえば倉庫でアイテムを出荷したら、その棚は空になる。棚のキーを null にすることで、「その棚に何かがある」という古い事実が状態から消え、次ステップの判断を汚染しなくなる。会話型ランタイムでは「出荷した」という過去の発言が履歴に残り続け、モデルが古い事実と新しい事実を区別しなければならなかったのと対照的だ。</p>
+<h3 id="33">3.3 検証とロールバック・リトライ — 壊れたパッチは状態を汚さない</h3>
+<p>LLM が提案する ΔΣ_t は、適用前にランタイムによって<strong>決定的に検証</strong>される（Algorithm 1 のステップ6）。スキーマの所有権と検証はモデルではなく決定的ランタイム側にあるため、形式の壊れた出力が永続的な状態 Σ_t を汚染することはない。<strong>不正なパッチはロールバック・リトライのサイクルを引き起こす</strong>（第7節「限界」より）。つまり、LLM がおかしな JSON を出しても、状態は壊れず、やり直しになる。</p>
+<p>この「検証はランタイム、提案はモデル」という責任分離が、SKILL.state を単なるプロンプトの工夫ではなく「ランタイムアーキテクチャ」にしている。</p>
+<hr />
+<h2 id="4-33-o1-ot">4. 3.3 計算量解析 — O(1) のプロンプトと O(T) の累積トークン</h2>
+<h3 id="41-ot2">4.1 会話型ランタイムはなぜ O(T²) になるのか</h3>
+<p>実行ホライズン（ステップ数）を T とする。会話型ランタイムでは、ステップ t のプロンプト長 |C_t| は蓄積された対話履歴に比例して伸びる。</p>
+<p>$$|C_t| = \mathcal{O}(t)$$</p>
+<p>t ステップ目には t ステップ分の履歴が入るからだ。したがって T ステップ全体の累積トークン数は、各ステップのプロンプト長の合計、すなわち 1 + 2 + … + T のオーダーになる（式 (5)）。</p>
+<p>$$\sum_{t=1}^{T} |C_t| = \mathcal{O}(T^2) \tag{5}$$</p>
+<p>これは等差数列の和で、T² に比例して増える。ステップ数が2倍になれば、累積トークンは約4倍になる。これが長期間実行の根本的なコスト問題である。</p>
+<h3 id="42-skillstate-o1-ot">4.2 SKILL.state はなぜ O(1) / O(T) なのか</h3>
+<p>SKILL.state では、ステップ t のプロンプトは (P, Σ_t, O_t) だけからなる（式 (6)）。</p>
+<p>$$|P_t| = \mathcal{O}(|P| + |\Sigma| + |O|) \tag{6}$$</p>
+<p>ここで |P| は不変の仕様のサイズ、|Σ| は状態のサイズ、|O| は1回分の観測のサイズである。いずれも<strong>実行済みステップ数 t には依存しない</strong>。状態のサイズ |Σ| はスキーマが固定されているため、実行が進んでも基本的に有界である。したがって各ステップのプロンプト長は t によらず有界、すなわち <strong>O(1)</strong> である。</p>
+<p>累積トークン数は、各ステップ O(1) のプロンプトを T 回分合計するだけなので（式 (7)）、</p>
+<p>$$\sum_{t=1}^{T} |P_t| = \mathcal{O}(T) \tag{7}$$</p>
+<p><strong>累積で O(T)、つまりステップ数に対して線形</strong>にしか増えない。T が2倍になっても累積トークンは約2倍で済む。O(T²) と O(T) の差は、T が大きくなるほど劇的に広がる。これが Day 1 で紹介された「bounded O(1) prompt footprint / O(T) cumulative token complexity」という主張の数学的な中身である。</p>
+<h3 id="43">4.3 この解析の前提 — 状態が「十分統計量」であること</h3>
+<p>この計算量の議論が成り立つのは、Σ_t が未来の実行にとっての<strong>十分統計量（sufficient statistic）</strong>になっている、という前提の上である。過去のうち未来に関係するものが、すべて状態に投影されているからこそ、履歴を捨てても実行が損なわれない。逆に言えば、この前提が崩れる場面（スキーマが事前に決められない場合や、観測時の関連性に気づかず状態に入れ損ねた場合）こそが SKILL.state の限界であり、最終日（Day 5）で扱う第7節のテーマである。</p>
+<hr />
+<h2 id="5-1-item_12-b3">5. 具体例で追う1ステップ — 倉庫の「item_12 を出荷せよ」（付録 B.3）</h2>
+<p>付録 B.3 には、倉庫環境での SKILL.state の1ターンの実行例がそのまま載っている。抽象的な数式を、具体的な入出力に落とし込むとこうなる。</p>
+<p><strong>ステップ1：観測を受け取る（環境 → LLM）</strong></p>
+<blockquote>
+<p>Latest Observation: Customer ordered item_12.</p>
+</blockquote>
+<p>顧客が item_12 を注文した、という観測だけが届く。</p>
+<p><strong>ステップ2：LLM の内部処理</strong></p>
+<blockquote>
+<p>Reasoning: The customer ordered item_12. I need to ship it. I will check my Skill Execution State to locate it. Looking at the state schema, item_12 is located on shelf_42. I must generate a Ship action and update my state to remove it from shelf_42.</p>
+</blockquote>
+<p>推論の中で、LLM は状態を参照して「item_12 は shelf_42 にある」と確認している。この推論はこのステップ限りのもので、終われば破棄される。</p>
+<p><strong>ステップ3：状態更新とアクションの生成（LLM → ランタイム）</strong></p>
+<pre><code class="language-json">{
+  &quot;state_patch&quot;: {
+    &quot;inventory&quot;: {
+      &quot;shelf_42&quot;: null
+    }
+  },
+  &quot;action&quot;: &quot;Ship item_12 shelf_42&quot;
+}
+</code></pre>
+<p>ここが式 (3) の (R_t, ΔΣ_t, a_t) のうち、ΔΣ_t と a_t にあたる部分だ。<code>"shelf_42": null</code> が null 削除セマンティクスで、「shelf_42 から item_12 がなくなった」ことを状態に反映させる。推論 R_t はここには含まれない。</p>
+<p><strong>ステップ4：次の観測（環境 → LLM）</strong></p>
+<blockquote>
+<p>Latest Observation: Success: Shipped item_12 from shelf_42.</p>
+</blockquote>
+<p>出荷が成功したという観測が返ってくる。次のステップでは、この観測と、更新された状態（shelf_42 が空であることを反映したもの）と、仕様 P だけが LLM に渡される。「顧客が注文した」「推論した」という経緯は、もうどこにも残っていない。</p>
+<hr />
+<h2 id="6-a4-skillstate">6. プロンプトの実物 — 付録 A.4 の SKILL.state ランタイム用テンプレート</h2>
+<p>付録 A には、評価で使われた4つのランタイムのプロンプトが原文のまま載っている。SKILL.state 用（A.4）は次の通り。</p>
+<pre><code>Instructions: {skill.instructions}
+Skill Execution State: ```json
+{json.dumps(state, separators=(',', ':'))}
+Latest Observation: {observation}
+Provide your response with:
+1. Step-by-step reasoning (will be discarded after execution)
+2. A JSON block fenced with ```json ... ``` containing both your State Patch and your Action.
+   The JSON block MUST have exactly these two keys:
+   { &quot;state_patch&quot;: { &lt;dict: your state updates, set keys to null to delete&gt; },
+     &quot;action&quot;: &quot;&lt;string: the exact command you want to execute&gt;&quot; }
+</code></pre>
+<p>注目すべき点を3つ挙げる。</p>
+<ol>
+<li><strong>「Step-by-step reasoning (will be discarded after execution)」</strong> — 推論は破棄されることが、プロンプトの中で LLM 自身に明示されている。</li>
+<li><strong>JSON ブロックはちょうど2つのキーだけ</strong> — <code>state_patch</code> と <code>action</code>。余計なキーは許されない設計で、出力形式が厳密に決まっている。</li>
+<li><strong>「set keys to null to delete」</strong> — null 削除セマンティクスもプロンプト内で指示されており、LLM は削除の方法をここで知る。</li>
+</ol>
+<p>なお <code>{skill.instructions}</code> にはタスク固有のシステムプロンプト（エージェントのペルソナ、使えるアクション、環境ルール）が動的に注入される。4つのランタイムすべてに同じベース指示が与えられるため、評価で比較されているのは純粋に「文脈管理の方法」だけである（付録 A の注記）。この統制の取り方が、実験結果の信頼性を支えている。</p>
+<h3 id="langgraph-a3">参考：LangGraph 風ランタイム（A.3）との違い</h3>
+<p>比較対象の Stateful（LangGraph 風）ランタイムのプロンプトは、状態ブロックに加えて<strong>会話履歴の全文</strong>も含む。</p>
+<pre><code>Current State: {json.dumps(state, indent=2)}
+History: Observation: {history[0].observation} / Response: {history[0].response} / [... Appends all previous observations and actions ...]
+Latest Observation: {observation}
+</code></pre>
+<p>つまり LangGraph 風も「構造化された状態」を持つが、それを<strong>履歴の補助として追加しているだけ</strong>で、推論の基盤は依然として会話履歴である。SKILL.state は状態を「履歴の代わり」にし、履歴そのものを捨て去る点で一線を画す。第2.2節でも「LangGraph は補助的な構造化状態でワークフローを編成するが、会話トランスクリプトを主要な推論基盤として使い続けている」と指摘されている。</p>
+<hr />
+<h2 id="7-3">7. 今日のまとめ — 手法の設計判断を3つに整理する</h2>
+<ol>
+<li><strong>何を渡すか：(P, Σ_t, O_t) のみ。</strong> 過去の観測・行動・推論は渡さない。状態 Σ_t が過去の要約の代わりを務める。</li>
+<li><strong>何を残すか：検証済みの状態差分 ΔΣ_t だけ。</strong> 推論 R_t はステップ内で使い、検証後に破棄する。削除は null による明示的なパッチで行う。</li>
+<li><strong>誰が責任を持つか：提案はモデル、検証と所有はランタイム。</strong> スキーマはドメインごとに固定し、壊れたパッチはロールバック・リトライで状態を守る。</li>
+</ol>
+<p>この3つの判断が組み合わさって、プロンプト長 O(1)・累積トークン O(T) という計算量の保証が生まれる。明日（Day 4）は、この設計が実際にどれだけの精度とトークン削減をもたらしたのか、第5節の実験を表の数値とともに深掘りする。</p>
+<hr />
+<h2 id="_1">理解度チェック</h2>
+<h3 id="_2">問題</h3>
+<p><strong>問1.</strong> SKILL.state で、状態 Σ_t からあるキーを削除したいとき、状態パッチ ΔΣ_t ではそのキーの値をどう設定するか。
+- A. 空文字列 "" にする
+- B. null にする
+- C. 0 にする
+- D. キーをパッチに含めない</p>
+<p><strong>問2.</strong> InterCode CTF の100の課題インスタンスに対して、SKILL.state が使い回すスキーマのフィールド数はいくつか。
+- A. 3フィールド
+- B. 5フィールド
+- C. 10フィールド
+- D. 課題ごとに異なる</p>
+<p><strong>問3.</strong> SKILL.state の累積トークン計算量と、会話型ランタイムの累積トークン計算量の組み合わせとして正しいものはどれか。
+- A. SKILL.state: O(T²)、会話型: O(T)
+- B. SKILL.state: O(T)、会話型: O(T²)
+- C. どちらも O(T)
+- D. どちらも O(T²)</p>
+<hr />
+<h3 id="_3">解答と解説</h3>
+<p><strong>問1：B（null にする）</strong>
+式 (4) のマージ演算子 ⊕ は null 削除セマンティクスを持つ。ΔΣ_t でキーの値を null に設定すると、そのキーは Σ_t から削除される。倉庫の例では <code>"shelf_42": null</code> というパッチで、shelf_42 から item_12 がなくなったことが反映された。キーをパッチに含めなければ、そのキーは変更されず残り続ける。</p>
+<p><strong>問2：B（5フィールド）</strong>
+第3.1節の記述の通り、100の多様な CTF 課題インスタンス全体で、単一の静的な5フィールド・スキーマ（discovered_flags, tested_hypotheses, active_files, working_dir, cmd_summary）が再利用される。スキーマはタスクごとではなくドメインごとに一度だけ作られる。</p>
+<p><strong>問3：B（SKILL.state: O(T)、会話型: O(T²)）</strong>
+第3.3節の式 (5)〜(7)より。会話型はステップ t のプロンプト長が O(t) なので、T ステップの累積は O(T²)。SKILL.state は各ステップのプロンプトが (P, Σ_t, O_t) のみで t に依存せず O(1) なので、累積は O(T) となる。</p>
+<div class="point">このページは生成物です。直すときは <a href="day3-method.md">day3-method.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

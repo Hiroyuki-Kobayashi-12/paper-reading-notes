@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今朝の速報（2026-12-21） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../index.html">paper-reading-notes 本棚</a> ／ digest</nav>
+<h1>今朝の速報（2026-12-21）</h1>
+<p>2026-12-21.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#2026-12-21">今朝の速報（2026-12-21）</a><ul>
+<li><a href="#abstract">Abstract（英文そのまま）</a></li>
+<li><a href="#abstract_1">Abstract（日本語の直訳）</a></li>
+<li><a href="#3">3行まとめ</a></li>
+<li><a href="#_1">アブストラクトの解説</a><ul>
+<li><a href="#_2">何が問題なのか</a></li>
+<li><a href="#_3">何を提案したのか</a></li>
+<li><a href="#_4">なぜ効くのか</a></li>
+<li><a href="#_5">結果の読み方</a></li>
+<li><a href="#_6">注意点・限界</a></li>
+</ul>
+</li>
+<li><a href="#_7">深掘り候補</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="2026-12-21">今朝の速報（2026-12-21）</h1>
+<ul>
+<li>分野: コンピュータビジョン</li>
+<li>論文: Cameras Inside My Heads: In-Head Ray Encoding for Video Diffusion Transformers</li>
+<li>著者: Samuel Rota Bulò, Lorenzo Bertoni, Denis Rozumny, Duncan Zauss, Peter Kontschieder</li>
+<li>arXiv ID: 2612.26568</li>
+<li>投稿日: 2026-12-16</li>
+<li>arXiv: https://arxiv.org/abs/2612.26568</li>
+</ul>
+<h2 id="abstract">Abstract（英文そのまま）</h2>
+<p>Camera control is commonly added to a pretrained video diffusion transformer by fine-tuning it to follow a prescribed camera trajectory. Existing fine-tuning methods add relative camera encodings through a separate attention branch, which must learn its own attention from scratch, or absolute rays to the pretrained queries and keys, which ties attention to an arbitrary world frame. Pretrained heads, however, already attend along cross-frame correspondences, so we let them carry the camera. InHeRE (In-Head Ray Encoding) gives a few of these heads extra value channels expressed in per-token ray cameras, so that their attention delivers the relative camera transform of every match. The camera never enters the attention logits, the model is unchanged at initialization, and its output is invariant to the world frame. Across experiments on text-to-video, image-to-video and multi-image-to-video generation with three video backbones, InHeRE consistently follows the requested camera trajectories more closely than state-of-the-art camera encodings and adapts faster, without degrading video quality.</p>
+<h2 id="abstract_1">Abstract（日本語の直訳）</h2>
+<p>カメラ制御は通常、指定されたカメラ軌跡に従うよう事前学習済みの動画 diffusion transformer を fine-tuning することで追加される。既存の fine-tuning 手法は、相対カメラ符号化を別個の attention ブランチ経由で加える（そのブランチは自分の attention をゼロから学ばなければならない）か、絶対レイを事前学習済みの query と key に加える（これは attention を任意の世界座標系に縛る）。しかし事前学習済みのヘッドは、すでにフレーム間の対応付けに沿って attention している。そこで我々は、それらにカメラを運ばせる。InHeRE（In-Head Ray Encoding）は、これらのヘッドのうち少数に、トークンごとのレイカメラで表された追加の value チャネルを与える。これにより、その attention があらゆる対応の相対カメラ変換を届ける。カメラは attention logits に決して入らず、モデルは初期化時点で不変であり、その出力は世界座標系に対して不変である。3つの動画バックボーンを用いた text-to-video、image-to-video、multi-image-to-video 生成の実験を通して、InHeRE は最先端のカメラ符号化よりも一貫して要求されたカメラ軌跡に近く従い、より速く適応し、動画品質を劣化させない。</p>
+<h2 id="3">3行まとめ</h2>
+<ul>
+<li><strong>何をした</strong>: 事前学習済み動画 diffusion transformer にカメラ制御を足すとき、カメラ情報を新しい並列ブランチではなく、既存ヘッドの value チャネルにだけ載せる InHeRE を提案した。</li>
+<li><strong>何が新しい</strong>: query/key・logits を一切変えず、各トークンが自分のレイカメラ座標で書いた値を、対応先トークンのカメラ座標で読み戻すことで、既存の対応付け attention が相対カメラ変換そのものを運ぶ形にしたこと。</li>
+<li><strong>なぜ注目か</strong>: image-to-video / text-to-video / multi-image-to-video の3タスク・3バックボーンすべてで、従来の最先端符号化より軌跡追従が良く、適応も速く、画質は落とさなかった点。</li>
+</ul>
+<h2 id="_1">アブストラクトの解説</h2>
+<p><img alt="説明画像：InHeRE カメラはヘッドの中に" src="images/2026-12-21-inhere.svg" /></p>
+<h3 id="_2">何が問題なのか</h3>
+<p>動画生成モデルに「カメラをこう動かして」と指示できるようにするのがカメラ制御である。事前学習済みモデルを fine-tuning して後付けするのが普通だが、カメラ情報を<strong>どこに入れるか</strong>で、事前学習で得た能力をどれだけ再利用できるかが決まる。</p>
+<p>従来の入れ方は大きく2つある。1つ目は並列ブランチで、相対カメラ符号化を持つ小さな attention アダプタを横に付ける（UCPE など）。問題は、そのブランチが「どのトークンを見るか」という attention 自体をゼロから学ばなければならないことだ。2つ目は、絶対的な Plücker レイを既存の query/key に足す方法（SCoPE など）で、こちらは世界座標系の原点をどう選ぶか（通常は最初のカメラ）に表現が縛られる。同じ相対運動でも原点の選び方で符号化が変わり、モデルはその等価性をデータから学ばなければならない。</p>
+<p>著者の出発点は観察である。カメラに整合した動画を作るには、各トークンを「他のフレームで同じ表面が見えているトークン」と結び付ける必要があり、事前学習済みモデルの attention はすでにその対応付けに集中している。ならば、新しい attention を学ばせるのではなく、<strong>既存の対応付けにカメラ幾何を相乗りさせればよい</strong>。</p>
+<h3 id="_3">何を提案したのか</h3>
+<p>InHeRE は、各 self-attention 層のヘッドのうち少数（実験では全ヘッドの1/4）に、追加の value チャネル（ヘッド次元の半分）を与える。仕組みは座標変換の往復である。</p>
+<p>各トークン b は、追加チャネルの値を「自分のカメラ座標」で書く。attention で集めるとき、その値は対応先である query トークン a のカメラ座標へ変換されて読み戻される。数式では o_a = Σ_b A_ab D_ab v_b で、D_ab が2つのトークンのカメラ間の相対変換である。実装上は attention の前に D_b⁻¹、後に D_a を掛けるので、相対変換を明示的に作る必要はない。</p>
+<p>ここで重要な設計判断が3つある。</p>
+<p><strong>1. カメラは value にだけ入る。</strong> query/key と attention logits は一切変えない。つまり「どこを見るか」は事前学習済みモデルのまま、「見た先から何を受け取るか」にだけカメラ幾何が加わる。カメラ用 query/key を足す ablation では最終精度は一貫して改善せず、logits 中のカメラ成分は内容成分の 3×10⁻⁴ 程度しかなかったため、value のみという割り切りが裏付けられている。</p>
+<p><strong>2. 初期化時は元のモデルと完全一致する。</strong> 出力射影をゼロ初期化するので、学習開始時点では追加経路の寄与はゼロで、ネットワークは事前学習済みモデルそのものである。事前学習済みチャネルも位置符号化も一切上書きしない（低周波の rotary バンドを流用する ReRoPE との違い）。</p>
+<p><strong>3. 世界座標系に不変である。</strong> 全カメラを剛体変換で動かしても相対変換 D_ab は変わらないため、層ごとに帰納的に、ネットワーク出力全体が世界座標の選び方に依存しないことが示される。絶対レイ方式が抱えていた任意性が、学習で覚えるものではなく構造として消える。</p>
+<p>カメラの表し方としては、トークンごとに1つの仮想レイカメラ（そのトークンのレイ方向を光軸とするカメラ）を置く。内部パラメータはレイ方向を通してだけ入るので、相対変換は剛体変換のまま保たれる。動画 autoencoder が複数フレームを1つの latent に圧縮する事情に合わせ、元フレームごとにレイカメラを置く per-frame 変種も用意されている。</p>
+<h3 id="_4">なぜ効くのか</h3>
+<p>直感は「対応付けはすでに解けているので、幾何はその配線に流せばよい」ことにある。並列ブランチは、幾何を届ける前に「どのトークンが対応するか」を再学習しなければならず、fine-tuning の範囲ではその attention はほぼ一様なままにとどまることが実験で示されている。つまり並列ブランチが届けるカメラ情報はフレーム全体にぼやけて広がる。一方 InHeRE では、最初の一歩から、カメラ値が真の対応先から届く。</p>
+<p>もう1つの軸は、壊さないことである。初期化時に元モデルと一致し、logits に触れないので、事前学習で得た生成能力を保ったまま、カメラ条件だけを足せる。適応が速いのも同じ理由で、学ぶべきものが「対応付け＋幾何」から「幾何の読み方」だけに減っている。</p>
+<h3 id="_5">結果の読み方</h3>
+<p>評価は、生成動画から推定したカメラ軌跡と要求軌跡の一致を、相対姿勢 AUC（@5°・@30°）とカメラ位置 AUC（経路長の5%・10%）で測る。実動画そのものに同じ推定をかけた値が上限の目安として併記されている。</p>
+<ul>
+<li><strong>image-to-video（5B バックボーン、RealEstate10K 500クリップ）</strong>: InHeRE の Pose AUC@5 は 38.2 で、UCPE の 28.7 を約3分の1上回り、SCoPE の 12.7 の約3倍。PanShot でも 23.4 対 UCPE 17.5。画質（FVD・FID・CLIP-T）は統計的に同等。SCoPE の公開14Bモデル（約3倍大きく、学習データも多い）よりも精度が高い。ただし実動画の上限は 71.0 なので、絶対水準としてはまだ余地が大きい。</li>
+<li><strong>text-to-video（1.3B、凍結／fine-tuning 両条件）</strong>: カメラ用パラメータが UCPE の半分（17.7M 対 35.5M）で、両テストセット・両条件で UCPE を上回る。per-frame 変種は、latent 内でカメラが速く動く PanShot でさらに伸びる（凍結条件で AUC@5 が 15.5 → 19.0）。</li>
+<li><strong>multi-image-to-video（Cosmos3-Nano、DL3DV 134シーン）</strong>: 姿勢付き画像を条件にする設定で、4タスクすべての全指標で最良。image-to-video と軌跡外画像の条件では AUC@5 が UCPE より約15%高く、SCoPE の約1.8倍。適応速度も速く、学習全体の60%（5k iteration 中 3k）で UCPE の最終精度に並び、1k 時点では全ベースラインの2倍超だった。</li>
+<li><strong>配置だけを変えた ablation が核心</strong>: 同じレイカメラを並列ブランチから既存ヘッドの value へ移すだけで、RealEstate10K で AUC@5 が3分の1超、PanShot で4分の1超改善し、カメラ用パラメータは半分になる。「何を符号化するか」ではなく「どこに入れるか」が効いたことを直接示す比較である。</li>
+<li><strong>attention の中身の分析</strong>: InHeRE のカメラヘッドは、真の対応先（optical flow の対応位置の 3×3 トークン）に最大48%の attention を集中させる（偶然なら2.3%）。UCPE のブランチは全層で偶然水準のまま。カメラを1層だけ外すと、対応付けが最も良い第14層だけで損失増加の71%を占める。仕組みの主張と内部の振る舞いが一致している。</li>
+</ul>
+<p>コストは、推論時間で +2〜6%（H100、最適化実装）、学習ステップで UCPE 比 +3% 程度と小さい。</p>
+<h3 id="_6">注意点・限界</h3>
+<ul>
+<li><strong>fine-tuning 専用</strong>: 事前学習済み attention の再利用が前提なので、ゼロから学習するモデルにはそのまま使えない。著者も限界として明記している。</li>
+<li><strong>実装要件</strong>: ヘッド次元が d + d_c に広がるため、明示的な softmax スケールを指定できるカーネル（FlashAttention-2、PyTorch）が必要になる。スケールを既定値のままにすると attention 自体が変わってしまう点は実装上の落とし穴である。</li>
+<li><strong>カメラモデルが既知であることが前提</strong>: UCPE と同様、内部パラメータを含むカメラモデルが分かっている必要がある。</li>
+<li><strong>per-frame 変種の効き方は条件依存</strong>: latent 内でカメラが動く設定（text-to-video の PanShot、Cosmos3-Nano）では効くが、image-to-video では AUC@5 が下がった。万能な改善ではない。</li>
+<li><strong>評価は姿勢推定経由</strong>: 指標は生成動画から推定した軌跡との一致であり、推定器自体の上限（実動画でも AUC@5 は 71.0 や 49.4）が天井になる。数値はその前提で読む必要がある。</li>
+<li><strong>査読前のプレプリント</strong>: 2026-12-16 投稿の arXiv v1。Meta Reality Labs の著者陣によるもので、数値や主張は今後変わり得る。</li>
+</ul>
+<p>総じて、「符号化の表現を工夫する」競争から一歩引いて、「事前学習済みモデルがすでに持っている配線（対応付け attention）に、幾何をどう流すか」を問うた一本である。ひろゆきの骨格・行動認識に引き付けると、教訓は汎用的で、新しい条件や補助情報を足すとき、並列に新しい経路を作る前に「既存の表現がすでに解いている対応・構造に相乗りできないか」を考える、という設計の視点が持ち帰りだと思う。ゼロ初期化で初期状態を元モデルと一致させる、logits に触れない、といった「壊さない」工夫の積み重ねも、既存モデルへ機能を足す場面でそのまま使える型である。</p>
+<h2 id="_7">深掘り候補</h2>
+<p>気になったら「深掘り候補」と言ってください。5日シリーズへの組み込みはしません。</p>
+<div class="point">このページは生成物です。直すときは <a href="2026-12-21.md">2026-12-21.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

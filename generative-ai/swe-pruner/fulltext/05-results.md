@@ -13,7 +13,7 @@
 
 Table 1: Results on SWE-Bench Verified. SWE-Pruner reduces token consumption by 23–38% while improving success rates by 1.2–1.4 percentage points.
 
-![Table 1 切り抜き](../images/table1.png)
+![Table 1 切り抜き](../images/table1.svg)
 
 | Method | Avg Score | Avg Rounds | Tokens (K) |
 |---|---|---|---|
@@ -35,7 +35,7 @@ Table 1: Results on SWE-Bench Verified. SWE-Pruner reduces token consumption by 
 
 Table 2: Results on SWE-QA across different repositories. SWE-Pruner achieves 29–54% token reduction on Streamlink, Reflex, and Conan repositories with minimal impact on task performance.
 
-![Table 2 切り抜き](../images/table2.png)
+![Table 2 切り抜き](../images/table2.svg)
 
 | Method | Rounds | Success (%) | Tokens (M) |
 |---|---|---|---|
@@ -48,7 +48,7 @@ Table 2: Results on SWE-QA across different repositories. SWE-Pruner achieves 29
 
 Table 3: Comparison of context compression strategies on SWE-Bench. SWE-Pruner achieves highest success rate with lowest token usage.
 
-![Table 3 切り抜き](../images/table3.png)
+![Table 3 切り抜き](../images/table3.svg)
 
 **Evaluation across Diverse Tasks.**
 
@@ -66,7 +66,7 @@ We integrate SWE-Pruner into the Mini SWE Agent [68] framework for SWE-Bench Ver
 
 Table 4: Main results on Long Code Completion and Long Code QA tasks. The table compares the performance and compression ratio ($1/\tau$) under 4x and 8x constraints. SWE-Pruner demonstrates superior effectiveness in maintaining high performance while achieving significant context compression.
 
-![Table 4 切り抜き](../images/table4.png)
+![Table 4 切り抜き](../images/table4.svg)
 
 **Comparison with Alternative Context Management Strategies.**
 
@@ -88,7 +88,7 @@ This lightweight characteristic validates the practical viability of our approac
 
 Figure 4: First token latency comparison across different sequence lengths. SWE-Pruner maintains consistently low latency below 100 ms.
 
-![Figure 4 切り抜き](../images/fig4.png)
+![Figure 4 切り抜き](../images/fig4.svg)
 
 ## 直訳
 
@@ -103,7 +103,7 @@ Figure 4: First token latency comparison across different sequence lengths. SWE-
 
 表1：SWE-Bench Verifiedでの結果。SWE-Prunerはトークン消費を23–38%削減しながら、成功率を1.2–1.4ポイント改善する。
 
-![Table 1 切り抜き](../images/table1.png)
+![Table 1 切り抜き](../images/table1.svg)
 
 | 手法 | 平均スコア | 平均ラウンド数 | トークン数 (K) |
 |---|---|---|---|
@@ -125,7 +125,7 @@ Figure 4: First token latency comparison across different sequence lengths. SWE-
 
 表2：異なるリポジトリにおけるSWE-QAでの結果。SWE-PrunerはStreamlink、Reflex、Conanのリポジトリで、課題性能への影響を最小限に抑えながら29–54%のトークン削減を達成する。
 
-![Table 2 切り抜き](../images/table2.png)
+![Table 2 切り抜き](../images/table2.svg)
 
 | 手法 | ラウンド数 | 成功率 (%) | トークン数 (M) |
 |---|---|---|---|
@@ -138,7 +138,7 @@ Figure 4: First token latency comparison across different sequence lengths. SWE-
 
 表3：SWE-Benchにおける文脈圧縮戦略の比較。SWE-Prunerは最も少ないトークン使用量で最も高い成功率を達成する。
 
-![Table 3 切り抜き](../images/table3.png)
+![Table 3 切り抜き](../images/table3.svg)
 
 **多様な課題にわたる評価。**
 
@@ -156,7 +156,7 @@ Figure 4: First token latency comparison across different sequence lengths. SWE-
 
 表4：Long Code Completion課題とLong Code QA課題での主要結果。この表は、4倍と8倍の制約の下での性能と圧縮率（$1/\tau$）を比較する。SWE-Prunerは、高い性能を保ちながら大幅な文脈圧縮を達成する点で優れた有効性を示す。
 
-![Table 4 切り抜き](../images/table4.png)
+![Table 4 切り抜き](../images/table4.svg)
 
 **代替的な文脈管理戦略との比較。**
 
@@ -178,7 +178,7 @@ Long Code QAでは、優位性はさらに顕著になる。SWE-Prunerは8倍制
 
 図4：異なる系列長における初回トークン遅延の比較。SWE-Prunerは一貫して100 ms未満の低い遅延を保つ。
 
-![Figure 4 切り抜き](../images/fig4.png)
+![Figure 4 切り抜き](../images/fig4.svg)
 
 ## 章まとめ
 

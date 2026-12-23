@@ -37,7 +37,7 @@ In particular, a selection mechanism controls how information propagates or inte
 > (Right Top) The Selective Copying task has random spacing in between inputs and requires time-varying models that can selectively remember or ignore inputs depending on their content.
 > (Right Bottom) The Induction Heads task is an example of associative recall that requires retrieving an answer based on context, a key ability for LLMs.
 
-![Figure 2 切り抜き](../images/fig2.png)
+![Figure 2 切り抜き](../images/fig2.svg)
 
 ### 3.2 Improving SSMs with Selection
 
@@ -174,7 +174,7 @@ motivated by RetNet's usage of a normalization layer in a similar location (Sun 
 > Compared to the MLP block, Mamba adds an SSM to the main branch.
 > For $\sigma$ we use the SiLU / Swish activation (Hendrycks & Gimpel, 2016; Ramachandran et al., 2017).
 
-![Figure 3 切り抜き](../images/fig3.png)
+![Figure 3 切り抜き](../images/fig3.svg)
 
 ### 3.5 Properties of Selection Mechanisms
 
@@ -326,7 +326,7 @@ For brevity in our experimental results, we sometimes abbreviate selective SSMs 
 > （右上）Selective Copyingタスクは、入力の間にランダムな間隔を持ち、その内容に応じて入力を選択的に覚えたり無視したりできる時変モデルを必要とする。
 > （右下）Induction Headsタスクは、文脈に基づいて答えを検索することを必要とする連想想起（associative recall）の例であり、LLMにとって鍵となる能力である。
 
-![Figure 2 切り抜き](../images/fig2.png)
+![Figure 2 切り抜き](../images/fig2.svg)
 
 ### 3.2 選択によるSSMの改善（Improving SSMs with Selection）
 
@@ -461,7 +461,7 @@ SSMパラメータの数（$\Delta,\bm{B},\bm{C}$ のための射影、および
 > MLPブロックと比較して、Mambaは主分岐にSSMを追加する。
 > $\sigma$ には、我々はSiLU / Swish活性化を使う（Hendrycks & Gimpel, 2016; Ramachandran et al., 2017）。
 
-![Figure 3 切り抜き](../images/fig3.png)
+![Figure 3 切り抜き](../images/fig3.svg)
 
 ### 3.5 選択機構の性質（Properties of Selection Mechanisms）
 

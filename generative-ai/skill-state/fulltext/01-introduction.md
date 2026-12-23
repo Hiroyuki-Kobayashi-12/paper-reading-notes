@@ -26,7 +26,7 @@ Our contributions are summarized as follows:
 
 > Figure 1: Overview of the SKILL.state architecture.（図1：SKILL.state アーキテクチャの概要。図そのものは arXiv HTML 版の Figure 1 を参照）
 
-![Figure 1 切り抜き](../images/fig1.png)
+![Figure 1 切り抜き](../images/fig1.svg)
 
 ## 直訳
 

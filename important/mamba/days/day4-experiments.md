@@ -5,7 +5,7 @@ arXiv:2312.00752（v2）
 位置づけ：本流（重要カテゴリー）・5日構成の4日目
 公式リポジトリ：https://github.com/state-spaces/mamba
 
-![説明画像](../images/day4-experiments.png)
+![説明画像](../images/day4-experiments.svg)
 
 ## 今日の問い
 

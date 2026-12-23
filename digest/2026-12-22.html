@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今朝の速報（2026-12-22） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../index.html">paper-reading-notes 本棚</a> ／ digest</nav>
+<h1>今朝の速報（2026-12-22）</h1>
+<p>2026-12-22.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#2026-12-22">今朝の速報（2026-12-22）</a><ul>
+<li><a href="#abstract">Abstract（英文そのまま）</a></li>
+<li><a href="#abstract_1">Abstract（日本語の直訳）</a></li>
+<li><a href="#3">3行まとめ</a></li>
+<li><a href="#_1">アブストラクトの解説</a><ul>
+<li><a href="#_2">何が問題なのか</a></li>
+<li><a href="#_3">何を提案したのか</a></li>
+<li><a href="#_4">なぜ効くのか</a></li>
+<li><a href="#_5">結果の読み方</a></li>
+<li><a href="#_6">注意点・限界</a></li>
+</ul>
+</li>
+<li><a href="#_7">深掘り候補</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="2026-12-22">今朝の速報（2026-12-22）</h1>
+<ul>
+<li>分野: 骨格系（行動認識含む）</li>
+<li>論文: JVC: Joint Vision Cross-Attention for Fine-Grained Badminton Stroke Recognition</li>
+<li>著者: Navneeth Dhamotharan, Bin Han</li>
+<li>arXiv ID: 2612.21588</li>
+<li>投稿日: 2026-12-14（v2: 2026-12-15）</li>
+<li>arXiv: https://arxiv.org/abs/2612.21588v1</li>
+<li>備考: ECCV 2026 HuMoWM Workshop 採択（non-archival）</li>
+</ul>
+<h2 id="abstract">Abstract（英文そのまま）</h2>
+<p>Badminton is one of the fastest racket sports, making fine-grained stroke recognition challenging due to rapid motion, brief contact events, and subtle differences between visually similar strokes. Existing RGB-pose methods often combine appearance and skeleton features only after substantial spatial or temporal aggregation, limiting pose-guided access to local visual evidence. We propose JVC, a Joint Vision Cross-Attention model in which joint-aligned skeleton tokens query spatial visual tokens frame by frame, allowing body-structured motion cues to guide visual feature selection. The fused representations are further refined through divided joint-time attention and aggregated using motion-aware temporal weighting. On FineBadminton-20K, JVC achieves 79.00% eight-class stroke-recognition accuracy, outperforming the strongest RGB-pose fusion baseline by 1.76 percentage points and the strongest badminton-specific baseline by 3.14 points. These results demonstrate the effectiveness of joint-conditioned visual fusion for badminton stroke recognition.</p>
+<h2 id="abstract_1">Abstract（日本語の直訳）</h2>
+<p>バドミントンは最も速いラケットスポーツの一つであり、高速な動き、短い接触イベント、視覚的に似たストローク間の微妙な違いのため、細粒度のストローク認識が難しい。既存のRGB–pose手法は、外観特徴と骨格特徴を、相当な空間的・時間的集約の後で初めて組み合わせることが多く、姿勢に導かれた局所的な視覚証拠へのアクセスを制限している。我々はJVC（Joint Vision Cross-Attention）を提案する。これは、関節に整合した骨格トークンがフレームごとに空間ビジュアルトークンへクエリし、身体構造を持つ動きの手がかりが視覚特徴の選択を導くモデルである。融合された表現は、分割された関節–時間attentionでさらに精緻化され、動きを意識した時間重み付けで集約される。FineBadminton-20Kにおいて、JVCは8クラスストローク認識で79.00%の精度を達成し、最強のRGB–pose融合ベースラインを1.76パーセンテージポイント、最強のバドミントン特化ベースラインを3.14ポイント上回る。これらの結果は、バドミントンのストローク認識における関節条件付き視覚融合の有効性を示している。</p>
+<h2 id="3">3行まとめ</h2>
+<ul>
+<li><strong>何をした</strong>: 骨格とRGB映像を最後に混ぜるのではなく、各関節のトークンがフレームごとに映像トークンへ問い合わせ（cross-attention）に行くJVCを提案した。</li>
+<li><strong>何が新しい</strong>: 融合の単位を「クリップ全体」から「関節×フレーム」まで細かくし、手首ならラケット周辺、膝なら踏み込みといった局所証拠を、時間集約の前に取りに行ける形にしたこと。</li>
+<li><strong>なぜ注目か</strong>: FineBadminton-20Kの8クラス分類で79.00%を出し、同じRGB＋poseを使う最強融合ベースラインを1.76ポイント、シャトル軌道・コート位置まで使うバドミントン特化BSTを3.14ポイント上回った点。</li>
+</ul>
+<h2 id="_1">アブストラクトの解説</h2>
+<p><img alt="説明画像：JVC 関節が映像を見る" src="images/2026-12-22-jvc-joint-vision.svg" /></p>
+<h3 id="_2">何が問題なのか</h3>
+<p>バドミントンのストローク分類は、行動認識の中でも「似た動きの見分け」が極端なタスクである。準備動作とフォロースルーはクラス間でよく似ていて、決定的な違いはシャトルに触れる一瞬の前後に集中する。骨格だけでは、似た姿勢のクラス同士や姿勢推定が崩れた場面で決め手が足りない。逆にRGB映像だけでは、選手・ラケット・背景のどこが効くのかをモデルが自分で見つけなければならない。</p>
+<p>既存のRGB–pose融合は、大きく3つの型に分かれる。early fusionは姿勢特徴とフレームごとのCNN埋め込みを連結してから時間モデルへ渡す。token fusionは映像Transformerのパッチトークン列に姿勢表現を混ぜ込む。late fusionはRGBと骨格を別々に符号化してクリップ単位の表現を最後に合わせる。どれも「両モダリティを使う」ことはできているが、著者の指摘は粒度である。空間・時間をある程度集約してから混ぜると、<strong>個々の関節が自分の周りの局所映像を選ぶ</strong>という使い方ができなくなる。手首の動きがラケットとシャトルの見え方と結び付く、という対応は、集約後のベクトル同士の混合では取り戻しにくい。</p>
+<h3 id="_3">何を提案したのか</h3>
+<p>JVCの入力は2系統ある。RGB側は、ヒット単位クリップから均一に16フレームをサンプリングし224×224にリサイズした映像を、時空間Conv3Dで空間ビジュアルトークン列（特徴次元128）に変える。骨格側は、MediaPipeで抽出した33関節×3座標の系列を、SkateFormer型の4ストリーム骨格エンコーダで関節トークンに変える。各関節トークンは「フレームtの関節j」を表し、他の関節・フレームの文脈をすでに含んでいる。</p>
+<p>核はフレームごとのjoint-to-vision cross-attentionである。骨格トークンがQuery、同じフレームの映像トークンがKey/Valueとなり、各関節が自分の動きに関係する映像位置へ注意を向ける。出力は関節トークンの配置を保ったまま、各トークンに「その関節が選んだ局所映像」が付いた形になる。ここが設計の肝で、融合後も「どの関節の話か」が消えない。</p>
+<p>その後は2段階で整える。まずdivided joint-time attention、つまり関節方向のself-attentionと時間方向のattentionを分けて適用し、関節同士・フレーム同士の関係を精緻化する。最後のreadoutでは、フレーム内トークンを平均してフレームベクトルを作り、骨格の動きの大きさから計算した時間重みで重み付き平均したものと、時間方向max poolingを組み合わせて分類する。動きが大きい瞬間（打点前後）を重く見る、という素直な事前知識の入れ方である。</p>
+<p>学習は8クラス分類のcross-entropyで、実効バッチ16、AdamW、label smoothing 0.1、水平反転・ランダムアフィン・色ジッタ・random erasingなどの拡張を使う。クラス不均衡にはclass-balanced samplingで対処する。なお映像エンコーダは学習済みConv3Dベースラインのチェックポイントから初期化されており、ゼロから同時学習した結果ではない点は読むときに覚えておきたい。</p>
+<h3 id="_4">なぜ効くのか</h3>
+<p>直感は「骨格は“どこを見るか”の索引として使う」ということにある。骨格系列は、選手の身体構造と動きのタイミングをコンパクトに持っているが、ラケットの角度やシャトルの位置といった外観情報は持っていない。RGBはその逆で、情報は豊富だが、決定的な局所がどこかは分からない。関節トークンをQueryにすると、骨格側の構造化された問い（この関節が今こう動いている）に対して、映像側が局所証拠を返す形になる。融合を集約前に、しかも関節単位で行うことで、対応付けが失われる前に結び付けられる。</p>
+<p>もう1つは、融合後も関節×時間の格子構造を保つことである。divided attentionで関節間・時間間の関係を後から学べるし、readoutの時間重みも骨格の動き量という解釈しやすい量で決まる。モダリティを混ぜた瞬間に構造を捨てるearly/late fusionとの違いはここにある。</p>
+<h3 id="_5">結果の読み方</h3>
+<p>評価はFineBadminton-20K（英語アノテーション統合版20,757クリップ、学習14,503／検証1,987／テスト4,266）の8クラス分類である。融合ベースラインとは分割・seed・姿勢抽出・フレームサンプリング・評価手順をそろえている。</p>
+<ul>
+<li><strong>全体精度79.00%</strong>: 最強のRGB–pose融合ベースライン（Conv3D、77.24%）を1.76ポイント上回る。両者ともRGB＋poseを使うので、この差が「関節条件付き融合」の効果を最も直接に示す比較である。CNN-LSTMやTimeSformerとは14.58ポイント・17.77ポイント差と大きいが、こちらは構成の違いも大きいので割り引いて読む。</li>
+<li><strong>バドミントン特化BST（75.86%）を3.14ポイント上回る</strong>: BSTは骨格に加えてシャトル軌道とコート位置のアノテーションまで使う。それでもRGB外観を取りに行くJVCが上回ったことは、外観情報が構造化された骨格・文脈情報の先にも残っていることを示す。Conv3D単体でもBSTを1.38ポイント上回っており、内訳としては「RGBを入れること」自体の寄与が大きく、JVCの融合の工夫がその上に1.76ポイントを積んだ形である。</li>
+<li><strong>クラス別では明暗がはっきりする</strong>: Serve 96.8%、Net Shot 85.0%、Clear 84.2%、Smash 82.6%、Lob 79.5%と強い一方、Defensive Shot 73.5%、Drive 63.3%、Drop 56.9%が弱い。DropとDriveは「微妙でデータも少ない」クラスとされており、融合を工夫しても残る難しさがここに出ている。SmashとDropのように準備・フォロースルーが似て、違いが短い接触区間に寄るペアが誤りの中心である。</li>
+<li><strong>zero-shotの視覚言語モデルはほぼ偶然水準</strong>: 9クラス（Other含む）設定で偶然は11.11%。Qwen3-VLはRGBのみ12.52%→姿勢テキスト追加13.27%、GPT-5.6 Lunaは16.57%→14.51%と、姿勢をテキストで渡しても細粒度ストローク認識には届かない。タスク専用の時間モデリングが依然必要、という著者の主張を支える傍証である。</li>
+</ul>
+<h3 id="_6">注意点・限界</h3>
+<ul>
+<li><strong>推定骨格への依存</strong>: MediaPipeの33関節が前提で、高速動作・遮蔽・低解像度での姿勢推定誤りに弱い。骨格がQueryの側なので、関節位置がずれると「見る場所」の問い自体がずれる。</li>
+<li><strong>16フレーム均一サンプリング</strong>: 決定的な接触瞬間がサンプルから外れ得る。著者自身が限界として挙げており、Dropの低さとも関係しそうな点である。</li>
+<li><strong>単一データセット・単一分割</strong>: FineBadminton-20Kの1分割のみで、seedも1つ。1.76ポイントという差が分割やseedの揺れに対してどれだけ頑健かは、この論文だけでは分からない。</li>
+<li><strong>ablationが見当たらない</strong>: cross-attention、divided attention、動き重みreadoutのどれがどれだけ効いたかの切り分けは提示されていない。「関節条件付き融合が効いた」という主張はベースライン比較からの推論で、部品単位の寄与は未検証である。</li>
+<li><strong>初期化の条件</strong>: 映像エンコーダは学習済みConv3Dベースラインから初期化されている。比較相手のConv3Dと土台を共有する意味では公平だが、再現時はこの前提が必要になる。</li>
+<li><strong>ワークショップ論文</strong>: ECCV 2026 HuMoWM Workshop採択のnon-archival paperで、査読の厚みは本会議論文とは異なる。数値はその前提で読む。</li>
+</ul>
+<p>総じて、「骨格と映像をどう混ぜるか」という融合の設計問題に対して、<strong>混ぜる場所と粒度</strong>で答えた一本である。ひろゆきの骨格行動認識に引き付けると、持ち帰りは2つある。1つは、骨格を分類器の入力としてだけでなく、他モダリティ（RGB、深度、物体検出など）への「問い合わせの索引」として使う発想。もう1つは、融合後も関節×時間の構造を保って後段で関係を学ばせる形で、Ta-CNNのような骨格側の構造化と相性がよい。逆に、ablationなし・単一分割という弱さは、自分の実験で融合を試すときに「部品を1つずつ切る」「複数seedで見る」を先に設計しておく理由として読める。</p>
+<h2 id="_7">深掘り候補</h2>
+<p>気になったら「深掘り候補」と言ってください。5日シリーズへの組み込みはしません。</p>
+<div class="point">このページは生成物です。直すときは <a href="2026-12-22.md">2026-12-22.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

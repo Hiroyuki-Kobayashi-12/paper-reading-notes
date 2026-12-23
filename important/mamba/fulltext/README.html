@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mamba 全文対訳 — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ important / mamba / fulltext</nav>
+<h1>Mamba 全文対訳</h1>
+<p>README.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#mamba">Mamba 全文対訳</a><ul>
+<li><a href="#_1">章ファイル一覧</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="mamba">Mamba 全文対訳</h1>
+<p>論文: Mamba: Linear-Time Sequence Modeling with Selective State Spaces（Albert Gu, Tri Dao）
+- arXiv: 2312.00752
+- 正本: arXiv HTML（2312.00752v2）— 数値・数式・表は HTML 原文と照合
+- 公式リポジトリ: https://github.com/state-spaces/mamba
+- 各ファイルの構成: 章タイトル → 原文（English）→ 直訳 → 章まとめ</p>
+<h2 id="_1">章ファイル一覧</h2>
+<ul>
+<li><a href="00-abstract.html">00-abstract.md</a> — Abstract（選択機構、5倍スループット、Mamba-3B）</li>
+<li><a href="01-introduction.html">01-introduction.md</a> — §1 Introduction（Transformer の2乗コスト、SSM の弱点、3要素の提案、Figure 1）</li>
+<li><a href="02-state-space-models.html">02-state-space-models.md</a> — §2 State Space Models（離散化、再帰と畳み込み、LTI）</li>
+<li><a href="03-selective-state-space-models.html">03-selective-state-space-models.md</a> — §3 Selective State Space Models（選択機構、selective scan、Mamba ブロック、Figure 2・3、Algorithm 1・2）</li>
+<li><a href="04-empirical-evaluation.html">04-empirical-evaluation.md</a> — §4 Empirical Evaluation（合成・言語・DNA・音声・速度・アブレーション、Table 1・2、Figure 4〜16）</li>
+<li><a href="05-discussion.html">05-discussion.md</a> — §5 Discussion（連続・離散トレードオフ、限界）</li>
+<li><a href="06-conclusion.html">06-conclusion.md</a> — §6 Conclusion（謝辞を含む）</li>
+<li><a href="07-appendix-a-selection-mechanism.html">07-appendix-a-selection-mechanism.md</a> — Appendix A（選択機構とゲーティング等の関係）</li>
+<li><a href="08-appendix-b-related-work.html">08-appendix-b-related-work.md</a> — Appendix B（関連研究）</li>
+<li><a href="09-appendix-c-mechanics.html">09-appendix-c-mechanics.md</a> — Appendix C（定理の証明）</li>
+<li><a href="10-appendix-d-hardware-aware-algorithm.html">10-appendix-d-hardware-aware-algorithm.md</a> — Appendix D（ハードウェア対応アルゴリズム詳細）</li>
+<li><a href="11-appendix-e-experimental-details.html">11-appendix-e-experimental-details.md</a> — Appendix E（実験詳細、Table 3〜7、Figure 17・18）</li>
+<li><a href="99-references.html">99-references.md</a> — References（全116件）</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="README.md">README.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

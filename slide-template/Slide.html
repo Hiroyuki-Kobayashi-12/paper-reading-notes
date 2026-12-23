@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>タイトルをここに — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../index.html">paper-reading-notes 本棚</a> ／ slide-template</nav>
+<h1>タイトルをここに</h1>
+<p>Slide.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#_1">タイトルをここに</a><ul>
+<li><a href="#1">サブタイトル（1行で何の資料か）</a></li>
+<li><a href="#_2">見出しは「結論の形」で書く</a></li>
+<li><a href="#_3">流れは図で見せる</a></li>
+<li><a href="#_4">比較は表で見せる</a></li>
+</ul>
+</li>
+<li><a href="#x">第X部：セクションの区切り</a><ul>
+<li><a href="#_5">まとめ</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<!-- _class: title -->
+<!-- _header: "" -->
+<!-- _footer: "" -->
+
+<h1 id="_1">タイトルをここに</h1>
+<h2 id="1">サブタイトル（1行で何の資料か）</h2>
+<ul>
+<li>著者・出典</li>
+<li>日付</li>
+</ul>
+<hr />
+<!-- _header: "目的" -->
+
+<h2 id="_2">見出しは「結論の形」で書く</h2>
+<p>本文は大きめの太字基調。1スライド1メッセージ。</p>
+<ul>
+<li>重要な語は <strong>青字</strong> で拾えるようにする</li>
+<li>本当に強調したい1語だけ <span class="red">赤字</span> にする</li>
+<li>下部の青字フッターに、そのスライドの結論を1行で置く</li>
+</ul>
+<div class="point">補足・注意・前提はクリーム色ボックスに入れる。本文と混ぜない。</div>
+
+<div class="src">根拠：出典の章・表番号をここに小さく置く</div>
+
+<hr />
+<!-- _header: "手順" -->
+<!-- _footer: "図は「箱＋矢印」で流れを見せる" -->
+
+<h2 id="_3">流れは図で見せる</h2>
+<div class="flow">
+<div class="box">入力</div>
+<div class="arrow">→</div>
+<div class="box">処理</div>
+<div class="arrow">→</div>
+<div class="box dark">核となる処理</div>
+<div class="arrow">→</div>
+<div class="box">出力</div>
+</div>
+
+<ul>
+<li>箱は薄青＋青枠、核の箱だけ濃青＋白字</li>
+<li>矢印は文章で説明し直さない（図が説明を担う）</li>
+</ul>
+<hr />
+<!-- _header: "比較" -->
+<!-- _footer: "表の見出し行は薄青、数字は右で揃える" -->
+
+<h2 id="_4">比較は表で見せる</h2>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>方式A</th>
+<th>方式B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>特徴</td>
+<td>ここに短く</td>
+<td>ここに短く</td>
+</tr>
+<tr>
+<td>数値</td>
+<td>0.00</td>
+<td><strong>0.00</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="cols">
+<div class="col"><h3>方式Aの読み</h3>
+
+- 表の左側の解釈をここに
+</div>
+<div class="col"><h3>方式Bの読み</h3>
+
+- 表の右側の解釈をここに
+</div>
+</div>
+
+<hr />
+<!-- _class: divider -->
+
+<h1 id="x">第X部：セクションの区切り</h1>
+<hr />
+<!-- _header: "まとめ" -->
+<!-- _footer: "" -->
+
+<h2 id="_5">まとめ</h2>
+<div class="big">最後に残す1文を、大きく中央に置く</div>
+
+<ul>
+<li>持ち帰りは3点まで</li>
+<li>次に議論したい問いを置いて終える</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="Slide.md">Slide.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

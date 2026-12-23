@@ -5,7 +5,7 @@ arXiv:1810.04805（v2）
 位置づけ：緊急枠（自然言語カテゴリー）・5日構成の4日目
 公式リポジトリ：https://github.com/google-research/bert
 
-![説明画像](../images/day4-experiments.png)
+![説明画像](../images/day4-experiments.svg)
 
 ## 今日の問い
 

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>paper-reading-notes（論文解説） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="index.html">paper-reading-notes 本棚</a> ／ ルート</nav>
+<h1>paper-reading-notes（論文解説）</h1>
+<p>README.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#paper-reading-notes">paper-reading-notes（論文解説）</a><ul>
+<li><a href="#_1">フォルダ構成</a></li>
+<li><a href="#_2">ルール</a></li>
+<li><a href="#_3">現在の本棚</a></li>
+<li><a href="#_4">見返し方</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="paper-reading-notes">paper-reading-notes（論文解説）</h1>
+<p>論文を1本ずつ、5日間かけてガッツリ読む学習シリーズのリポジトリ。
+スペース「論文解説」と対になる保存先で、カテゴリー &gt; 論文 の階層に全文対訳・解説・説明画像をまとめていく。</p>
+<h2 id="_1">フォルダ構成</h2>
+<pre><code>&lt;カテゴリー&gt;/&lt;論文フォルダ&gt;/
+  README.md    論文情報（タイトル・著者・arXiv ID・出典・公式リポジトリ）／日程／進捗
+  paper.pdf    論文PDF
+  fulltext/    章ごとの全文対訳MD（英文全体 → 直訳全体 → 章まとめ）。付録も含む。正本は arXiv HTML
+  days/        5日分の解説MD（理解度チェック問題つき。各回の末尾に根拠にした章へのリンク）
+  images/      説明画像・図表切り抜き（SVG。GitHubプレビューでそのまま表示できる）
+  implementation.md  実装の観点のまとめ（再現要点・公式実装の参照先など）
+</code></pre>
+<h2 id="_2">ルール</h2>
+<ul>
+<li>1論文5日構成：全体 → 背景 → 手法 → 実験 → 限界・総括</li>
+<li>読書中の本流1本＋ストック1本。緊急枠は日付指定で並行できる</li>
+<li>数値・数式は原文（arXiv HTML）と照合してから載せる</li>
+<li>変更を加えたら GitHub とスペースの両方を更新する</li>
+</ul>
+<h2 id="_3">現在の本棚</h2>
+<ul>
+<li><code>generative-ai/swe-pruner/</code> — SWE-Pruner（生成AI、2026-12-23〜12-27、本流・進行中）</li>
+<li><code>important/vit/</code> — ViT（重要、2026-12-18〜12-22、完結）</li>
+<li><code>important/mamba/</code> — Mamba（重要、2026-12-13〜12-17、完結）</li>
+<li><code>important/attention-is-all-you-need/</code> — Attention Is All You Need（重要、2026-12-08〜12-12、完結）</li>
+<li><code>generative-ai/skill-state/</code> — SKILL.state（生成AI、2026-12-03〜12-07、完結）</li>
+<li><code>nlp/bert/</code> — BERT（自然言語、2026-12-05〜12-09、緊急枠・完結）</li>
+</ul>
+<h2 id="_4">見返し方</h2>
+<ul>
+<li><code>open_papers.bat</code> — 本棚ページ（index.html）を開く</li>
+<li><code>build_pages.bat</code> — MDから見返し用HTMLを再生成する（MDが正本、HTMLは生成物）</li>
+<li>画像はSVG化済みで、GitHubのMarkdownプレビューでも相対パスのまま表示できる</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="README.md">README.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

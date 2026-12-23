@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Appendix B: Model Architecture and Inference Details（モデル構造と推論の詳細） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ generative-ai / swe-pruner / fulltext</nav>
+<h1>Appendix B: Model Architecture and Inference Details（モデル構造と推論の詳細）</h1>
+<p>09-appendix-b-model-architecture-and-inference-details.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#appendix-b-model-architecture-and-inference-details">Appendix B: Model Architecture and Inference Details（モデル構造と推論の詳細）</a><ul>
+<li><a href="#english">原文（English）</a><ul>
+<li><a href="#b1-model-architecture">B.1 Model Architecture</a></li>
+<li><a href="#b2-inference-strategy">B.2 Inference Strategy</a></li>
+</ul>
+</li>
+<li><a href="#_1">直訳</a><ul>
+<li><a href="#b1">B.1 モデル構造</a></li>
+<li><a href="#b2">B.2 推論戦略</a></li>
+</ul>
+</li>
+<li><a href="#_2">章まとめ</a></li>
+<li><a href="#_3">確認メモ</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="appendix-b-model-architecture-and-inference-details">Appendix B: Model Architecture and Inference Details（モデル構造と推論の詳細）</h1>
+<h2 id="english">原文（English）</h2>
+<p>Figure 6: SWE-Pruner Model Architecture. The model consists of a lightweight reranker backbone with multi-layer feature fusion, followed by dual heads for pruning and reranking. The pruning head employs a CRF layer to model structured retention decisions, while the reranking head produces document-level relevance scores.</p>
+<p><img alt="Figure 6 切り抜き" src="../images/fig6.svg" /></p>
+<h3 id="b1-model-architecture">B.1 Model Architecture</h3>
+<p>The neural skimmer extends the Qwen3-Reranker-0.6B backbone with two specialized heads: a CRF-based pruning head for line-level filtering and a reranking head for document-level scoring. An overview of the architecture is shown in Figure 6.</p>
+<p><strong>Multi-Layer Feature Fusion.</strong></p>
+<p>To capture representations at different semantic levels, we extract and concatenate hidden states from three intermediate layers (layers 7, 14, and 28) of the backbone. These fused features are processed through a self-attention block followed by a multi-head attention layer (8 heads, hidden size 256) to refine contextual representations.</p>
+<p><strong>CRF-Based Pruning Head.</strong></p>
+<p>The pruning head formulates line-level retention as a structured sequence labeling problem using a Conditional Random Field. Let $\mathbf{x}$ denote the input token sequence and $\mathbf{y}$ the corresponding label sequence in space $\mathcal{Y}={\text{retain},\text{prune}}$. The CRF negative log-likelihood is:</p>
+<p>$$\mathcal{L}_{\text{CRF-NLL}}(\mathbf{x},\mathbf{y})=\log Z(\mathbf{x})-\text{score}(\mathbf{x},\mathbf{y}) \tag{5}$$</p>
+<p>where the score function combines emission and transition potentials:</p>
+<p>$$\text{score}(\mathbf{x},\mathbf{y})=\text{start}<em>{y</em>{1}}+\sum_{t=1}^{T}\text{emissions}<em>{t,y</em>{t}}+\sum_{t=2}^{T}\text{transitions}<em>{y</em>{t},y_{t-1}}+\text{end}<em>{y</em>{T}} \tag{6}$$</p>
+<p>and the partition function normalizes over all possible label sequences:</p>
+<p>$$\log Z(\mathbf{x})=\log\sum_{\mathbf{y}^{\prime}\in\mathcal{Y}}\exp(\text{score}(\mathbf{x},\mathbf{y}^{\prime})) \tag{7}$$</p>
+<p>Emissions $\mathbf{E}<em>{t}=\text{MLP}(\mathbf{h}</em>{t})\in\mathbb{R}^{2}$ represent local confidence for each token, while transitions $\mathbf{T}\in\mathbb{R}^{2\times 2}$ capture dependencies between adjacent decisions. This structured formulation encourages coherent pruning patterns that respect syntactic boundaries.</p>
+<p><strong>Reranking Head.</strong></p>
+<p>The reranking head reuses the original language modeling head from Qwen3-Reranker, producing a scalar relevance score for the entire document via mean squared error against teacher-provided scores.</p>
+<h3 id="b2-inference-strategy">B.2 Inference Strategy</h3>
+<p>During inference, the pruning head computes token-level scores through forward propagation, which are then aggregated to line-level scores via averaging (as detailed in Algorithm 1). The CRF layer applies Viterbi decoding to find the optimal label sequence, ensuring structurally coherent pruning decisions. Lines are retained if their average token score exceeds the threshold $\tau=0.5$. The reranking head simultaneously produces document-level scores, enabling the system to perform both granular pruning and coarse-grained relevance assessment in a single forward pass.</p>
+<p><strong>Algorithm 1: Token Scoring and Line-level Aggregation</strong></p>
+<pre><code>Input: text X = {x1, x2, ..., xn}, token-level scoring model f(·), threshold τ
+Output: Set of kept lines L_kept
+1:  L_kept = ∅
+2:  Compute token scores S = {s1, s2, ..., sn} where si = f(xi)
+3:  for each line li ∈ X do
+4:      Let Ti be the set of tokens in line li
+5:      Compute line score s̄i = (1/|Ti|) Σ_{t∈Ti} st
+6:      if s̄i &gt; τ then
+7:          L_kept ← L_kept ∪ {li}
+8:      end if
+9:  end for
+10: return L_kept
+</code></pre>
+<p>Algorithm 1 summarizes the complete scoring and aggregation pipeline. The algorithm first computes token-level relevance scores for all input tokens (Step 2), then iterates through each line to aggregate token scores via averaging (Steps 4-7), and finally applies the threshold-based retention criterion (Step 8) to produce the final set of kept lines.</p>
+<h2 id="_1">直訳</h2>
+<p>図6：SWE-Prunerのモデル構造。このモデルは、多層特徴融合を伴う軽量なリランカーバックボーンと、それに続く刈り込み用とリランキング用の2つのヘッドから構成される。刈り込みヘッドは構造化された保持判断をモデル化するためにCRF層を用い、リランキングヘッドは文書レベルの関連性スコアを生成する。</p>
+<p><img alt="Figure 6 切り抜き" src="../images/fig6.svg" /></p>
+<h3 id="b1">B.1 モデル構造</h3>
+<p>ニューラルスキマーは、Qwen3-Reranker-0.6Bバックボーンを、行レベルのフィルタリングのためのCRFに基づく刈り込みヘッドと、文書レベルのスコアリングのためのリランキングヘッドという2つの専用ヘッドで拡張する。構造の概要を図6に示す。</p>
+<p><strong>多層特徴融合（Multi-Layer Feature Fusion）。</strong></p>
+<p>異なる意味レベルの表現を捉えるため、我々はバックボーンの3つの中間層（第7層、第14層、第28層）から隠れ状態を抽出して連結する。これらの融合された特徴は、自己注意ブロックと、それに続くマルチヘッド注意層（8ヘッド、隠れサイズ256）を通じて処理され、文脈表現が洗練される。</p>
+<p><strong>CRFに基づく刈り込みヘッド（CRF-Based Pruning Head）。</strong></p>
+<p>刈り込みヘッドは、条件付きランダム場（Conditional Random Field）を用いて、行レベルの保持を構造化系列ラベリング問題として定式化する。$\mathbf{x}$ を入力トークン系列、$\mathbf{y}$ を空間 $\mathcal{Y}={\text{retain},\text{prune}}$ における対応するラベル系列とする。CRFの負の対数尤度は次の通りである。</p>
+<p>$$\mathcal{L}_{\text{CRF-NLL}}(\mathbf{x},\mathbf{y})=\log Z(\mathbf{x})-\text{score}(\mathbf{x},\mathbf{y}) \tag{5}$$</p>
+<p>ここでスコア関数は放出ポテンシャルと遷移ポテンシャルを組み合わせる。</p>
+<p>$$\text{score}(\mathbf{x},\mathbf{y})=\text{start}<em>{y</em>{1}}+\sum_{t=1}^{T}\text{emissions}<em>{t,y</em>{t}}+\sum_{t=2}^{T}\text{transitions}<em>{y</em>{t},y_{t-1}}+\text{end}<em>{y</em>{T}} \tag{6}$$</p>
+<p>そして分配関数は、可能なすべてのラベル系列にわたって正規化する。</p>
+<p>$$\log Z(\mathbf{x})=\log\sum_{\mathbf{y}^{\prime}\in\mathcal{Y}}\exp(\text{score}(\mathbf{x},\mathbf{y}^{\prime})) \tag{7}$$</p>
+<p>放出 $\mathbf{E}<em>{t}=\text{MLP}(\mathbf{h}</em>{t})\in\mathbb{R}^{2}$ は各トークンについての局所的な確信度を表し、遷移 $\mathbf{T}\in\mathbb{R}^{2\times 2}$ は隣接する判断の間の依存関係を捉える。この構造化された定式化は、構文境界を尊重する一貫した刈り込みパターンを促す。</p>
+<p><strong>リランキングヘッド（Reranking Head）。</strong></p>
+<p>リランキングヘッドはQwen3-Rerankerの元の言語モデルヘッドを再利用し、教師が提供するスコアに対する平均二乗誤差を通じて、文書全体についてのスカラーの関連性スコアを生成する。</p>
+<h3 id="b2">B.2 推論戦略</h3>
+<p>推論時、刈り込みヘッドは順伝播を通じてトークンレベルのスコアを計算し、それらは平均化によって行レベルのスコアへ集約される（Algorithm 1に詳細を示す）。CRF層は最適なラベル系列を見つけるためにViterbiデコーディングを適用し、構造的に一貫した刈り込み判断を保証する。行は、その平均トークンスコアが閾値 $\tau=0.5$ を超える場合に保持される。リランキングヘッドは同時に文書レベルのスコアを生成し、システムが1回の順伝播で、細粒度の刈り込みと粗粒度の関連性評価の両方を実行できるようにする。</p>
+<p><strong>Algorithm 1：トークンスコアリングと行レベル集約</strong></p>
+<pre><code>入力: テキスト X = {x1, x2, ..., xn}、トークンレベルのスコアリングモデル f(·)、閾値 τ
+出力: 保持される行の集合 L_kept
+1:  L_kept = ∅
+2:  トークンスコア S = {s1, s2, ..., sn} を計算する。ここで si = f(xi)
+3:  X 内の各行 li について do
+4:      Ti を行 li 内のトークンの集合とする
+5:      行スコア s̄i = (1/|Ti|) Σ_{t∈Ti} st を計算する
+6:      if s̄i &gt; τ then
+7:          L_kept ← L_kept ∪ {li}
+8:      end if
+9:  end for
+10: L_kept を返す
+</code></pre>
+<p>Algorithm 1は、スコアリングと集約の完全なパイプラインを要約する。このアルゴリズムはまずすべての入力トークンについてトークンレベルの関連性スコアを計算し（ステップ2）、次に各行を反復して平均化によりトークンスコアを集約し（ステップ4-7）、最後に閾値に基づく保持基準を適用して（ステップ8）、保持される行の最終集合を生成する。</p>
+<h2 id="_2">章まとめ</h2>
+<ul>
+<li>ニューラルスキマーはQwen3-Reranker-0.6Bをバックボーンとし、CRFに基づく刈り込みヘッドとリランキングヘッドの2ヘッド構成である（図6）。</li>
+<li>多層特徴融合では第7・14・28層の隠れ状態を連結し、自己注意ブロックとマルチヘッド注意層（8ヘッド、隠れサイズ256）で文脈表現を洗練する。</li>
+<li>刈り込みは $\mathcal{Y}={\text{retain},\text{prune}}$ の構造化系列ラベリングとして定式化され、放出（各トークンの局所的確信度）と遷移（隣接判断の依存）により構文境界を尊重する一貫した刈り込みを促す（式5〜7）。</li>
+<li>リランキングヘッドは元の言語モデルヘッドを再利用し、教師スコアに対する平均二乗誤差で文書レベルの関連性スコアを出す。</li>
+<li>推論時はトークンスコアを行ごとに平均し、閾値 $\tau=0.5$ を超えた行を保持する（Algorithm 1）。CRFのViterbiデコーディングで構造的一貫性を保証し、1回の順伝播で細粒度の刈り込みと粗粒度の関連性評価を両立する。</li>
+</ul>
+<h2 id="_3">確認メモ</h2>
+<ul>
+<li>抽出テキストでは図6のキャプションが付録B冒頭に置かれていた（フロート配置）。原文の並びを保持した。</li>
+<li>Algorithm 1の入出力行は抽出時に行番号「0:」が重複していたため、Input/Outputとして復元した。本文の「Step 8」は抽出テキスト通りに保持したが、Algorithm 1内では閾値判定は6行目に当たる（原文のステップ番号のずれの可能性があり、捏造を避けてそのまま写した）。</li>
+<li>式(7)の和の範囲は抽出テキスト通り $\mathbf{y}^{\prime}\in\mathcal{Y}$ とした（系列全体の集合を指す記法の可能性があるが、原文テキスト通りに保持）。</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="09-appendix-b-model-architecture-and-inference-details.md">09-appendix-b-model-architecture-and-inference-details.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

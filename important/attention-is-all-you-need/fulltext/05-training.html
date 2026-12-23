@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5 Training（訓練） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ important / attention-is-all-you-need / fulltext</nav>
+<h1>5 Training（訓練）</h1>
+<p>05-training.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#5-training">5 Training（訓練）</a><ul>
+<li><a href="#english">原文（English）</a><ul>
+<li><a href="#51-training-data-and-batching">5.1 Training Data and Batching</a></li>
+<li><a href="#52-hardware-and-schedule">5.2 Hardware and Schedule</a></li>
+<li><a href="#53-optimizer">5.3 Optimizer</a></li>
+<li><a href="#54-regularization">5.4 Regularization</a><ul>
+<li><a href="#residual-dropout">Residual Dropout</a></li>
+<li><a href="#label-smoothing">Label Smoothing</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a href="#_1">直訳</a><ul>
+<li><a href="#51-training-data-and-batching_1">5.1 訓練データとバッチ化（Training Data and Batching）</a></li>
+<li><a href="#52-hardware-and-schedule_1">5.2 ハードウェアとスケジュール（Hardware and Schedule）</a></li>
+<li><a href="#53-optimizer_1">5.3 最適化手法（Optimizer）</a></li>
+<li><a href="#54-regularization_1">5.4 正則化（Regularization）</a><ul>
+<li><a href="#residual-dropout_1">残差ドロップアウト（Residual Dropout）</a></li>
+<li><a href="#label-smoothing_1">ラベル平滑化（Label Smoothing）</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a href="#_2">章まとめ</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="5-training">5 Training（訓練）</h1>
+<h2 id="english">原文（English）</h2>
+<p>This section describes the training regime for our models.</p>
+<h3 id="51-training-data-and-batching">5.1 Training Data and Batching</h3>
+<p>We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million sentence pairs. Sentences were encoded using byte-pair encoding [3], which has a shared source-target vocabulary of about 37000 tokens. For English-French, we used the significantly larger WMT 2014 English-French dataset consisting of 36M sentences and split tokens into a 32000 word-piece vocabulary [38]. Sentence pairs were batched together by approximate sequence length. Each training batch contained a set of sentence pairs containing approximately 25000 source tokens and 25000 target tokens.</p>
+<h3 id="52-hardware-and-schedule">5.2 Hardware and Schedule</h3>
+<p>We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds. We trained the base models for a total of 100,000 steps or 12 hours. For our big models, (described on the bottom line of table 3), step time was 1.0 seconds. The big models were trained for 300,000 steps (3.5 days).</p>
+<h3 id="53-optimizer">5.3 Optimizer</h3>
+<p>We used the Adam optimizer [20] with $\beta_{1}=0.9$, $\beta_{2}=0.98$ and $\epsilon=10^{-9}$. We varied the learning rate over the course of training, according to the formula:</p>
+<p>$$lrate=d_{\text{model}}^{-0.5}\cdot\min({step_num}^{-0.5},{step_num}\cdot{warmup_steps}^{-1.5})$$ (3)</p>
+<p>This corresponds to increasing the learning rate linearly for the first $warmup_steps$ training steps, and decreasing it thereafter proportionally to the inverse square root of the step number. We used $warmup_steps=4000$.</p>
+<h3 id="54-regularization">5.4 Regularization</h3>
+<p>We employ three types of regularization during training:</p>
+<h5 id="residual-dropout">Residual Dropout</h5>
+<p>We apply dropout [33] to the output of each sub-layer, before it is added to the sub-layer input and normalized. In addition, we apply dropout to the sums of the embeddings and the positional encodings in both the encoder and decoder stacks. For the base model, we use a rate of $P_{drop}=0.1$.</p>
+<h5 id="label-smoothing">Label Smoothing</h5>
+<p>During training, we employed label smoothing of value $\epsilon_{ls}=0.1$ [36]. This hurts perplexity, as the model learns to be more unsure, but improves accuracy and BLEU score.</p>
+<h2 id="_1">直訳</h2>
+<p>本節では、我々のモデルの訓練体制（training regime）を説明する。</p>
+<h3 id="51-training-data-and-batching_1">5.1 訓練データとバッチ化（Training Data and Batching）</h3>
+<p>我々は、約450万の文ペアからなる標準的なWMT 2014英語-ドイツ語データセットで訓練した。文はバイトペアエンコーディング[3]を用いて符号化され、これは約37000トークンの共有されたソース・ターゲット語彙を持つ。英語-フランス語については、3600万文からなる大幅に大きなWMT 2014英語-フランス語データセットを用い、トークンを32000のワードピース語彙[38]に分割した。文ペアは、おおよその系列長によって一緒にバッチ化された。各訓練バッチには、約25000のソーストークンと約25000のターゲットトークンを含む文ペアの集合が含まれていた。</p>
+<h3 id="52-hardware-and-schedule_1">5.2 ハードウェアとスケジュール（Hardware and Schedule）</h3>
+<p>我々は、8基のNVIDIA P100 GPUを搭載した1台のマシンでモデルを訓練した。本論文全体で述べるハイパーパラメータを用いるベースモデルについては、各訓練ステップは約0.4秒かかった。ベースモデルは合計100,000ステップ、すなわち12時間訓練した。ビッグモデル（Table 3の最下行で述べる）については、ステップ時間は1.0秒だった。ビッグモデルは300,000ステップ（3.5日間）訓練した。</p>
+<h3 id="53-optimizer_1">5.3 最適化手法（Optimizer）</h3>
+<p>我々は、$\beta_{1}=0.9$、$\beta_{2}=0.98$、$\epsilon=10^{-9}$ としたAdam最適化手法（Adam optimizer）[20]を用いた。訓練の過程で学習率を次の式に従って変化させた：</p>
+<p>$$lrate=d_{\text{model}}^{-0.5}\cdot\min({step_num}^{-0.5},{step_num}\cdot{warmup_steps}^{-1.5})$$ (3)</p>
+<p>これは、最初の $warmup_steps$ 訓練ステップの間は学習率を線形に増加させ、その後はステップ数の逆平方根に比例して減少させることに対応する。我々は $warmup_steps=4000$ を用いた。</p>
+<h3 id="54-regularization_1">5.4 正則化（Regularization）</h3>
+<p>訓練中、我々は3種類の正則化を用いる：</p>
+<h5 id="residual-dropout_1">残差ドロップアウト（Residual Dropout）</h5>
+<p>我々はドロップアウト[33]を各サブ層の出力に適用する。これはサブ層入力に加算され正規化される前に行う。加えて、エンコーダスタックとデコーダスタックの両方において、埋め込みと位置エンコーディングの和にもドロップアウトを適用する。ベースモデルについては、$P_{drop}=0.1$ の割合を用いる。</p>
+<h5 id="label-smoothing_1">ラベル平滑化（Label Smoothing）</h5>
+<p>訓練中、我々は $\epsilon_{ls}=0.1$ の値のラベル平滑化（label smoothing）[36]を用いた。これは、モデルがより不確かになることを学ぶため、パープレキシティを悪化させるが、精度とBLEUスコアを改善する。</p>
+<h2 id="_2">章まとめ</h2>
+<ul>
+<li>訓練データ：WMT 2014英語-ドイツ語は約450万文ペア、バイトペアエンコーディングで約37000トークンの共有語彙。英語-フランス語は3600万文、32000のワードピース語彙。バッチはおおよその系列長でまとめ、各バッチは約25000ソーストークン＋約25000ターゲットトークン。</li>
+<li>ハードウェア：8基のNVIDIA P100 GPUを搭載した1台のマシン。ベースモデルは1ステップ約0.4秒、合計100,000ステップ（12時間）。ビッグモデルは1ステップ1.0秒、300,000ステップ（3.5日間）。</li>
+<li>最適化手法：Adam（$\beta_{1}=0.9$、$\beta_{2}=0.98$、$\epsilon=10^{-9}$）。学習率は式(3)に従い、最初の $warmup_steps=4000$ ステップで線形に増加させ、その後はステップ数の逆平方根に比例して減少させる。</li>
+<li>正則化（3種類）：残差ドロップアウト（各サブ層出力への適用、埋め込み＋位置エンコーディングの和への適用、ベースモデルでは $P_{drop}=0.1$）、ラベル平滑化（$\epsilon_{ls}=0.1$。パープレキシティは悪化するが精度とBLEUは改善）。</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="05-training.md">05-training.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

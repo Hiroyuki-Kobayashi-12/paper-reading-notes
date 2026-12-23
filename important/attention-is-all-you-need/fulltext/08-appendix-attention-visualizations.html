@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attention Visualizations（注意の可視化・付録） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ important / attention-is-all-you-need / fulltext</nav>
+<h1>Attention Visualizations（注意の可視化・付録）</h1>
+<p>08-appendix-attention-visualizations.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#attention-visualizations">Attention Visualizations（注意の可視化・付録）</a><ul>
+<li><a href="#english">原文（English）</a></li>
+<li><a href="#_1">直訳</a></li>
+<li><a href="#_2">章まとめ</a></li>
+<li><a href="#_3">確認メモ</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="attention-visualizations">Attention Visualizations（注意の可視化・付録）</h1>
+<h2 id="english">原文（English）</h2>
+<blockquote>
+<p><strong>Figure 3:</strong> An example of the attention mechanism following long-distance dependencies in the encoder self-attention in layer 5 of 6. Many of the attention heads attend to a distant dependency of the verb 'making', completing the phrase 'making…more difficult'. Attentions here shown only for the word 'making'. Different colors represent different heads. Best viewed in color.</p>
+</blockquote>
+<p><img alt="Figure 3 切り抜き" src="../images/fig3.svg" /></p>
+<blockquote>
+<p><strong>Figure 4:</strong> Two attention heads, also in layer 5 of 6, apparently involved in anaphora resolution. Top: Full attentions for head 5. Bottom: Isolated attentions from just the word 'its' for attention heads 5 and 6. Note that the attentions are very sharp for this word.</p>
+</blockquote>
+<p><img alt="Figure 4 切り抜き" src="../images/fig4.svg" /></p>
+<blockquote>
+<p><strong>Figure 5:</strong> Many of the attention heads exhibit behaviour that seems related to the structure of the sentence. We give two such examples above, from two different heads from the encoder self-attention at layer 5 of 6. The heads clearly learned to perform different tasks.</p>
+</blockquote>
+<p><img alt="Figure 5 切り抜き" src="../images/fig5.svg" /></p>
+<h2 id="_1">直訳</h2>
+<blockquote>
+<p><strong>図3（Figure 3）：</strong> 6層中の第5層のエンコーダ自己注意において、長距離依存関係を追跡する注意機構の例。多くの注意ヘッドが、動詞「making」の遠い依存関係に注意を向け、「making…more difficult」という句を完成させている。ここに示す注意は「making」という単語に対するものだけである。異なる色が異なるヘッドを表す。カラーでの閲覧が最適である。</p>
+</blockquote>
+<p><img alt="Figure 3 切り抜き" src="../images/fig3.svg" /></p>
+<blockquote>
+<p><strong>図4（Figure 4）：</strong> 同じく6層中の第5層の2つの注意ヘッド。どうやら照応（anaphora）解決に関与しているようである。上：ヘッド5の完全な注意。下：注意ヘッド5と6について、「its」という単語だけからの分離された注意。この単語に対する注意は非常にシャープであることに注意されたい。</p>
+</blockquote>
+<p><img alt="Figure 4 切り抜き" src="../images/fig4.svg" /></p>
+<blockquote>
+<p><strong>図5（Figure 5）：</strong> 多くの注意ヘッドが、文の構造に関連するように見える振る舞いを示す。上記では、6層中の第5層のエンコーダ自己注意の2つの異なるヘッドから、そのような例を2つ挙げる。ヘッドは明らかに異なるタスクを行うことを学習した。</p>
+</blockquote>
+<p><img alt="Figure 5 切り抜き" src="../images/fig5.svg" /></p>
+<h2 id="_2">章まとめ</h2>
+<ul>
+<li>本節は arXiv HTML版では References の後に置かれた「Attention Visualizations」で、本文 §4 の末尾で「付録で提示し議論する」と言及された注意分布の例である。</li>
+<li>Figure 3：6層中の第5層のエンコーダ自己注意。動詞「making」の遠距離依存関係（「making…more difficult」）を多くのヘッドが追跡する。</li>
+<li>Figure 4：同じく第5層の2つのヘッドで、照応解決に関与していると見られるもの。ヘッド5の完全な注意と、「its」からの分離された注意（ヘッド5・6）。「its」に対する注意は非常にシャープ。</li>
+<li>Figure 5：第5層のエンコーダ自己注意の2つの異なるヘッドの例。多くのヘッドが文の構造に関連する振る舞いを示し、ヘッドごとに異なるタスクを学習していることが分かる。</li>
+</ul>
+<h2 id="_3">確認メモ</h2>
+<ul>
+<li>原論文の PDF 版ではこの節は付録（Appendix）にあたるが、arXiv HTML 版（v7）では References の後に「Attention Visualizations」として置かれている。タスク指示に従い、付録として 08-appendix-attention-visualizations.md に収録した。</li>
+<li>Figure 3〜5 は本文中にキャプションのみがあり、図そのものは画像ファイル（fig3.svg / fig4.svg / fig5.svg）として収録済み。</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="08-appendix-attention-visualizations.md">08-appendix-attention-visualizations.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

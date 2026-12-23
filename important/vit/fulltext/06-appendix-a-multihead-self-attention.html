@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>付録A マルチヘッド自己注意（Appendix A Multihead Self-attention） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ important / vit / fulltext</nav>
+<h1>付録A マルチヘッド自己注意（Appendix A Multihead Self-attention）</h1>
+<p>06-appendix-a-multihead-self-attention.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#a-appendix-a-multihead-self-attention">付録A マルチヘッド自己注意（Appendix A Multihead Self-attention）</a><ul>
+<li><a href="#english">原文（English）</a></li>
+<li><a href="#_1">直訳</a></li>
+<li><a href="#_2">章まとめ</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="a-appendix-a-multihead-self-attention">付録A マルチヘッド自己注意（Appendix A Multihead Self-attention）</h1>
+<h2 id="english">原文（English）</h2>
+<p>Standard $\mathbf{qkv}$ self-attention (SA, Vaswani et al. (2017)) is a popular building block for neural architectures. For each element in an input sequence $\mathbf{z}\in\mathbb{R}^{N\times D}$, we compute a weighted sum over all values $\mathbf{v}$ in the sequence. The attention weights $A_{ij}$ are based on the pairwise similarity between two elements of the sequence and their respective query $\mathbf{q}^{i}$ and key $\mathbf{k}^{j}$ representations.</p>
+<p>$$
+[\mathbf{q},\mathbf{k},\mathbf{v}] = \mathbf{z}\mathbf{U}<em>{qkv}, \qquad \mathbf{U}</em>{qkv}\in\mathbb{R}^{D\times 3D_{h}}, \tag{5}
+$$</p>
+<p>$$
+A = \operatorname{softmax}\left(\mathbf{q}\mathbf{k}^{\top}/\sqrt{D_{h}}\right), \qquad A\in\mathbb{R}^{N\times N}, \tag{6}
+$$</p>
+<p>$$
+\operatorname{SA}(\mathbf{z}) = A\mathbf{v}. \tag{7}
+$$</p>
+<p>Multihead self-attention (MSA) is an extension of SA in which we run $k$ self-attention operations, called “heads”, in parallel, and project their concatenated outputs. To keep compute and number of parameters constant when changing $k$, $D_{h}$ (Eq. 5) is typically set to $D/k$.</p>
+<p>$$
+\operatorname{MSA}(\mathbf{z}) = [\operatorname{SA}<em>{1}(z);\operatorname{SA}</em>{2}(z);\cdots;\operatorname{SA}<em>{k}(z)]\,\mathbf{U}</em>{msa}, \qquad \mathbf{U}<em>{msa}\in\mathbb{R}^{k\cdot D</em>{h}\times D} \tag{8}
+$$</p>
+<h2 id="_1">直訳</h2>
+<p>標準的な $\mathbf{qkv}$ 自己注意（SA、Vaswani et al. (2017)）は、ニューラルアーキテクチャの一般的な構成要素である。入力系列 $\mathbf{z}\in\mathbb{R}^{N\times D}$ の各要素について、系列中のすべての値（value）$\mathbf{v}$ に対する重み付き和を計算する。注意重み $A_{ij}$ は、系列の2つの要素の間のペアワイズな類似度と、それぞれのクエリ $\mathbf{q}^{i}$ およびキー $\mathbf{k}^{j}$ 表現に基づく。</p>
+<p>$$
+[\mathbf{q},\mathbf{k},\mathbf{v}] = \mathbf{z}\mathbf{U}<em>{qkv}, \qquad \mathbf{U}</em>{qkv}\in\mathbb{R}^{D\times 3D_{h}}, \tag{5}
+$$</p>
+<p>$$
+A = \operatorname{softmax}\left(\mathbf{q}\mathbf{k}^{\top}/\sqrt{D_{h}}\right), \qquad A\in\mathbb{R}^{N\times N}, \tag{6}
+$$</p>
+<p>$$
+\operatorname{SA}(\mathbf{z}) = A\mathbf{v}. \tag{7}
+$$</p>
+<p>マルチヘッド自己注意（MSA）はSAの拡張であり、「ヘッド」と呼ばれる $k$ 個の自己注意操作を並列に実行し、それらを連結した出力を射影する。$k$ を変えたときに計算量とパラメータ数を一定に保つため、$D_{h}$（式5）は通常 $D/k$ に設定される。</p>
+<p>$$
+\operatorname{MSA}(\mathbf{z}) = [\operatorname{SA}<em>{1}(z);\operatorname{SA}</em>{2}(z);\cdots;\operatorname{SA}<em>{k}(z)]\,\mathbf{U}</em>{msa}, \qquad \mathbf{U}<em>{msa}\in\mathbb{R}^{k\cdot D</em>{h}\times D} \tag{8}
+$$</p>
+<h2 id="_2">章まとめ</h2>
+<ul>
+<li>標準的なqkv自己注意（SA）は、入力系列 $\mathbf{z}\in\mathbb{R}^{N\times D}$ からクエリ・キー・値を線形射影で作り（式5）、クエリとキーの類似度を $\sqrt{D_{h}}$ で割ってsoftmaxを取った注意重み $A\in\mathbb{R}^{N\times N}$（式6）で値の重み付き和を取る（式7）。</li>
+<li>マルチヘッド自己注意（MSA）は、$k$ 個の「ヘッド」の自己注意を並列に実行し、連結した出力を $\mathbf{U}_{msa}$ で射影する拡張である（式8）。</li>
+<li>ヘッド数 $k$ を変えても計算量とパラメータ数を一定に保つため、ヘッドごとの次元 $D_{h}$ は通常 $D/k$ に設定される。</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="06-appendix-a-multihead-self-attention.md">06-appendix-a-multihead-self-attention.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

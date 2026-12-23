@@ -14,7 +14,7 @@ Figure 1 illustrates the execution cycle. At each step, the runtime constructs a
 
 > Figure 1: Overview of the SKILL.state architecture.（図1：SKILL.state アーキテクチャの概要。図そのものは arXiv HTML 版の Figure 1 を参照）
 
-![Figure 1 切り抜き](../images/fig1.png)
+![Figure 1 切り抜き](../images/fig1.svg)
 
 ### 3.1 Execution State and Schema Authoring
 

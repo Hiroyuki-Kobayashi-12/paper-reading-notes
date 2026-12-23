@@ -4,7 +4,7 @@
 
 Figure 1: Model overview. We split an image into fixed-size patches, linearly embed each of them, add position embeddings, and feed the resulting sequence of vectors to a standard Transformer encoder. In order to perform classification, we use the standard approach of adding an extra learnable "classification token" to the sequence. The illustration of the Transformer encoder was inspired by Vaswani et al. (2017).
 
-![Figure 1 切り抜き](../images/fig1.png)
+![Figure 1 切り抜き](../images/fig1.svg)
 
 In model design we follow the original Transformer (Vaswani et al., 2017) as closely as possible. An advantage of this intentionally simple setup is that scalable NLP Transformer architectures – and their efficient implementations – can be used almost out of the box.
 
@@ -43,7 +43,7 @@ Typically, we pre-train ViT on large datasets, and fine-tune to (smaller) downst
 
 図1：モデルの概要。私たちは画像を固定サイズのパッチに分割し、それぞれを線形に埋め込み、位置埋め込みを加え、その結果得られるベクトルの系列を標準的なTransformerエンコーダに入力する。分類を行うために、系列に追加の学習可能な「分類トークン（classification token）」を加えるという標準的なアプローチを用いる。Transformerエンコーダの図はVaswani et al. (2017)に触発されたものである。
 
-![Figure 1 切り抜き](../images/fig1.png)
+![Figure 1 切り抜き](../images/fig1.svg)
 
 モデル設計において、私たちは元のTransformer（Vaswani et al., 2017）に可能な限り忠実に従う。この意図的にシンプルな設定の利点は、スケーラブルなNLP Transformerアーキテクチャ――およびその効率的な実装――を、ほぼそのまま（out of the boxで）使えることである。
 

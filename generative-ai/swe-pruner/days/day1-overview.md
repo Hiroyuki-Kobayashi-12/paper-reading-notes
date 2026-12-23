@@ -5,7 +5,7 @@ arXiv:2601.16746（v4）
 位置づけ：本流（生成AIカテゴリー）・5日構成の1日目
 プロジェクトページ：https://github.com/Ayanami1314/swe-pruner
 
-![説明画像](../images/day1-overview.png)
+![説明画像](../images/day1-overview.svg)
 
 ## 今日の問い
 

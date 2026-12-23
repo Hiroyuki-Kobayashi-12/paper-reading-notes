@@ -15,7 +15,7 @@ The first case examines task django__django-10554, which requires fixing a missi
 
 Table 9: Comparison of agent behaviors on django__django-10554. Baseline exhausts limits while Pruner succeeds with 83.3% token reduction.
 
-![Table 9 切り抜き](../images/table9.png)
+![Table 9 切り抜き](../images/table9.svg)
 
 Examining the trajectory reveals fundamental differences in exploration strategy. The Baseline agent engages in extensive breadth-first file reading, issuing commands such as `find . -name "*.py" | grep union` followed by repeated segmented reads using `sed -n 'x,y'` across numerous files. This results in accumulation of redundant context from tangentially related code. Meanwhile, the Pruner agent directly navigates to the core file django/db/models/sql/query.py, reads it with line numbers (cat -n), and identifies the relevant branch (if self.combinator: ...) for modification. By filtering out irrelevant sections during file reads, the pruner enables the agent to maintain a focused working context, avoiding the context overflow that derails the Baseline.
 
@@ -30,7 +30,7 @@ The second case analyzes task django__django-11740, which requires adding foreig
 
 Table 10: Comparison on django__django-11740. Both succeed, but Pruner achieves 30.2% reduction in peak prompt length.
 
-![Table 10 切り抜き](../images/table10.png)
+![Table 10 切り抜き](../images/table10.svg)
 
 Analysis of the trajectories shows that both agents converge on the same logical solution, modifying autodetector.py to adjust the _get_dependencies_for_foreign_key invocation. However, their reading strategies differ qualitatively. The Baseline agent performs multiple segmented reads of the target file and creates temporary validation scripts (e.g., python /tmp/test_uuid_to_fk3.py) to verify understanding, accumulating historical noise from these exploratory steps. The Pruner agent reads the complete file with line numbers once, directly edits the relevant section, and avoids auxiliary validation artifacts. This behavioral shift reflects a transition from defensive exploration to confident intervention, enabled by cleaner, more focused context at each decision point.
 
@@ -53,7 +53,7 @@ SWE-Bench実験からの集計統計を補完するため、2つの設定の下�
 
 表9：django__django-10554におけるエージェントの振る舞いの比較。Baselineは上限を使い果たす一方、Prunerは83.3%のトークン削減で成功する。
 
-![Table 9 切り抜き](../images/table9.png)
+![Table 9 切り抜き](../images/table9.svg)
 
 軌跡を検討すると、探索戦略における根本的な違いが明らかになる。Baselineエージェントは広範な幅優先のファイル読み取りを行い、`find . -name "*.py" | grep union` のようなコマンドを発行し、続いて多数のファイルにわたって `sed -n 'x,y'` を用いた分割読み取りを繰り返す。これにより、接線的に関連するコードからの冗長な文脈が蓄積する。一方、Prunerエージェントは中核ファイルdjango/db/models/sql/query.pyへ直接移動し、行番号付きで読み取り（cat -n）、修正すべき関連分岐（if self.combinator: ...）を特定する。ファイル読み取り時に無関係なセクションをフィルタリングすることで、プルーナーはエージェントが焦点の定まった作業文脈を維持できるようにし、Baselineを脱線させる文脈オーバーフローを回避する。
 
@@ -68,7 +68,7 @@ SWE-Bench実験からの集計統計を補完するため、2つの設定の下�
 
 表10：django__django-11740における比較。両者とも成功するが、Prunerはピークプロンプト長の30.2%削減を達成する。
 
-![Table 10 切り抜き](../images/table10.png)
+![Table 10 切り抜き](../images/table10.svg)
 
 軌跡の分析は、両エージェントが同じ論理的解法に収束し、_get_dependencies_for_foreign_keyの呼び出しを調整するためにautodetector.pyを修正することを示す。しかし、その読み取り戦略は質的に異なる。Baselineエージェントは対象ファイルの分割読み取りを複数回行い、理解を検証するために一時的な検証スクリプト（例：python /tmp/test_uuid_to_fk3.py）を作成し、これらの探索的ステップからの歴史的ノイズを蓄積する。Prunerエージェントは完全なファイルを行番号付きで一度読み取り、関連セクションを直接編集し、補助的な検証成果物を回避する。この振る舞いの変化は、各意思決定時点でよりクリーンで焦点の定まった文脈によって可能になる、防御的な探索から自信のある介入への移行を反映する。
 

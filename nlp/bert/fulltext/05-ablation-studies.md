@@ -89,7 +89,7 @@ Results are presented in Table 7. BERT${}_{\textsc{LARGE}}$ performs competitive
 
 **表5（Table 5）：BERT${}_{\textsc{BASE}}$ アーキテクチャを用いた事前学習タスクに関するアブレーション。「No NSP」は次文予測タスクなしで訓練される。「LTR & No NSP」はOpenAI GPTのように、次文予測なしで左から右のLMとして訓練される。「+ BiLSTM」は、ファインチューニング中に「LTR + No NSP」モデルの上にランダムに初期化されたBiLSTMを追加する。**
 
-![Table 5 切り抜き](../images/table5.png)
+![Table 5 切り抜き](../images/table5.svg)
 
 （数値は原文の Table 5 を参照。BERT${}_{\textsc{BASE}}$ は MNLI-m 84.4 / QNLI 88.4 / MRPC 86.7 / SST-2 92.7 / SQuAD 88.5。No NSP は QNLI 84.9・SQuAD 87.9へ低下、LTR & No NSP は MRPC 77.5・SQuAD 77.8へ大きく低下する。）
 
@@ -107,7 +107,7 @@ SQuADについては、トークンレベルの隠れ状態が右側の文脈を
 
 **表6（Table 6）：BERTのモデルサイズに関するアブレーション。#L = 層の数；#H = 隠れサイズ；#A = 注意ヘッドの数。「LM (ppl)」は、ホールドアウトされた訓練データのマスク化LMのパープレキシティ（perplexity）である。**
 
-![Table 6 切り抜き](../images/table6.png)
+![Table 6 切り抜き](../images/table6.svg)
 
 （数値は原文の Table 6 を参照。最大構成 (L=24, H=1024, A=16) は LM (ppl) 3.23、MNLI-m 86.6、MRPC 87.8、SST-2 93.7。）
 
@@ -125,7 +125,7 @@ SQuADについては、トークンレベルの隠れ状態が右側の文脈を
 
 **表7（Table 7）：CoNLL-2003固有表現認識の結果。ハイパーパラメータはDevセットを用いて選択された。報告されるDevとTestのスコアは、それらのハイパーパラメータを用いた5回のランダムリスタートの平均である。**
 
-![Table 7 切り抜き](../images/table7.png)
+![Table 7 切り抜き](../images/table7.svg)
 
 （数値は原文の Table 7 を参照。ファインチューニングでは BERT${}_{\textsc{LARGE}}$ が Dev F1 96.6 / Test F1 92.8。特徴量ベースの最良「Concat Last Four Hidden」は Dev F1 96.1。）
 

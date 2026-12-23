@@ -8,7 +8,7 @@ Figure 7 present the complete distribution shifts for both models, revealing con
 
 Figure 7: Comprehensive efficiency analysis on SWE-Bench Verified. SWE-Pruner (orange) achieves substantial reductions compared to baseline (gray). (a) With Claude Sonnet 4.5: 38.7% in prompt tokens, 40.8% in completion tokens, 39.2% in total tokens, and 18.3% in agent rounds. (b) With GLM 4.6: 44.2% in prompt tokens, 44.0% in completion tokens, 43.6% in total tokens, and 34.6% in agent rounds.
 
-![Figure 7 切り抜き](../images/fig7.png)
+![Figure 7 切り抜き](../images/fig7.svg)
 
 ## 直訳
 
@@ -18,7 +18,7 @@ Figure 7: Comprehensive efficiency analysis on SWE-Bench Verified. SWE-Pruner (o
 
 図7：SWE-Bench Verifiedにおける包括的な効率分析。SWE-Pruner（オレンジ）はベースライン（グレー）と比較して大幅な削減を達成する。(a) Claude Sonnet 4.5の場合：プロンプトトークンで38.7%、補完トークンで40.8%、総トークンで39.2%、エージェントラウンド数で18.3%の削減。(b) GLM 4.6の場合：プロンプトトークンで44.2%、補完トークンで44.0%、総トークンで43.6%、エージェントラウンド数で34.6%の削減。
 
-![Figure 7 切り抜き](../images/fig7.png)
+![Figure 7 切り抜き](../images/fig7.svg)
 
 ## 章まとめ
 

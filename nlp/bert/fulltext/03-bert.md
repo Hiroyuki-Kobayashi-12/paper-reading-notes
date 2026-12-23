@@ -104,7 +104,7 @@ BERTが多様な下流タスクを扱えるようにするため、我々の入�
 
 > **図2（Figure 2）：** BERTの入力表現。入力埋め込みは、トークン埋め込み、セグメンテーション埋め込み、位置埋め込みの和である。
 
-![Figure 2 切り抜き](../images/fig2.png)
+![Figure 2 切り抜き](../images/fig2.svg)
 
 ### 3.1 BERTの事前学習（Pre-training BERT）
 

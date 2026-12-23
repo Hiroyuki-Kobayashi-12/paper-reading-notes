@@ -97,7 +97,7 @@ In contrast to RNN sequence-to-sequence models [37], the Transformer outperforms
 
 **表2（Table 2）：Transformerは、訓練コストのごく一部で、英語→ドイツ語と英語→フランス語のnewstest2014テストにおいて、従来の最先端モデルよりも良いBLEUスコアを達成する。**
 
-![Table 2 切り抜き](../images/table2.png)
+![Table 2 切り抜き](../images/table2.svg)
 
 （表の数値は原文（English）の Table 2 を参照。Transformer (big) は英独28.4／英仏41.8 BLEU、訓練コスト $2.3\cdot 10^{19}$ FLOPs。Transformer (base model) は英独27.3／英仏38.1 BLEU、訓練コスト $3.3\cdot 10^{18}$ FLOPs。従来最良のアンサンブルは ConvS2S Ensemble の英独26.36／英仏41.29。）
 
@@ -113,7 +113,7 @@ Table 2は我々の結果を要約し、翻訳品質と訓練コストを文献�
 
 **表3（Table 3）：Transformerアーキテクチャのバリエーション。記載されていない値はベースモデルと同一である。すべての指標は、英語→ドイツ語翻訳の開発セットnewstest2013におけるものである。記載されたパープレキシティは、バイトペアエンコーディングによるワードピースあたりのものであり、単語あたりのパープレキシティと比較してはならない。**
 
-![Table 3 切り抜き](../images/table3.png)
+![Table 3 切り抜き](../images/table3.svg)
 
 （表の数値は原文（English）の Table 3 を参照。ベースモデルは N=6, $d_{\text{model}}$=512, $d_{ff}$=2048, h=8, $d_{k}$=$d_{v}$=64, $P_{drop}$=0.1, $\epsilon_{ls}$=0.1, 100K steps, PPL 4.92, BLEU(dev) 25.8, 65M params。ビッグモデルは N=6, $d_{\text{model}}$=1024, $d_{ff}$=4096, h=16, $P_{drop}$=0.3, 300K steps, PPL 4.33, BLEU(dev) 26.4, 213M params。）
 
@@ -127,7 +127,7 @@ Table 3の行(B)では、注意のキーサイズ $d_{k}$ を小さくすると�
 
 **表4（Table 4）：Transformerは英語構成素構文解析によく汎化する（結果はWSJのSection 23におけるもの）。**
 
-![Table 4 切り抜き](../images/table4.png)
+![Table 4 切り抜き](../images/table4.svg)
 
 （表の数値は原文（English）の Table 4 を参照。Transformer (4 layers) は WSJ onlyでF1 91.3、semi-supervisedでF1 92.7。最良は Dyer et al. (2016) [8] の generative で93.3。）
 

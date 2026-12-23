@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Appendix A. Runtime Prompts（付録A：ランタイムプロンプト） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ generative-ai / skill-state / fulltext</nav>
+<h1>Appendix A. Runtime Prompts（付録A：ランタイムプロンプト）</h1>
+<p>08-appendix-a-runtime-prompts.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#appendix-a-runtime-promptsa">Appendix A. Runtime Prompts（付録A：ランタイムプロンプト）</a><ul>
+<li><a href="#english">原文（English）</a><ul>
+<li><a href="#a1-prompt-runtime-react-style">A.1 Prompt Runtime (ReAct-style)</a></li>
+<li><a href="#a2-memory-augmented-runtime">A.2 Memory-Augmented Runtime</a></li>
+<li><a href="#a3-stateful-runtime-langgraph-style">A.3 Stateful Runtime (LangGraph-style)</a></li>
+<li><a href="#a4-skillstate-runtime">A.4 SKILL.state Runtime</a></li>
+</ul>
+</li>
+<li><a href="#_1">直訳</a><ul>
+<li><a href="#a1-prompt-react">A.1 Prompt ランタイム（ReAct 方式）</a></li>
+<li><a href="#a2-memory-augmented-runtime_1">A.2 メモリ拡張ランタイム（Memory-Augmented Runtime）</a></li>
+<li><a href="#a3-stateful-langgraph">A.3 Stateful ランタイム（LangGraph 方式）</a></li>
+<li><a href="#a4-skillstate">A.4 SKILL.state ランタイム</a></li>
+</ul>
+</li>
+<li><a href="#_2">章まとめ</a></li>
+<li><a href="#_3">確認メモ</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="appendix-a-runtime-promptsa">Appendix A. Runtime Prompts（付録A：ランタイムプロンプト）</h1>
+<h2 id="english">原文（English）</h2>
+<p>This appendix provides the exact system prompts used by the four evaluated runtimes. To ensure reproducibility, all prompts are presented exactly as they were dynamically constructed and formatted in the benchmark execution loop.</p>
+<h3 id="a1-prompt-runtime-react-style">A.1 Prompt Runtime (ReAct-style)</h3>
+<pre><code>Instructions: {skill.instructions}
+
+History:
+Observation: {history[0].observation}
+Reasoning &amp; Action: {history[0].response}
+[... Appends all previous observations and actions ...]
+Latest Observation: {observation}
+Generate your next reasoning and action (format 'Action: &lt;cmd&gt;'):
+</code></pre>
+<h3 id="a2-memory-augmented-runtime">A.2 Memory-Augmented Runtime</h3>
+<pre><code>Instructions: {skill.instructions}
+
+Summarized History: {summary_string_of_past_steps}
+
+Recent History:
+Observation: {recent_observations[0]}
+Response: {recent_responses[0]}
+[... Appends the 3 most recent turns ...]
+Latest Observation: {observation}
+Generate your next reasoning and action (format 'Action: &lt;cmd&gt;'):
+</code></pre>
+<h3 id="a3-stateful-runtime-langgraph-style">A.3 Stateful Runtime (LangGraph-style)</h3>
+<pre><code>Instructions: {skill.instructions}
+
+Current State:
+{json.dumps(state, indent=2)}
+
+History:
+Observation: {history[0].observation}
+Response: {history[0].response}
+[... Appends all previous observations and actions ...]
+Latest Observation: {observation}
+Update the state if necessary, provide reasoning, and output 'Action: &lt;cmd&gt;'.
+To update state, use the format: StateUpdate: {&quot;key&quot;: &quot;value&quot;}
+</code></pre>
+<h3 id="a4-skillstate-runtime">A.4 SKILL.state Runtime</h3>
+<pre><code>Instructions: {skill.instructions}
+
+Skill Execution State: '''json
+{json.dumps(state, separators=(',', ':'))}
+
+Latest Observation: {observation}
+
+Provide your response with:
+1. Step-by-step reasoning (will be discarded after execution)
+2. A JSON block fenced with json ... containing both your State Patch and your Action. The JSON block MUST have exactly these two keys: {&quot;state_patch&quot;: {&lt;dict: your state updates, set keys to null to delete&gt;}, &quot;action&quot;: &quot;&lt;string: the exact command you want to execute&gt;&quot;}
+</code></pre>
+<p>Note: The skill.instructions placeholder dynamically injects the task-specific system prompt (e.g., the agent's persona, the available action space, and the environment rules). This ensures that across all runtime evaluations, the agent receives the exact same baseline instructions, isolating context management as the only independent variable.</p>
+<h2 id="_1">直訳</h2>
+<p>この付録は、評価された4つのランタイムで使用された正確なシステムプロンプト（system prompts）を提供する。再現性（reproducibility）を確保するために、すべてのプロンプトは、ベンチマークの実行ループにおいて動的に構成され整形された通りの形で正確に提示されている。</p>
+<h3 id="a1-prompt-react">A.1 Prompt ランタイム（ReAct 方式）</h3>
+<pre><code>Instructions: {skill.instructions}（指示：スキルの指示）
+
+History:（履歴）
+Observation: {history[0].observation}（観測）
+Reasoning &amp; Action: {history[0].response}（推論と行動）
+[... 過去のすべての観測と行動を追記する ...]
+Latest Observation: {observation}（最新の観測）
+Generate your next reasoning and action (format 'Action: &lt;cmd&gt;'):（次の推論と行動を生成せよ（書式は 'Action: &lt;cmd&gt;'））
+</code></pre>
+<h3 id="a2-memory-augmented-runtime_1">A.2 メモリ拡張ランタイム（Memory-Augmented Runtime）</h3>
+<pre><code>Instructions: {skill.instructions}
+
+Summarized History: {summary_string_of_past_steps}（要約された履歴：過去ステップの要約文字列）
+
+Recent History:（直近の履歴）
+Observation: {recent_observations[0]}
+Response: {recent_responses[0]}
+[... 直近3ターンを追記する ...]
+Latest Observation: {observation}
+Generate your next reasoning and action (format 'Action: &lt;cmd&gt;'):
+</code></pre>
+<h3 id="a3-stateful-langgraph">A.3 Stateful ランタイム（LangGraph 方式）</h3>
+<pre><code>Instructions: {skill.instructions}
+
+Current State:（現在の状態）
+{json.dumps(state, indent=2)}
+
+History:
+Observation: {history[0].observation}
+Response: {history[0].response}
+[... 過去のすべての観測と行動を追記する ...]
+Latest Observation: {observation}
+Update the state if necessary, provide reasoning, and output 'Action: &lt;cmd&gt;'.（必要なら状態を更新し、推論を示し、'Action: &lt;cmd&gt;' を出力せよ）
+To update state, use the format: StateUpdate: {&quot;key&quot;: &quot;value&quot;}（状態を更新するには書式 StateUpdate: {&quot;key&quot;: &quot;value&quot;} を使うこと）
+</code></pre>
+<h3 id="a4-skillstate">A.4 SKILL.state ランタイム</h3>
+<pre><code>Instructions: {skill.instructions}
+
+Skill Execution State: '''json（スキル実行状態）
+{json.dumps(state, separators=(',', ':'))}
+
+Latest Observation: {observation}
+
+Provide your response with:（応答には次を含めること）
+1. Step-by-step reasoning (will be discarded after execution)（ステップごとの推論（実行後に破棄される））
+2. A JSON block fenced with json ... containing both your State Patch and your Action. The JSON block MUST have exactly these two keys: {&quot;state_patch&quot;: {&lt;dict: your state updates, set keys to null to delete&gt;}, &quot;action&quot;: &quot;&lt;string: the exact command you want to execute&gt;&quot;}（State Patch と Action の両方を含む、json で囲まれた JSON ブロック。この JSON ブロックは正確に次の2つのキーを持たなければならない：{&quot;state_patch&quot;: {&lt;辞書：状態の更新。削除するキーは null を設定&gt;}, &quot;action&quot;: &quot;&lt;文字列：実行したい正確なコマンド&gt;&quot;}）
+</code></pre>
+<p>注記：skill.instructions プレースホルダは、タスク固有のシステムプロンプト（例：エージェントのペルソナ、利用可能な行動空間、環境のルール）を動的に注入する。これにより、すべてのランタイム評価にわたって、エージェントは正確に同じベースラインの指示を受け取り、コンテキスト管理（context management）が唯一の独立変数（independent variable）として分離されることが保証される。</p>
+<h2 id="_2">章まとめ</h2>
+<ul>
+<li>評価した4ランタイム（ReAct型、メモリ拡張型、Stateful型、SKILL.state）の正確なシステムプロンプトテンプレートを、再現性のためにそのまま収録した付録。</li>
+<li>構造の差は明確で、ReAct は全履歴、メモリ型は要約＋直近3ターン、Stateful は状態ブロック＋全履歴、SKILL.state は状態（JSON）＋最新観測のみを渡す。</li>
+<li>SKILL.state の応答形式は「破棄される推論」と、state_patch と action の2キーだけを持つ JSON ブロックに固定されている。</li>
+<li>skill.instructions は全ランタイム共通で動的に注入され、コンテキスト管理だけが独立変数になるよう統制されている。</li>
+</ul>
+<h2 id="_3">確認メモ</h2>
+<ul>
+<li>プロンプトテンプレートのコードブロックは、arXiv HTML のテキスト抽出では文字間に空白が挿入される形で取得されたため、本ファイルでは原文の意図に沿って空白・引用符を正規化して再現した。空白単位の完全な一致が必要な場合は、arXiv HTML 版（Appendix A）のコードブロック表示を直接確認すること。</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="08-appendix-a-runtime-prompts.md">08-appendix-a-runtime-prompts.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

@@ -5,7 +5,7 @@ arXiv:1706.03762（v7）
 位置づけ：本流（重要カテゴリー）・5日構成の2日目
 公式リポジトリ：https://github.com/tensorflow/tensor2tensor
 
-![説明画像](../images/day2-problem-background.png)
+![説明画像](../images/day2-problem-background.svg)
 
 ## 今日の問い
 

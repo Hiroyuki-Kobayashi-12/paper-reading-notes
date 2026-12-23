@@ -117,7 +117,7 @@ BERT${}_{\textsc{LARGE}}$ はすべてのタスクで BERT${}_{\textsc{BASE}}$ �
 
 **表1（Table 1）：GLUEのTest結果。評価サーバ（https://gluebenchmark.com/leaderboard）によってスコア付けされる。各タスクの下の数字は訓練例の数を表す。「Average」列は、問題のあるWNLIセットを除外しているため、公式GLUEスコアとは少し異なる。（脚注9：https://gluebenchmark.com/faq の質問10を参照。）BERTとOpenAI GPTは単一モデル・単一タスクである。QQPとMRPCにはF1スコアが、STS-Bにはスピアマン相関（Spearman correlations）が、その他のタスクには精度スコアが報告される。BERTを構成要素の1つとして用いるエントリは除外する。**
 
-![Table 1 切り抜き](../images/table1.png)
+![Table 1 切り抜き](../images/table1.svg)
 
 （表の数値は原文（English）の Table 1 を参照。BERT${}_{\textsc{BASE}}$ の Average は79.6、BERT${}_{\textsc{LARGE}}$ の Average は82.1、OpenAI GPTは75.1。MNLI-(m/mm) は BERT${}_{\textsc{LARGE}}$ が86.7/85.9、OpenAI GPTが82.1/81.4。）
 
@@ -129,7 +129,7 @@ Stanford Question Answering Dataset（SQuAD v1.1）は、100k件のクラウド�
 
 **表2（Table 2）：SQuAD 1.1の結果。BERTのアンサンブルは、異なる事前学習チェックポイントとファインチューニングのシードを用いる7倍のシステムである。**
 
-![Table 2 切り抜き](../images/table2.png)
+![Table 2 切り抜き](../images/table2.svg)
 
 （表の数値は原文の Table 2 を参照。最良の BERT${}_{\textsc{LARGE}}$（Ens.+TriviaQA）は Test EM 87.4 / F1 93.2、人間は Test EM 82.3 / F1 91.2。）
 
@@ -147,7 +147,7 @@ SQuAD 2.0タスクは、提供された段落の中に短い答えが存在し�
 
 **表3（Table 3）：SQuAD 2.0の結果。BERTを構成要素の1つとして用いるエントリは除外する。**
 
-![Table 3 切り抜き](../images/table3.png)
+![Table 3 切り抜き](../images/table3.svg)
 
 （表の数値は原文の Table 3 を参照。BERT${}_{\textsc{LARGE}}$（Single）は Test EM 80.0 / F1 83.1。）
 
@@ -161,7 +161,7 @@ SWAGデータセットでファインチューニングする際、我々は4つ
 
 **表4（Table 4）：SWAGのDevとTestの精度。† 人間の性能は、SWAG論文で報告されているように、100サンプルで測定される。**
 
-![Table 4 切り抜き](../images/table4.png)
+![Table 4 切り抜き](../images/table4.svg)
 
 （表の数値は原文の Table 4 を参照。BERT${}_{\textsc{LARGE}}$ は Dev 86.6 / Test 86.3、OpenAI GPTは Test 78.0。）
 

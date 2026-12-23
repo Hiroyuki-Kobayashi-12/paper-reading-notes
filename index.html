@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>paper-reading-notes — 論文解説の本棚</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:36px 20px 22px}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:34px;line-height:1.4;margin:0 0 8px}
+header.band p{margin:0;color:#3d5266}
+main{padding:28px 20px 48px}
+h2{font-size:25px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin:36px 0 16px}
+a{color:#1b5fa8}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.card{border:1px solid #c9d9ea;border-top:5px solid #7fb2e0;border-radius:12px;
+  padding:16px 18px;background:#ffffff}
+.card.current{border-top-color:#f2c230;background:#fffdf5}
+.card h3{margin:4px 0 6px;font-size:21px;line-height:1.45}
+.card p{margin:0 0 8px;color:#3d5266;font-size:16px}
+.tag{display:inline-block;background:#eaf3fb;color:#1b5fa8;border-radius:999px;
+  padding:0 12px;font-size:14px;font-weight:700}
+.tag.current{background:#fdf0c2;color:#6b5200}
+.card ul{margin:8px 0 0;padding-left:20px;font-size:16px}
+ul.dates{columns:3;column-gap:32px;padding-left:22px;margin:0}
+@media(max-width:640px){ul.dates{columns:2}header.band h1{font-size:27px}}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>paper-reading-notes — 論文解説の本棚</h1>
+<p>論文を1本ずつ、5日間かけてガッツリ読む学習シリーズ。全文対訳・5日分の解説・説明画像・図表切り抜きをまとめています。</p>
+</div></header>
+
+<main class="wrap">
+<h2>現在の本棚</h2>
+<div class="grid">
+  <article class="card current">
+    <span class="tag current">生成AI・進行中</span>
+    <h3><a href="generative-ai/swe-pruner/README.html">SWE-Pruner</a></h3>
+    <p>2026-12-23〜12-27（本流）。コーディングエージェントの文脈圧縮。</p>
+    <ul>
+      <li><a href="generative-ai/swe-pruner/days/README.html">5日分の解説</a></li>
+      <li><a href="generative-ai/swe-pruner/fulltext/README.html">全文対訳</a></li>
+    </ul>
+  </article>
+  <article class="card">
+    <span class="tag">重要・完結</span>
+    <h3><a href="important/vit/README.html">ViT</a></h3>
+    <p>2026-12-18〜12-22。Vision Transformer。</p>
+    <ul>
+      <li><a href="important/vit/days/README.html">5日分の解説</a></li>
+      <li><a href="important/vit/fulltext/README.html">全文対訳</a></li>
+    </ul>
+  </article>
+  <article class="card">
+    <span class="tag">重要・完結</span>
+    <h3><a href="important/mamba/README.html">Mamba</a></h3>
+    <p>2026-12-13〜12-17。状態空間モデル。</p>
+    <ul>
+      <li><a href="important/mamba/days/README.html">5日分の解説</a></li>
+      <li><a href="important/mamba/fulltext/README.html">全文対訳</a></li>
+    </ul>
+  </article>
+  <article class="card">
+    <span class="tag">重要・完結</span>
+    <h3><a href="important/attention-is-all-you-need/README.html">Attention Is All You Need</a></h3>
+    <p>2026-12-08〜12-12。Transformerの原論文。</p>
+    <ul>
+      <li><a href="important/attention-is-all-you-need/days/README.html">5日分の解説</a></li>
+      <li><a href="important/attention-is-all-you-need/fulltext/README.html">全文対訳</a></li>
+    </ul>
+  </article>
+  <article class="card">
+    <span class="tag">生成AI・完結</span>
+    <h3><a href="generative-ai/skill-state/README.html">SKILL.state</a></h3>
+    <p>2026-12-03〜12-07。状態駆動の実行。</p>
+    <ul>
+      <li><a href="generative-ai/skill-state/fulltext/README.html">全文対訳</a></li>
+    </ul>
+  </article>
+  <article class="card">
+    <span class="tag">自然言語・完結</span>
+    <h3><a href="nlp/bert/README.html">BERT</a></h3>
+    <p>2026-12-05〜12-09（緊急枠）。</p>
+    <ul>
+      <li><a href="nlp/bert/fulltext/README.html">全文対訳</a></li>
+    </ul>
+  </article>
+</div>
+
+<h2>論文アブスト速報（digest）</h2>
+<ul class="dates">
+<li><a href="digest/2026-12-23.html">2026-12-23</a></li>
+<li><a href="digest/2026-12-22.html">2026-12-22</a></li>
+<li><a href="digest/2026-12-21.html">2026-12-21</a></li>
+<li><a href="digest/2026-12-20.html">2026-12-20</a></li>
+<li><a href="digest/2026-12-19.html">2026-12-19</a></li>
+<li><a href="digest/2026-12-18.html">2026-12-18</a></li>
+<li><a href="digest/2026-12-17.html">2026-12-17</a></li>
+<li><a href="digest/2026-12-16.html">2026-12-16</a></li>
+<li><a href="digest/2026-12-15.html">2026-12-15</a></li>
+<li><a href="digest/2026-12-14.html">2026-12-14</a></li>
+<li><a href="digest/2026-12-13.html">2026-12-13</a></li>
+<li><a href="digest/2026-12-12.html">2026-12-12</a></li>
+<li><a href="digest/2026-12-11.html">2026-12-11</a></li>
+<li><a href="digest/2026-12-10.html">2026-12-10</a></li>
+<li><a href="digest/2026-12-09.html">2026-12-09</a></li>
+<li><a href="digest/2026-12-08.html">2026-12-08</a></li>
+<li><a href="digest/2026-12-07.html">2026-12-07</a></li>
+<li><a href="digest/2026-12-06.html">2026-12-06</a></li>
+</ul>
+
+<h2>週次レビュー</h2>
+<ul class="dates">
+<li><a href="reviews/2026-W51.html">2026-W51</a></li>
+<li><a href="reviews/2026-W50.html">2026-W50</a></li>
+<li><a href="reviews/2026-W49.html">2026-W49</a></li>
+</ul>
+
+<div class="point">見返す仕組み：入口はこのページ（<code>open_papers.bat</code>）。各ページはMDが正本で、
+<code>build_pages.bat</code> で再生成できます。全体の説明は <a href="README.html">README.md</a> へ。</div>
+</main>
+
+<footer class="wrap">paper-reading-notes — 画像はSVG化済みで、GitHubプレビューでもそのまま表示できます。</footer>
+</body>
+</html>

@@ -4,7 +4,7 @@
 
 Figure 6: SWE-Pruner Model Architecture. The model consists of a lightweight reranker backbone with multi-layer feature fusion, followed by dual heads for pruning and reranking. The pruning head employs a CRF layer to model structured retention decisions, while the reranking head produces document-level relevance scores.
 
-![Figure 6 切り抜き](../images/fig6.png)
+![Figure 6 切り抜き](../images/fig6.svg)
 
 ### B.1 Model Architecture
 
@@ -61,7 +61,7 @@ Algorithm 1 summarizes the complete scoring and aggregation pipeline. The algori
 
 図6：SWE-Prunerのモデル構造。このモデルは、多層特徴融合を伴う軽量なリランカーバックボーンと、それに続く刈り込み用とリランキング用の2つのヘッドから構成される。刈り込みヘッドは構造化された保持判断をモデル化するためにCRF層を用い、リランキングヘッドは文書レベルの関連性スコアを生成する。
 
-![Figure 6 切り抜き](../images/fig6.png)
+![Figure 6 切り抜き](../images/fig6.svg)
 
 ### B.1 モデル構造
 

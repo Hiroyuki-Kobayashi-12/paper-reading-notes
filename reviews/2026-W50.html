@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>週次レビュー 2026-W50（2026-12-07〜12-13） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../index.html">paper-reading-notes 本棚</a> ／ reviews</nav>
+<h1>週次レビュー 2026-W50（2026-12-07〜12-13）</h1>
+<p>2026-W50.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#2026-w502026-12-0712-13">週次レビュー 2026-W50（2026-12-07〜12-13）</a><ul>
+<li><a href="#_1">今週読んだ内容の要点</a><ul>
+<li><a href="#skillstate-scalable-long-horizon-agent-skillsbadhe-et-al-arxiv260826263v2-day-5">SKILL.state: Scalable Long-Horizon Agent Skills（Badhe et al., arXiv:2608.26263v2）— Day 5（最終日）</a></li>
+<li><a href="#bert-pre-training-of-deep-bidirectional-transformers-for-language-understandingdevlin-et-al-arxiv181004805-day-35">BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding（Devlin et al., arXiv:1810.04805）— Day 3〜5（緊急枠・完結）</a></li>
+<li><a href="#attention-is-all-you-needvaswani-et-al-arxiv170603762-day-15">Attention Is All You Need（Vaswani et al., arXiv:1706.03762）— Day 1〜5（本流・完結）</a></li>
+<li><a href="#mamba-linear-time-sequence-modeling-with-selective-state-spacesgu-dao-arxiv231200752-day-1">Mamba: Linear-Time Sequence Modeling with Selective State Spaces（Gu &amp; Dao, arXiv:2312.00752）— Day 1（開始）</a></li>
+</ul>
+</li>
+<li><a href="#_2">論文同士のつながり（系譜）</a></li>
+<li><a href="#_3">復習するとよい章・回</a></li>
+<li><a href="#_4">全文対訳の進捗</a></li>
+<li><a href="#_5">来週の予定</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="2026-w502026-12-0712-13">週次レビュー 2026-W50（2026-12-07〜12-13）</h1>
+<p>今週は計10回を配信した。SKILL.state Day 5（12/7）で完結、緊急枠BERT Day 3〜5（12/7〜12/9）で完結、本流Attention Is All You Need Day 1〜5（12/8〜12/12）を読み切り、12/13からMamba Day 1を開始した。3本の完結と1本の開始が重なった、系譜の節目になる週だった。</p>
+<h2 id="_1">今週読んだ内容の要点</h2>
+<h3 id="skillstate-scalable-long-horizon-agent-skillsbadhe-et-al-arxiv260826263v2-day-5">SKILL.state: Scalable Long-Horizon Agent Skills（Badhe et al., arXiv:2608.26263v2）— Day 5（最終日）</h3>
+<ul>
+<li>結論は「精度を改善しながらコストも下げる」こと。T=100で16.2倍のトークン削減と最良スコア0.94、公開ベンチマーク3つすべてで首位（§5.2・§5.5・§6）。</li>
+<li>限界の核心は「状態は十分統計量になれるか」という仮定。スキーマが事前に分からない場合、関連性に気づかず状態に入れ損ねた場合、履歴自体が目的（監査・出所）の場合に崩れる（§7）。</li>
+<li>「前に進むこと」が目的のタスクのための設計であり、履歴を捨てる決断の適用範囲を論文自身が明記して完結した。</li>
+</ul>
+<h3 id="bert-pre-training-of-deep-bidirectional-transformers-for-language-understandingdevlin-et-al-arxiv181004805-day-35">BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding（Devlin et al., arXiv:1810.04805）— Day 3〜5（緊急枠・完結）</h3>
+<ul>
+<li>手法はTransformerエンコーダの事前学習（MLM＋NSP）→全パラメータのファインチューニング。入力表現（トークン＋セグメント＋位置埋め込み）と、タスクごとの最小限の出力層追加が実装の肝（Day 3、§3）。</li>
+<li>実験ではGLUE・SQuAD・SWAGなど11タスクで最高性能。事前学習の計算を一度払えば、下流タスクは安く速く適応できることを示した（Day 4、§4）。</li>
+<li>アブレーションでMLMとNSPの寄与を切り分け、モデルサイズと学習量が効くことも確認。限界は生成タスクへの不向きさと事前学習コストで、implementation.md完成版とともに完結した（Day 5、§5・§6）。</li>
+</ul>
+<h3 id="attention-is-all-you-needvaswani-et-al-arxiv170603762-day-15">Attention Is All You Need（Vaswani et al., arXiv:1706.03762）— Day 1〜5（本流・完結）</h3>
+<ul>
+<li>再帰と畳み込みを捨て、注意機構だけで系列変換を行うTransformerを提案。Scaled Dot-Product AttentionとMulti-Head Attention、位置エンコーディング、残差接続＋層正規化が構成要素（Day 1〜3、§3）。</li>
+<li>自己注意は系列長nに対してO(n²·d)だが並列化でき、経路長がO(1)。英独BLEU 28.4、英仏41.8（§6.1本文では41.0と表記ゆれあり）と、学習コストを大幅に下げて最高性能を達成（Day 4、§4〜§6）。</li>
+<li>バリエーション分析で注意ヘッド数や次元の効き方を確認。限界は長い系列での二次コストで、これが来週のMambaにつながる。全文対訳・Marpスライドv3全44枚・implementation.md完成版で完結（Day 5、§6.2・§7）。</li>
+</ul>
+<h3 id="mamba-linear-time-sequence-modeling-with-selective-state-spacesgu-dao-arxiv231200752-day-1">Mamba: Linear-Time Sequence Modeling with Selective State Spaces（Gu &amp; Dao, arXiv:2312.00752）— Day 1（開始）</h3>
+<ul>
+<li>Transformerの二次コストと、従来SSMの線形時不変性（LTI）による表現力の限界を同時に越える狙い。入力依存の選択機構で「何を覚え、何を捨てるか」をモデル自身に決めさせる。</li>
+<li>選択的SSMは畳み込みで計算できず、ハードウェアを意識した並列スキャンで効率を確保する。推論は再帰で定数メモリ、学習は並列という二面性が魅力（§2・§3）。</li>
+<li>全文対訳（Abstract〜§6＋付録A〜E＋参考文献の13ファイル）とMarpスライドv3全45枚を初日に用意し、Day 2以降で背景・手法・実験を深掘りする。</li>
+</ul>
+<h2 id="_2">論文同士のつながり（系譜）</h2>
+<p>今週は系譜が一本につながった週だった。Attention（2017）がTransformerを生み、BERT（2018）がそのエンコーダに「深い双方向」の事前学習を載せ、Mamba（2023）はTransformerの二次コストという限界への回答としてSSMの系譜から現れた。SKILL.stateの「履歴を捨てて構造化状態だけを残す」発想も、Mambaの「選択的に覚え、捨てる」と響き合う——どちらも「全部を抱える」ことの限界への応答である。</p>
+<h2 id="_3">復習するとよい章・回</h2>
+<ul>
+<li>Attention Day 3（§3 手法）：Scaled Dot-Product Attentionで√d_kで割る理由と、Multi-Headの分割・結合は、BERT Day 3とMambaの比較の土台。理解度チェックで弱そうなところとして最優先。</li>
+<li>BERT Day 5（§5 アブレーション）：MLMとNSPの寄与の切り分けは「効いているのは何か」を確かめる型として、SKILL.state Day 4の予算一致対照と並べて復習するとよい。</li>
+<li>SKILL.state Day 5（§7 限界）：十分統計量の仮定が崩れる3場面は、Mambaの選択機構が「捨てる判断」をどう扱うかを読むときの物差しになる。</li>
+</ul>
+<h2 id="_4">全文対訳の進捗</h2>
+<ul>
+<li>SKILL.state：13ファイル完成済み（先週）。BERT：11ファイル完成済み（先週）。</li>
+<li>Attention：Abstract〜§7＋付録＋参考文献の11ファイルが12/8に完成し、GitHubへpush済み。図表切り抜き（fig1〜5、table1〜4）も埋め込み済み。</li>
+<li>Mamba：Abstract〜§6＋付録A〜E＋参考文献の13ファイルが12/13に完成し、GitHubへpush済み（commit 8222b64d）。図表切り抜き（fig1〜18、table1〜7）も配置済み。</li>
+</ul>
+<h2 id="_5">来週の予定</h2>
+<ul>
+<li>Mamba Day 2（12/14）問題設定と背景、Day 3（12/15）手法＋implementation.md初版、Day 4（12/16）実験、Day 5（12/17）限界・総括＋implementation.md完成で完結予定。</li>
+<li>ストックは未定。Mamba読書中（12/13〜12/17）に候補をそろえてアンケートで次の1本を決める。アンケート実施が必要。</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="2026-W50.md">2026-W50.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

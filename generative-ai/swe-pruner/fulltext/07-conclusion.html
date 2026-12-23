@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>§7 Conclusion（結論） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffffff;color:#14202e;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:18px;line-height:1.8}
+header.band{background:linear-gradient(180deg,#eaf3fb,#ffffff);
+  border-bottom:4px solid #f2c230;padding:28px 20px 18px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.band h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+header.band p{margin:0;color:#3d5266;font-size:15px}
+nav.crumb{font-size:15px;margin-bottom:10px}
+nav.crumb a{color:#1b5fa8}
+main{padding:24px 20px 48px}
+main h1{font-size:30px;line-height:1.4}
+main h2{font-size:24px;border-bottom:2px solid #d7e6f5;padding-bottom:4px;margin-top:36px}
+main h3{font-size:20px;margin-top:28px}
+a{color:#1b5fa8}
+img{max-width:100%;height:auto;background:#ffffff}
+table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6}
+th,td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #f2c230;margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid #d7e6f5;border-radius:10px;padding:12px 20px;margin:20px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid #f2c230;padding:12px 16px;margin-top:36px}
+footer{color:#3d5266;font-size:14px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">paper-reading-notes 本棚</a> ／ generative-ai / swe-pruner / fulltext</nav>
+<h1>§7 Conclusion（結論）</h1>
+<p>07-conclusion.md を見返し用に整えたページです。正本はMDです。</p>
+</div></header>
+<main class="wrap">
+<div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#7-conclusion">§7 Conclusion（結論）</a><ul>
+<li><a href="#english">原文（English）</a><ul>
+<li><a href="#limitations">Limitations</a></li>
+<li><a href="#acknowledgments">Acknowledgments</a></li>
+</ul>
+</li>
+<li><a href="#_1">直訳</a><ul>
+<li><a href="#limitations_1">限界（Limitations）</a></li>
+<li><a href="#acknowledgments_1">謝辞（Acknowledgments）</a></li>
+</ul>
+</li>
+<li><a href="#_2">章まとめ</a></li>
+<li><a href="#_3">確認メモ</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<h1 id="7-conclusion">§7 Conclusion（結論）</h1>
+<h2 id="english">原文（English）</h2>
+<p>Pruning long code context for agents requires both fine-grained, structure-preserving compression and dynamic, task-aware filtering. Our approach, SWE-Pruner, addresses these challenges through lightweight binary classifiers trained on synthetically diversified code-question pairs and an adaptive, query-conditioned thresholding mechanism. By integrating seamlessly as middleware within agentic workflows, SWE-Pruner reduces token usage by 23–38% on SWE-Bench while improving success rates by 1.2–1.4 percentage points, achieves 29–54% reduction on SWE-QA, and up to 14.84$\times$ compression on single-turn benchmarks. These results demonstrate that line-level, context-aware pruning effectively addresses context-window constraints across both agentic workflows and general code understanding tasks while reducing costs and improving efficiency.</p>
+<h3 id="limitations">Limitations</h3>
+<p>We acknowledge several limitations. First, our implementation focuses on Python repositories, though our approach does not rely on Python-specific features and demonstrates effective generalization across different codebases. Comprehensive multilingual support remains future work. Second, we mitigate data leakage by selecting recently collected repositories from SWE-QA that postdate our training data, though continuous evaluation on newly released repositories remains important. Finally, while our lightweight neural skimmer significantly reduces token consumption, it introduces marginal latency overhead that could be further optimized through distillation or early-exit mechanisms.</p>
+<h3 id="acknowledgments">Acknowledgments</h3>
+<p>This paper is supported by the National Key Research and Development Program of China (Grant No. 2023YFB4503802) and the Natural Science Foundation of Shanghai (Grant No. 25ZR1401175).</p>
+<h2 id="_1">直訳</h2>
+<p>エージェントのために長いコード文脈を刈り込むには、細粒度で構造を保持する圧縮と、動的で課題を意識したフィルタリングの両方が必要である。我々のアプローチであるSWE-Prunerは、合成によって多様化されたコードと質問のペアで訓練された軽量な二値分類器と、適応的でクエリ条件付きの閾値処理機構を通じて、これらの課題に対処する。エージェント的ワークフロー内にミドルウェアとしてシームレスに統合されることにより、SWE-PrunerはSWE-Benchで成功率を1.2–1.4ポイント改善しながらトークン使用量を23–38%削減し、SWE-QAで29–54%の削減を達成し、シングルターンのベンチマークでは最大14.84$\times$の圧縮を達成する。これらの結果は、行レベルで文脈を意識した刈り込みが、コストを削減し効率を改善しながら、エージェント的ワークフローと一般的なコード理解課題の両方にわたって文脈ウィンドウの制約に効果的に対処することを示している。</p>
+<h3 id="limitations_1">限界（Limitations）</h3>
+<p>我々はいくつかの限界を認める。第一に、我々の実装はPythonリポジトリに焦点を当てているが、我々のアプローチはPython固有の特徴に依存しておらず、異なるコードベースにわたる効果的な汎化を示している。包括的な多言語サポートは今後の課題として残る。第二に、我々は、訓練データより後に収集されたSWE-QAの最近のリポジトリを選択することによってデータ漏洩を軽減しているが、新たに公開されるリポジトリでの継続的な評価は依然として重要である。最後に、我々の軽量なニューラルスキマーはトークン消費を大幅に削減するが、わずかな遅延オーバーヘッドを導入し、これは蒸留や早期終了機構を通じてさらに最適化できる可能性がある。</p>
+<h3 id="acknowledgments_1">謝辞（Acknowledgments）</h3>
+<p>本論文は、中国国家重点研究開発計画（Grant No. 2023YFB4503802）と上海市自然科学基金（Grant No. 25ZR1401175）の支援を受けている。</p>
+<h2 id="_2">章まとめ</h2>
+<ul>
+<li>SWE-Prunerは、合成で多様化したコードと質問のペアで訓練した軽量な二値分類器と、適応的なクエリ条件付き閾値処理により、細粒度で構造を保持する圧縮と動的な課題意識フィルタリングを両立する。</li>
+<li>成果は、SWE-Benchでトークン23–38%削減かつ成功率1.2–1.4ポイント向上、SWE-QAで29–54%削減、シングルターンで最大14.84$\times$圧縮である。</li>
+<li>限界は、実装がPythonリポジトリ中心であること（多言語対応は今後の課題）、データ漏洩への配慮として訓練データより新しいリポジトリで評価しているが継続評価が必要なこと、スキマーによるわずかな遅延オーバーヘッド（蒸留や早期終了で改善余地）である。</li>
+<li>支援は中国国家重点研究開発計画（2023YFB4503802）と上海市自然科学基金（25ZR1401175）による。</li>
+</ul>
+<h2 id="_3">確認メモ</h2>
+<ul>
+<li>原文の「14.84×\times」は抽出時の重複と判断し、14.84$\times$ に復元した。</li>
+</ul>
+<div class="point">このページは生成物です。直すときは <a href="07-conclusion.md">07-conclusion.md</a>（MD）を直して、
+<code>build_pages.bat</code>（または <code>python build_pages.py</code>）で再生成してください。</div>
+</main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。</footer>
+</body>
+</html>

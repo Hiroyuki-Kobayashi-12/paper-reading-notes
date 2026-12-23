@@ -26,7 +26,7 @@ Models are trained for 400K steps at a constant learning rate of $0.0001$ with a
 
 ∗ Most of the parameters are in learnable positional encodings.
 
-![Table 3 切り抜き](../images/table3.png)
+![Table 3 切り抜き](../images/table3.svg)
 
 Training consists of randomly generating data every step, with a batch size of $8$.
 We choose an “epoch” size of 8192 steps, and track the accuracy on fixed validation sets (also randomly generated) of each target sequence length. For the MHA-Abs and Mamba models, results are reported after the 25th epoch ($8192\times 25=204800$ steps).
@@ -62,7 +62,7 @@ Second, we changed the number of training steps and total tokens to roughly matc
 | 760M | 24 | 1536 | 16 / 96 | 29000 | 2.5e-4 | 0.5M tokens | 15B |
 | 1.3B | 24 | 2048 | 32 / 64 | 50000 | 2e-4 | 0.5M tokens | 26B |
 
-![Table 4 切り抜き](../images/table4.png)
+![Table 4 切り抜き](../images/table4.svg)
 
 ##### Training Recipes.
 
@@ -132,7 +132,7 @@ Figure 17 (Right) shows that
 
 > **Figure 17:** (Scaling laws: extra ablations.) (Left) Instead of (Right) Instead of
 
-![Figure 17 切り抜き](../images/fig17.png)
+![Figure 17 切り抜き](../images/fig17.svg)
 
 #### E.2.3 Downstream Evaluation Details
 
@@ -253,7 +253,7 @@ Results for the Species classification task are in Table 5.
 | Mamba | 1.4M | 31.47 | 27.50 | 27.66 | 40.72 | 42.41 | 71.67 |
 | Mamba | 7M | 30.00 | 29.01 | 31.48 | 43.73 | 56.60 | 81.31 |
 
-![Table 5 切り抜き](../images/table5.png)
+![Table 5 切り抜き](../images/table5.svg)
 
 ### E.4 Audio Details
 
@@ -287,7 +287,7 @@ Beyond the varying batch sizes, the number of valid segments in the training set
 | $8\times 2048=16384$ | $64$ | $1048576$ |
 | $4\times 2048=8192$ | $128$ | $1048576$ |
 
-![Table 6 切り抜き](../images/table6.png)
+![Table 6 切り抜き](../images/table6.svg)
 
 ##### Training.
 
@@ -309,7 +309,7 @@ In this setting however, the real-valued SSM still underperforms the complex-val
 
 > **Figure 18:** (Audio Pretraining (YouTubeMix) Ablations.) As a uniformly-sampled “continuous” signal modality, audio waveforms actually benefit from LTI models which have matching inductive bias. (Left) Homogenous models (all blocks have the same parameterization) (Right) Only the center U-Net blocks are ablated; the outer blocks are Mamba-S4. Purple line is same as figure on left.
 
-![Figure 18 切り抜き](../images/fig18.png)
+![Figure 18 切り抜き](../images/fig18.svg)
 
 #### E.4.2 SC09 Speech Generation
 
@@ -374,7 +374,7 @@ The memory usage simply scales proportionally to the size of the activation tens
 | 16 | 20.7GB | 23.1GB |
 | 32 | 34.5GB | 38.2GB |
 
-![Table 7 切り抜き](../images/table7.png)
+![Table 7 切り抜き](../images/table7.svg)
 
 ## 直訳
 
@@ -393,7 +393,7 @@ The memory usage simply scales proportionally to the size of the activation tens
 
 （表3の全数値は原文側の表を参照。主要な結果：MHA-Abs（137K）・MHA-RoPE（137K）・MHA-xPos（137K）はいずれも学習長 $2^{8}$ で100.0だが、$2^{9}$ でそれぞれ58.6・83.6・99.6まで低下し、$2^{14}$ で7.8・5.5・7.8、$2^{15}$ 以降はメモリ不足（✗）である。H3（153K）は $2^{9}$ で80.9、$2^{20}$ で7.4まで低下する。Hyena（69M∗、パラメータの大半は学習可能な位置符号化にある）は $2^{6}$ で97.7、$2^{9}$ で✓だが $2^{10}$ で44.1、$2^{20}$ で9.8である。これに対しMamba（74K）は $2^{6}$・$2^{7}$ で✓、$2^{8}$ で100.0、$2^{9}$ から $2^{20}$ まで全て✓（完全な汎化）である。）
 
-![Table 3 切り抜き](../images/table3.png)
+![Table 3 切り抜き](../images/table3.svg)
 
 学習は、バッチサイズ $8$ で、毎ステップデータをランダムに生成することからなる。
 「エポック」サイズを8192ステップとし、各目標系列長の固定検証セット（これもランダム生成）における精度を追跡する。MHA-AbsモデルとMambaモデルについては、25エポック目（$8192\times 25=204800$ ステップ）の後の結果を報告する。
@@ -429,7 +429,7 @@ Mambaはどちらの学習率でも学習したが、より大きい学習率 $1
 | 760M | 24 | 1536 | 16 / 96 | 29000 | 2.5e-4 | 0.5M tokens | 15B |
 | 1.3B | 24 | 2048 | 32 / 64 | 50000 | 2e-4 | 0.5M tokens | 26B |
 
-![Table 4 切り抜き](../images/table4.png)
+![Table 4 切り抜き](../images/table4.svg)
 
 ##### 学習レシピ（Training Recipes）。
 
@@ -499,7 +499,7 @@ Figure 17（右）が示すのは以下のことである。
 
 > **図17（Figure 17）：**（スケーリング則：追加アブレーション。）（左）Instead of（右）Instead of
 
-![Figure 17 切り抜き](../images/fig17.png)
+![Figure 17 切り抜き](../images/fig17.svg)
 
 #### E.2.3 下流評価の詳細（Downstream Evaluation Details）
 
@@ -620,7 +620,7 @@ HyenaDNAとは異なり、勾配更新あたりのトークン数を常に制御
 | Mamba | 1.4M | 31.47 | 27.50 | 27.66 | 40.72 | 42.41 | 71.67 |
 | Mamba | 7M | 30.00 | 29.01 | 31.48 | 43.73 | 56.60 | 81.31 |
 
-![Table 5 切り抜き](../images/table5.png)
+![Table 5 切り抜き](../images/table5.svg)
 
 ### E.4 音声の詳細（Audio Details）
 
@@ -654,7 +654,7 @@ HyenaDNAとは異なり、勾配更新あたりのトークン数を常に制御
 | $8\times 2048=16384$ | $64$ | $1048576$ |
 | $4\times 2048=8192$ | $128$ | $1048576$ |
 
-![Table 6 切り抜き](../images/table6.png)
+![Table 6 切り抜き](../images/table6.svg)
 
 ##### 学習（Training）。
 
@@ -676,7 +676,7 @@ Figure 18 は、S4 $\to$ S6 への変更（すなわち選択機構）が常に�
 
 > **図18（Figure 18）：**（音声事前学習（YouTubeMix）アブレーション。）一様にサンプリングされた「連続」信号モダリティとして、音声波形は実際には、一致する帰納バイアスを持つLTIモデルから恩恵を受ける。（左）同質なモデル（すべてのブロックが同じパラメータ化を持つ）（右）中央のU-Netブロックだけがアブレーションされ、外側ブロックはMamba-S4である。紫の線は左の図と同じである。
 
-![Figure 18 切り抜き](../images/fig18.png)
+![Figure 18 切り抜き](../images/fig18.svg)
 
 #### E.4.2 SC09音声生成（SC09 Speech Generation）
 
@@ -741,7 +741,7 @@ Huggingface transformersライブラリの標準的なTransformer実装を用い
 | 16 | 20.7GB | 23.1GB |
 | 32 | 34.5GB | 38.2GB |
 
-![Table 7 切り抜き](../images/table7.png)
+![Table 7 切り抜き](../images/table7.svg)
 
 ## 章まとめ
 

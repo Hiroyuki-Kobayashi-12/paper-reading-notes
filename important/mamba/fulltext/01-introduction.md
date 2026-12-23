@@ -34,7 +34,7 @@ Model code and pre-trained checkpoints are open-sourced at https://github.com/st
 
 > **Figure 1:** (Overview.) Structured SSMs independently map each channel (e.g. $D=5$) of an input $x$ to output $y$ through a higher dimensional latent state $h$ (e.g. $N=4$). Prior SSMs avoid materializing this large effective state ($DN$, times batch size $B$ and sequence length $L$) through clever alternate computation paths requiring time-invariance: the $(\Delta,\bm{A},\bm{B},\bm{C})$ parameters are constant across time. Our selection mechanism adds back input-dependent dynamics, which also requires a careful hardware-aware algorithm to only materialize the expanded states in more efficient levels of the GPU memory hierarchy.
 
-![Figure 1 切り抜き](../images/fig1.png)
+![Figure 1 切り抜き](../images/fig1.svg)
 
 ## 直訳
 
@@ -70,7 +70,7 @@ Model code and pre-trained checkpoints are open-sourced at https://github.com/st
 
 > **図1（Figure 1）：**（概要。）構造化SSMは、入力 $x$ の各チャネル（例えば $D=5$）を、より高次元の潜在状態 $h$（例えば $N=4$）を介して、出力 $y$ へ独立に写像する。先行するSSMは、時間不変性を必要とする巧妙な代替計算経路を通じて、この大きな実効状態（$DN$、バッチサイズ $B$ と系列長 $L$ の分だけ）を実体化することを避ける。すなわち、$(\Delta,\bm{A},\bm{B},\bm{C})$ パラメータは時間を通じて定数である。我々の選択機構は、入力に依存するダイナミクスを戻して加えるが、これは、拡張された状態をGPUメモリ階層のより効率的なレベルにおいてのみ実体化するための、慎重なハードウェアを意識したアルゴリズムも必要とする。
 
-![Figure 1 切り抜き](../images/fig1.png)
+![Figure 1 切り抜き](../images/fig1.svg)
 
 ## 章まとめ
 
