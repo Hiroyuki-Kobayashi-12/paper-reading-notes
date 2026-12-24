@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今朝の速報（2026-12-24） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#14202e;--sub:#3d5266;--blue:#1b5fa8;--line:#d7e6f5;--yuzu:#f2c230;
+--bg:#fffdf7;--card:#ffffff;--soft:#f7fbff;--pink:#fdeef2;--mint:#eaf7f0}
+html[data-theme=dark]{--bg:#101826;--card:#ffffff;--soft:#1b2940;--line:#33507a}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+ font-size:18px;line-height:1.8}
+html[data-theme=dark] body{color:#eaf2fb}
+a{color:var(--blue)}
+.wrap{max-width:1020px;margin:0 auto;padding:0 20px}
+header.hero{background:linear-gradient(120deg,#eaf3fb,#fff7dd 55%,#fdeef2);
+ border-bottom:4px solid var(--yuzu);padding:30px 0 22px;color:#14202e}
+.hero-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.hero h1{font-size:32px;line-height:1.35;margin:0}
+.hero p{margin:6px 0 0;color:#3d5266;font-size:16px}
+.mascots{margin-left:auto;display:flex;gap:6px;align-items:flex-end}
+.mascots img{width:74px;height:74px;object-fit:contain}
+nav.crumb{font-size:15px;margin-bottom:8px}
+nav.crumb a{color:var(--blue)}
+.theme-btn{border:2px solid var(--line);background:#fff;color:#14202e;border-radius:999px;
+ padding:4px 14px;font-size:15px;cursor:pointer;font-family:inherit}
+main{padding:22px 0 52px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tab{border:2px solid var(--line);background:#fff;color:#14202e;border-radius:999px;
+ padding:6px 18px;font-size:17px;cursor:pointer;font-family:inherit;font-weight:600}
+.tab[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tab.day[aria-selected=true]{background:#e8a90c;border-color:#e8a90c;color:#14202e}
+.tab:disabled{opacity:.45;cursor:default}
+.search{width:100%;max-width:520px;padding:10px 16px;font-size:17px;border:2px solid var(--line);
+ border-radius:999px;font-family:inherit;background:#fff;color:#14202e}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1.5px solid var(--line);background:var(--soft);color:#14202e;border-radius:999px;
+ padding:2px 12px;font-size:14px;cursor:pointer;font-family:inherit}
+html[data-theme=dark] .chip{color:#eaf2fb}
+.chip[aria-pressed=true]{background:var(--yuzu);border-color:var(--yuzu);color:#14202e;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{background:var(--card);color:#14202e;border:1.5px solid var(--line);border-radius:20px;
+ padding:18px 20px;box-shadow:0 3px 10px rgba(20,60,110,.06)}
+.card h3{margin:4px 0 6px;font-size:20px;line-height:1.45}
+.card h3 a{text-decoration:none}
+.card .meta{font-size:14px;color:#3d5266;line-height:1.6}
+.card .thumb{width:64px;height:64px;object-fit:contain;float:right;margin:0 0 6px 10px}
+.badge{display:inline-block;border-radius:999px;padding:0 12px;font-size:13px;font-weight:700;
+ background:#eaf3fb;color:#1b5fa8}
+.badge.gen{background:#fff3cf;color:#8a6400}.badge.nlp{background:var(--pink);color:#a83a5c}
+.badge.field{background:var(--mint);color:#1e6b4a}
+.tag{display:inline-block;font-size:13px;color:#3d5266;background:#f2f6fb;border-radius:999px;
+ padding:0 10px;margin:2px 2px 0 0}
+.days{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.days a,.days span{border-radius:10px;padding:2px 10px;font-size:14px;font-weight:700;
+ text-decoration:none;background:#eaf3fb;color:#1b5fa8}
+.days span{background:#f0f0f0;color:#9aa7b4}
+article{background:#ffffff;color:#14202e;border:1.5px solid var(--line);border-radius:20px;
+ padding:10px 30px 30px}
+article h1{font-size:29px;line-height:1.45}
+article h2{font-size:24px;border-bottom:2px solid var(--line);padding-bottom:4px;margin-top:36px}
+article h3{font-size:20px;margin-top:28px}
+article img{max-width:100%;height:auto;background:#fff;border-radius:10px}
+article table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6;display:block;overflow-x:auto}
+article th,article td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+article th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid var(--yuzu);margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid var(--line);border-radius:14px;padding:10px 20px;margin:18px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid var(--yuzu);padding:12px 16px;margin-top:32px;
+ border-radius:0 12px 12px 0;color:#14202e}
+.empty{text-align:center;padding:36px 10px;color:#3d5266}
+.empty img{width:110px;height:110px;object-fit:contain}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:18px 0;flex-wrap:wrap}
+.pager a{background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 18px;
+ text-decoration:none;font-weight:600;color:#14202e}
+footer{color:var(--sub);font-size:14px;padding:0 0 34px}
+html[data-theme=dark] footer{color:#b9cadd}
+.hidden{display:none!important}
+@media(max-width:640px){.hero h1{font-size:25px}.mascots img{width:54px;height:54px}
+ article{padding:6px 16px 22px}body{font-size:17px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<nav class="crumb"><a href="../index.html">本棚</a> ／ digest ／ <button class="theme-btn" type="button">ダーク／ライト</button></nav>
+<div class="hero-row"><div><h1>今朝の速報（2026-12-24）</h1><p>2026-12-24.md を見返し用に整えたページです。正本はMDです。</p></div>
+<div class="mascots"><img src="../mascot-yuzu.svg" alt=""></div></div>
+</div></header>
+<main class="wrap"><div class="pager"><a href="2026-12-23.html">← 前の日</a><a href="index.html">速報一覧</a></div><article><div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#2026-12-24">今朝の速報（2026-12-24）</a><ul>
+<li><a href="#abstract">Abstract（英文そのまま）</a></li>
+<li><a href="#abstract_1">Abstract（日本語の直訳）</a></li>
+<li><a href="#3">3行まとめ</a></li>
+<li><a href="#_1">アブストラクトの解説</a><ul>
+<li><a href="#_2">何が問題なのか</a></li>
+<li><a href="#_3">何を提案したのか</a></li>
+<li><a href="#_4">なぜ効くのか</a></li>
+<li><a href="#_5">結果の読み方</a></li>
+<li><a href="#_6">平均化の法則：なぜ教師を超えるのか</a></li>
+<li><a href="#_7">注意点・限界</a></li>
+</ul>
+</li>
+<li><a href="#_8">深掘り候補</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div><h1 id="2026-12-24">今朝の速報（2026-12-24）</h1>
+<ul>
+<li>分野: コンピュータビジョン</li>
+<li>論文: Foveal Re-Encoding for Frozen Backbones</li>
+<li>著者: Junghwan Park</li>
+<li>arXiv ID: 2612.36428</li>
+<li>投稿日: 2026-12-22（v1、ICLR 2027）</li>
+<li>arXiv: https://arxiv.org/abs/2612.36428v1</li>
+</ul>
+<h2 id="abstract">Abstract（英文そのまま）</h2>
+<p>Human vision is foveated, resolving detail only around the point of gaze and moving it wherever the task needs acuity, whereas a vision foundation model encodes one global view into a low-resolution grid and can look closer only by pushing a crop through the backbone again. Feature upsamplers do not change this, since they are trained to reproduce the backbone's encoding of the same field of view sampled more finely, which leaves the scale of analysis where the single global pass put it. We give a frozen DINOv3 a fovea. Conditioned on a point query, foveal re-encoding (FoRE) runs a lightweight modulator on the coarse map and the queried box of that same global view, predicting the features the backbone would produce by re-encoding the box at native resolution, in 2.8 milliseconds per query and almost six times more cheaply. It reads no pixel outside the view an image-guided upsampler receives, and what it learns is a remapping of that view's encoding rather than a reconstruction from pixels, so it differs from an upsampler in what it predicts rather than in what it reads. Distillation against the backbone's own re-encodings needs no labels or backbone updates. Across 25 datasets, more than fifteen readouts, and three domains, the predicted features are the strongest source apart from the teacher almost everywhere and lead every upsampling baseline by wide margins under in-context matching, with the largest gains where one wide-field encoding collapses most structure. On per-patch readouts they surpass even the re-encoding they were distilled from, an effect we trace to variance reduction and summarize in an averaging law for when it appears and reverses.</p>
+<h2 id="abstract_1">Abstract（日本語の直訳）</h2>
+<p>人間の視覚は中心窩型であり、視線の周りだけ細部を解像し、タスクが鋭敏さを必要とする場所へそれを動かす。一方、視覚基盤モデルは1つの全体ビューを低解像度のグリッドへ符号化し、近くを見るにはクロップをバックボーンへもう一度通すしかない。特徴アップサンプラーはこれを変えない。なぜなら、それらは同じ視野をより細かくサンプリングしたバックボーンの符号化を再現するよう訓練されており、分析のスケールは単一の全体パスが置いた場所に留まるからである。我々は凍結したDINOv3に中心窩を与える。点クエリを条件として、中心窩再符号化（FoRE）は粗いマップと、その同じ全体ビューにおけるクエリされたボックスに対して軽量なモジュレータを実行し、ボックスを本来の解像度で再符号化すればバックボーンが生成するであろう特徴を、1クエリあたり2.8ミリ秒で、ほぼ6倍安く予測する。それは画像誘導アップサンプラーが受け取るビューの外のピクセルを一切読まず、学ぶのはピクセルからの再構成ではなく、そのビューの符号化の再マッピングである。したがってアップサンプラーとは、読むものではなく予測するもので異なる。バックボーン自身の再符号化に対する蒸留には、ラベルもバックボーンの更新も要らない。25データセット、15を超える読み出し、3ドメインにわたり、予測された特徴はほぼどこでも教師を除いて最強の供給源であり、文脈内マッチングではすべてのアップサンプリング・ベースラインを大きな差でリードし、1回の広視野符号化が最も多くの構造を潰す場所で最大の利得を示す。パッチ単位の読み出しでは、蒸留元の再符号化さえ上回る。これは分散低減に起因する効果であり、それが現れる場合と逆転する場合を平均化の法則としてまとめる。</p>
+<h2 id="3">3行まとめ</h2>
+<ul>
+<li><strong>何をした</strong>: 凍結したDINOv3 ViT-L/16に、点クエリ（中心＋半径）で指定した円盤領域だけを「その領域が画面いっぱいだったら得られた特徴」へ変換する軽量モジュレータ（9.2Mパラメータ）FoREを後付けし、ラベルなしで教師＝同じバックボーンの再符号化から蒸留した。</li>
+<li><strong>何が新しい</strong>: アップサンプラーとの違いは入力ではなく予測対象で、「同じ視野を細かく」ではなく「領域のスケールで分析し直した特徴」を予測する。円の外は構造的に一切変更されず、全体の知覚はそのまま残る。</li>
+<li><strong>なぜ注目か</strong>: 1クエリ2.8ms・教師より約5.8倍安く、25データセットで文脈内マッチングでは全アップサンプラーを大きく上回り、パッチ単位の読み出しでは教師さえ超える（5-shot INSID3 mIoU 0.491対教師0.432）。</li>
+</ul>
+<h2 id="_1">アブストラクトの解説</h2>
+<p><img alt="説明画像：FoRE 凍結した視覚モデルに中心窩を付ける" src="images/2026-12-24-fore-foveal-re-encoding.svg" /></p>
+<h3 id="_2">何が問題なのか</h3>
+<p>DINOv2／DINOv3のような視覚基盤モデルは、画像を固定サイズの全体ビューにリサイズして1回だけ符号化し、ピクセルよりずっと粗い特徴グリッドを返す。主実験の設定では512²のビューから32×32のグリッド（1024次元）が得られる。建物・道路・車両のような小さい構造は数個のパッチトークンに潰れてしまう。近くを見る方法はクロップをバックボーンへもう一度通すことだが、視線のたびにフルフォワードパスがかかる。</p>
+<p>既存の安い代替である特徴アップサンプラー（FeatUp、AnyUp、JAFARなど）は、この問題を解いていない。学習型アップサンプラーは「同じ視野をより細かくサンプリングした符号化」を再現するよう訓練されるので、細かさは増えても分析のスケールは全体パスのままである。著者の測定では、全体ビューから切り取ったクロップを再符号化したものはフル解像度クロップの再符号化とパッチコサイン0.986で一致するのに対し、粗いマップの補間は0.635にとどまる。つまり欠けているのはピクセルではなく、「領域のスケールでの分析」である。</p>
+<h3 id="_3">何を提案したのか</h3>
+<p>FoREは人間の中心窩の比喩をそのまま機構にする。点クエリ q＝（中心 c、半径 r）、r∈[0.10, 0.25] が視線の役割を果たし、倍率に換算すると1.7〜4.3倍に相当する。軽量モジュレータ（9.2Mパラメータ）が、粗い特徴マップと、同じ全体ビューから切り取ったクエリボックスを受け取り、教師＝「ボックスを本来の解像度で切り取り、同じバックボーンで再符号化した特徴」を予測する。</p>
+<p>設計の要点は3つある。</p>
+<ul>
+<li><strong>構造的な局所性</strong>: 特徴を変更できるのは半径κr（κ=1.10）の円盤の内側だけにハードゲートで制限され、円の外は正確に凍結したまま残る。全体の知覚を壊さずに視線だけを足せる。</li>
+<li><strong>入力はアップサンプラーと同じ</strong>: 読むピクセルは全体ビューの中だけであり、教師が持つフル解像度ピクセルの優位は使っていない。実際、粗いマップを取り除くと補間以下に落ち、クロップピクセルを取り除いてもほぼ無傷だった。つまり学んでいるのはピクセルからの再構成ではなく、広視野符号化のクエリ局所的な再マッピングである。</li>
+<li><strong>ラベルなし蒸留</strong>: 目的関数は円盤内パッチでの教師との平均コサイン距離だけ。訓練データはラベルなし15,000枚（COCO写真6,000枚＋航空・衛星画像9,000枚）で、バックボーンには勾配が流れない。</li>
+</ul>
+<h3 id="_4">なぜ効くのか</h3>
+<p>直感は「Transformerは、構造が数パッチを占める場合と画面を満たす場合とで、同じ対象を違う仕方で分析する」という点にある。全体パスでは小さい構造は文脈に埋もれるが、領域が画面いっぱいになれば、その内部構造がパッチ単位で展開される。FoREはこの「スケールを変えた分析」を、再符号化せずに粗いマップから予測できるよう学習する。しかも予測は数万枚の画像にわたる滑らかな関数への回帰なので、教師が画像ごとに持つ固有のばらつきが縮小される。これが後述する「教師超え」の源泉になる。</p>
+<h3 id="_5">結果の読み方</h3>
+<p>評価は、凍結特徴に対する固定の軽量な読み出し（readout）を15種類以上、25データセット・3ドメイン（リモートセンシング21、自然画像、屋内）で回し、特徴の供給源だけを変える形である。比較対象は粗いマップ、7種のアップサンプラー（bilinear、JBU、FeatUp、NAF、AnyUp、JAFAR、FeatSharp）、FoRE、教師。</p>
+<ul>
+<li><strong>文脈内マッチング</strong>（各パッチをサポートパッチと直接照合）では、FoREは教師を除いて最強なだけでなく、4つの読み出しすべてで教師を上回る。5-shot INSID3はmIoU 0.491対教師0.432（差0.059、p=0.011）、1-shot FROSTは0.399対0.379。最強アップサンプラーとの差はFROSTで1-shot 0.180、5-shot 0.246と大きい。</li>
+<li><strong>プロトタイプ型・プローブ型</strong>（サポートをクラス統計に平均化してから分類）では教師がリードを取り戻すが、FoREは11行中9行で教師以外では最強。線形プローブは0.583対教師0.605。</li>
+<li><strong>回帰・その他</strong>: 線形ヘッドの深度δ₁は0.323対教師0.311（21データセット中18で勝利）、CAM忠実度は48.2対32.1。一方、学習済みデコーダの深度では0.390対0.413と逆転する。</li>
+<li><strong>効率</strong>: RTX A6000で1クエリ2.85ms（16クエリで全体パスを償却した場合）、教師16.6msの5.8倍安く、学習型アップサンプラーより2.8〜11倍安い。2回目の視線から教師より累積コストが下回る。</li>
+<li><strong>一般化</strong>: 自然画像・屋内でも同じパターンが再現し、NYUv2の実測深度でもδ₁ 0.227対教師0.218。DINOv2、Franca、RADIOでも同じレシピを再訓練すると両レジームが再現した。候補49領域から上位8つを選ぶポリシーでも、小物体クラスでmIoUが0.062〜0.117改善した。</li>
+</ul>
+<h3 id="_6">平均化の法則：なぜ教師を超えるのか</h3>
+<p>この論文のもう1つの主張は、教師超えの条件を「読み出しが内部でどれだけ平均化するか」で説明する平均化の法則である。パッチ単位で照合する読み出しは、教師の画像固有のばらつきがそのまま判定に伝わるため、分散低減されたFoREが+5.0〜+13.6%有利になる。逆に、クラス統計への平均化や重みフィットを行う読み出しは、そのばらつきを自分で平均化して消せるので、教師の余分な情報が勝ち、FoREは2.0〜7.7%劣る。同じ深度タスクでも線形ヘッドでは+3.8%、学習済みデコーダでは−5.5%と符号が反転し、決めているのは特徴ではなく読み出し側の平均化容量だ、というのが著者の整理である。</p>
+<h3 id="_7">注意点・限界</h3>
+<ul>
+<li><strong>同一シーン内照合では逆転する</strong>: 時間方向のラベル伝播（SpaceNet7でJ&amp;F 0.352対教師0.398、DAVISで0.568対0.688）や、1枚内での分割・対応付けでは、縮小された成分こそが信号になるためFoREが負ける。これは法則の予測通りだが、使いどころの線引きになる。</li>
+<li><strong>倍率の範囲</strong>: 訓練範囲は1.7〜4.3倍で、それ以上は訓練範囲を広げるか、出力へ再適用する必要がある（2段階目は定性確認のみ）。最大倍率では、文脈から推論できない細部について教師のピクセル優位が残る（iSAIDの小物体など）。</li>
+<li><strong>評価プロトコルの留保</strong>: 主結果は同一クエリクロップに対するクロップグリッド・プロトコルで、絶対値は元論文の数値とは土俵が違う。著者自身、順序の主張は特徴供給源の間でのものだと明記している。</li>
+<li><strong>クエリ選択は未成熟</strong>: どこを見るかを決めるポリシーは単純なプロトタイプ照合の1例だけで、本来の対話的な使い方はこれから、と著者も位置づけている。NYUv2の法線推定では全供給源が2度以内に収まり、主張の根拠にはしていない。</li>
+</ul>
+<p>総じて、「解像度を上げる」のではなく「<strong>場所とスケールでアドレスする</strong>」というインターフェースの転換が面白い一本である。ひろゆきの文脈に引き付けると、持ち帰りは2つある。1つは、凍結バックボーン＋軽量モジュレータ＋自己蒸留という後付けの型で、全体を再符号化せずに必要な領域だけ分析スケールを変えられること。もう1つは、蒸留した生徒が教師を超えるかどうかは読み出しの平均化容量で決まるという見方で、自分のモデル評価でも「どの読み出しで比べているか」を意識する材料になる。</p>
+<h2 id="_8">深掘り候補</h2>
+<p>気になったら「深掘り候補」と言ってください。5日シリーズへの組み込みはしません。</p><div class="point">このページは生成物です。直すときは <a href="2026-12-24.md">2026-12-24.md</a>（MD）を直して、<code>build_pages.bat</code> で再生成してください。</div></article></main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。MDが正本、HTMLは生成物です。</footer>
+<script>
+(function(){
+ var root=document.documentElement;
+ try{var t=localStorage.getItem('papers-theme');if(t)root.dataset.theme=t;}catch(e){}
+ document.querySelectorAll('.theme-btn').forEach(function(b){
+  b.addEventListener('click',function(){
+   var next=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=next;
+   try{localStorage.setItem('papers-theme',next);}catch(e){}});});
+ // tabs
+ document.querySelectorAll('[data-tabs]').forEach(function(group){
+  var tabs=group.querySelectorAll('.tab[data-target]');
+  function show(id){
+   tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.target===id?'true':'false');});
+   group.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('hidden',p.id!==id);});
+   if(history.replaceState)history.replaceState(null,'','#'+id);}
+  tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.target);});});
+  var h=location.hash.replace('#','');
+  if(h&&group.querySelector('#'+CSS.escape(h)+'.panel'))show(h);});
+ // card filter: search + chips
+ var search=document.querySelector('.search');
+ var activeChip={};
+ function applyFilter(){
+  var q=search?search.value.trim().toLowerCase():'';
+  document.querySelectorAll('[data-filter-item]').forEach(function(el){
+   var ok=!q||el.dataset.search.indexOf(q)>=0;
+   Object.keys(activeChip).forEach(function(k){
+    if(activeChip[k]&&el.dataset[k]!==undefined&&
+       (' '+el.dataset[k]+' ').indexOf(' '+activeChip[k]+' ')<0)ok=false;});
+   el.classList.toggle('hidden',!ok);});}
+ if(search)search.addEventListener('input',applyFilter);
+ document.querySelectorAll('.chip[data-filter-key]').forEach(function(chip){
+  chip.addEventListener('click',function(){
+   var k=chip.dataset.filterKey,v=chip.dataset.filterValue;
+   activeChip[k]=(activeChip[k]===v)?'':v;
+   document.querySelectorAll('.chip[data-filter-key="'+k+'"]').forEach(function(c){
+    c.setAttribute('aria-pressed',c.dataset.filterValue===activeChip[k]?'true':'false');});
+   applyFilter();});});
+})();
+</script>
+</body>
+</html>
