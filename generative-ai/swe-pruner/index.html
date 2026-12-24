@@ -207,7 +207,139 @@ arXiv:2601.16746（v4）
 <li><a href="fulltext/16-appendix-i-case-study-on-swe-bench.html">Appendix I</a> — django事例2件（83.3%削減で失敗→成功、ピーク文脈30.2%削減）</li>
 <li><a href="fulltext/17-appendix-j-prompt-templates.html">Appendix J</a> — プロンプトテンプレート4種</li>
 <li><a href="fulltext/99-references.html">References</a> — 引用文献全79件</li>
-</ul></article></section><section class="panel hidden" id="day2"><article><div class="empty"><img src="../../mascot-otomodachi.svg" alt=""><p>Day 2（背景）はまだ置き場だけ。これから届くよ。</p></div></article></section><section class="panel hidden" id="day3"><article><div class="empty"><img src="../../mascot-otomodachi.svg" alt=""><p>Day 3（手法）はまだ置き場だけ。これから届くよ。</p></div></article></section><section class="panel hidden" id="day4"><article><div class="empty"><img src="../../mascot-otomodachi.svg" alt=""><p>Day 4（実験）はまだ置き場だけ。これから届くよ。</p></div></article></section><section class="panel hidden" id="day5"><article><div class="empty"><img src="../../mascot-otomodachi.svg" alt=""><p>Day 5（限界・総括）はまだ置き場だけ。これから届くよ。</p></div></article></section><section class="panel hidden" id="fulltext"><article><h2>全文対訳（章ごと）</h2><ul><li><a href="fulltext/00-abstract.html">要旨（Abstract）</a></li><li><a href="fulltext/01-introduction.html">§1 Introduction（序論）</a></li><li><a href="fulltext/02-motivation.html">§2 Motivation（動機）</a></li><li><a href="fulltext/03-approach.html">§3 Approach（手法）</a></li><li><a href="fulltext/04-experiments.html">§4 Experiments（実験設定）</a></li><li><a href="fulltext/05-results.html">§5 Results（結果）</a></li><li><a href="fulltext/06-related-works.html">§6 Related Works（関連研究）</a></li><li><a href="fulltext/07-conclusion.html">§7 Conclusion（結論）</a></li><li><a href="fulltext/08-appendix-a-empirical-results-on-glm-model.html">Appendix A: Empirical Results on GLM Model（GLMモデルでの実証結果）</a></li><li><a href="fulltext/09-appendix-b-model-architecture-and-inference-details.html">Appendix B: Model Architecture and Inference Details（モデル構造と推論の詳細）</a></li><li><a href="fulltext/10-appendix-c-training-dataset.html">Appendix C: Training Dataset for the Neural Skimmer（ニューラルスキマーの訓練データセット）</a></li><li><a href="fulltext/11-appendix-d-experimental-details.html">Appendix D: Experimental Details（実験の詳細）</a></li><li><a href="fulltext/12-appendix-e-agent-rounds-and-token-consumption.html">Appendix E: Agent Rounds and Token Consumption Analysis（エージェントのラウンド数とトークン消費の分析）</a></li><li><a href="fulltext/13-appendix-f-detailed-efficiency-analysis.html">Appendix F: Detailed Efficiency Analysis（効率の詳細分析）</a></li><li><a href="fulltext/14-appendix-g-single-turn-tasks-with-seedcoder.html">Appendix G: Single-Turn Tasks with SeedCoder（SeedCoderでの単一ターン課題）</a></li><li><a href="fulltext/15-appendix-h-syntactic-structure-preservation.html">Appendix H: Syntactic Structure Preservation Analysis（構文構造の保持に関する分析）</a></li><li><a href="fulltext/16-appendix-i-case-study-on-swe-bench.html">Appendix I: Case Study on SWE Bench（SWE-Benchの事例研究）</a></li><li><a href="fulltext/17-appendix-j-prompt-templates.html">Appendix J: Prompt Templates（プロンプトテンプレート）</a></li><li><a href="fulltext/99-references.html">References（参考文献）</a></li><li><a href="fulltext/README.html">SWE-Pruner 全文対訳</a></li></ul></article></section><section class="panel hidden" id="info"><article><div class="toc"><h2>目次</h2><div class="toc">
+</ul></article></section><section class="panel hidden" id="day2"><article><div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#d2-swe-pruner-day-2-761">SWE-Pruner Day 2：問題設定と背景 — 「読む」が76.1%を占めるという実測</a><ul>
+<li><a href="#d2-1-1">1. 出発点：コード理解から対話型エージェントへ（§1）</a></li>
+<li><a href="#d2-2-1">2. 長文脈モデルでは解けない理由（§1）</a></li>
+<li><a href="#d2-3-read-7612figure-2">3. 実測：read 76.1%（§2、Figure 2）</a></li>
+<li><a href="#d2-4-2">4. なぜ探索は粗くなるのか（§2）</a></li>
+<li><a href="#d2-5-216">5. 既存圧縮がコードで失敗する2層の理由（§1・§6）</a><ul>
+<li><a href="#d2-51">5.1 構造の層：トークン単位は構文を壊し、要約は詳細を捨てる</a></li>
+<li><a href="#d2-52">5.2 課題整合の層：静的な基準は進化する目標に追随できない</a></li>
+</ul>
+</li>
+<li><a href="#d2-6-6">6. 履歴管理との線引き：観測を間引くか、履歴を圧縮するか（§6）</a></li>
+<li><a href="#d2-7">7. 貢献の置き方と、今日のまとめ</a></li>
+<li><a href="#d2-_1">理解度チェック</a><ul>
+<li><a href="#d2-_2">解答・解説</a></li>
+</ul>
+</li>
+<li><a href="#d2-_3">根拠にした章</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div><h1 id="d2-swe-pruner-day-2-761">SWE-Pruner Day 2：問題設定と背景 — 「読む」が76.1%を占めるという実測</h1>
+<p>論文：SWE-Pruner: Self-Adaptive Context Pruning for Coding Agents（Yuhang Wang, Yuling Shi, Mo Yang, Rongrui Zhang, Shilin He, Heng Lian, Yuting Chen, Siyu Ye, Kai Cai, Xiaodong Gu）
+arXiv:2601.16746（v4）
+位置づけ：本流（生成AIカテゴリー）・5日構成の2日目
+プロジェクトページ：https://github.com/Ayanami1314/swe-pruner</p>
+<p><img alt="説明画像" src="images/day2-problem-background.svg" /></p>
+<p>昨日の全体像で「Goal Hint＋0.6Bスキマー」という答えを先に見ました。今日はその答えが必然になる理由、すなわち問題設定そのものを §1・§2 と関連研究（§6）で掘り下げます。結論を先に言えば、この論文の強さは手法の新しさ以前に、<strong>「エージェントは考えるより読むことにトークンを使っている」という実測で狙い所を特定したこと</strong>と、既存圧縮がコードで失敗する理由を「構造」と「課題整合」の2層に分けたことにあります。</p>
+<h2 id="d2-1-1">1. 出発点：コード理解から対話型エージェントへ（§1）</h2>
+<p>§1 は、LLMが単純なコード理解から、リポジトリを探索し、テストを実行し、パッチを提出する対話型エージェントへ進んだことを確認します。ここで重要なのは、課題の単位が「1回の入力→1回の出力」ではなく、<strong>探索・実行・編集を何十ラウンドも繰り返す軌跡</strong>になったことです。Day 1 で見た SWE-Bench Verified の平均ラウンド数（Claude Sonnet 4.5 で51.0ラウンド、Table 1）がその規模感を示しています。</p>
+<p>この変化がボトルネックを変えます。単一ターンなら文脈は「最初に与える入力の長さ」の問題ですが、多ターンでは<strong>各ラウンドで取得した観測が文脈に積み上がり続ける</strong>ことが問題になります。著者らはこれを「文脈の壁（Context Wall）」と呼び、制約されたウィンドウ内での文脈長の蓄積がボトルネックとして残ると位置づけます（§1）。</p>
+<h2 id="d2-2-1">2. 長文脈モデルでは解けない理由（§1）</h2>
+<p>自然な反論は「文脈ウィンドウを大きくすればよい」です。§1 はこれに対して、長文脈モデルが登場しても、大量のコードを盲目的に取り込むと2つの代償があると答えます。</p>
+<ul>
+<li><strong>コスト</strong>：取り込んだ全トークンに対して推論コストがかかり続けます。多ターンでは同じコードが毎ラウンド再送・再処理されるため、蓄積がそのまま課金と遅延に跳ね返ります。</li>
+<li><strong>ノイズ</strong>：関係のないコードが混ざることで注意が希釈され、幻覚を招きます。つまり「入ること」と「使えること」は別問題です。</li>
+</ul>
+<p>ここが問題設定の核心です。壁は容量だけではなく、<strong>関連性のない情報が、関連性のある情報の使われ方を劣化させる</strong>という質の問題でもあります。だから解法は「もっと入れる」ではなく「入れる前に選ぶ」方向へ向かいます。</p>
+<h2 id="d2-3-read-7612figure-2">3. 実測：read 76.1%（§2、Figure 2）</h2>
+<p>§2（Motivation）は、狙い所を実測で特定します。Mini SWE Agent（Claude Sonnet 4.5、SWE-Bench Verified）の軌跡からアクションを3種に分類します。</p>
+<table>
+<thead>
+<tr>
+<th>種類</th>
+<th>内容</th>
+<th>トークン割合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>read</td>
+<td>cat、grep、head などのファイル・ディレクトリ検査</td>
+<td><strong>76.1%</strong></td>
+</tr>
+<tr>
+<td>execute</td>
+<td>テストのためのプログラム・スクリプト実行</td>
+<td>12.1%</td>
+</tr>
+<tr>
+<td>edit</td>
+<td>その場での修正</td>
+<td>11.8%</td>
+</tr>
+</tbody>
+</table>
+<p>read は execute と edit の合計（23.9%）を大きく上回ります（§2、Figure 2）。しかも早いラウンドで取得したコードは文脈に残り続け、対話が進むほど蓄積します。つまり read のコストは「そのラウンドの取得量」だけでなく「以降の全ラウンドで持ち回る量」として効いてきます。</p>
+<p>このパターンはモデル固有ではありません。付録Aでは GLM-4.6 でも read が67.5%（2.89M）、edit 18.5%（0.79M）、execute 14.0%（0.60M）と、読み取り支配が再現しています。著者らは、モデル構造・訓練方法・規模が違ってもコーディングエージェントはトークンの大半をコードベース探索に使うため、文脈間引きの必要性はエージェント的ワークフロー自体の根本的な非効率への対処だと結論づけます（付録A）。</p>
+<p>ただし、読み方には注意が要ります。この76.1%は「Mini SWE Agent＋Claude Sonnet 4.5＋SWE-Bench Verified」という特定の組み合わせでの測定です。エージェントの道具立て（ファイル操作の粒度、検索ツールの有無）が変われば内訳も変わり得ます。論文の主張として確かなのは「少なくともこの代表的な構成では read が支配的で、別モデルでも同傾向だった」ことまでで、Day 4 の実験でこの前提がどこまで効いているかを確認します。</p>
+<h2 id="d2-4-2">4. なぜ探索は粗くなるのか（§2）</h2>
+<p>では、なぜエージェントはそんなに読むのでしょうか。§2 の説明は、馴染みのないコードベースでは、ファイル全体やブロックを文脈へ流し込む粗粒度のファイル操作（coarse-grained file operations）で広範囲に探索しなければならない、というものです。</p>
+<p>これは怠慢ではなく構造的な必然です。どこに何があるか分からない段階では、当たりをつけるために広く読むしかありません。人間のプログラマも同じですが、人間は「拾い読み（skim）」して目に入れた大半を忘れます。対してエージェントは、取得した全文がそのまま文脈に残ります。<strong>探索の粗さ自体は必要でも、その結果を全部保持する必要はない</strong>——この非対称性が間引きの機会です。</p>
+<p>ここから要件が2点に絞られます（§2）。</p>
+<ol>
+<li><strong>文脈を意識すること（context-aware）</strong>：エージェントの現在の目標に基づいて関連情報を特定できること。</li>
+<li><strong>軽量であること</strong>：追加の遅延を導入しない程度に軽いこと。</li>
+</ol>
+<p>Day 1 で見た設計は、この2要件への直接の回答です。Goal Hint が要件1を、0.6Bスキマーが要件2を担います。明日（Day 3）はその中身を掘ります。</p>
+<h2 id="d2-5-216">5. 既存圧縮がコードで失敗する2層の理由（§1・§6）</h2>
+<p>既存の文脈圧縮をそのまま持ち込めない理由は、2層に分かれます。</p>
+<h3 id="d2-51">5.1 構造の層：トークン単位は構文を壊し、要約は詳細を捨てる</h3>
+<p>第一の層は表現の問題です。トークン単位の間引きは構文の妥当性を損ないます。コードは自然言語と違い、括弧やインデントやキーワードの欠落が意味そのものを壊します。逆に抽象的な要約は、デバッグに不可欠な文字レベルの情報（正確な変数名、条件式、定数値など）を捨てます（§1）。</p>
+<p>§6 でも、トークンレベルの刈り込みがコードの構文構造を壊しやすいことが再確認され、コード特化手法についても、主に単一ラウンドの代理課題でしか評価されていない点が指摘されます。付録Hでは、AST正確性が本手法87.3%に対してトークン単位手法0.29%という数値も報告されています（詳細は Day 4）。</p>
+<h3 id="d2-52">5.2 課題整合の層：静的な基準は進化する目標に追随できない</h3>
+<p>第二の層は、もっと根本的なずれです。既存手法は静的な圧縮率と課題に無関係な基準（例：パープレキシティ）で動きます。しかし多ターンのエージェント対話では、目標が「全体像の把握」から「特定のバグの原因特定」へと進化します。同じファイルでも、序盤に重要だった行と終盤に重要な行は違います。§6 の言葉では、既存手法は静的で内容のみに基づく圧縮が中心で、課題要件を無視した固定した振る舞い（例：コメントの無差別除去）になりがちです。</p>
+<p>つまり問題は「圧縮率をいくつにするか」ではなく、<strong>「今の目標に対して何が関連するか」を判定する基準が、手法の中に存在しない</strong>ことです。これが Goal Hint という発想の出発点になります。</p>
+<h2 id="d2-6-6">6. 履歴管理との線引き：観測を間引くか、履歴を圧縮するか（§6）</h2>
+<p>もう一つの近接領域が、エージェントの文脈管理（要約、切り捨て、観測マスキング、強化学習による履歴管理、折りたたみ等）です。§6 は、これらが主に<strong>過去の対話履歴</strong>を最適化するのに対し、SWE-Pruner は環境からの<strong>観測（ファイル内容）</strong>を間引くミドルウェアであり、両者は直交して組み合わせ可能だと位置づけます。</p>
+<p>この線引きは実務的にも重要です。履歴管理は「すでに文脈に入ったものをどう畳むか」、SWE-Pruner は「文脈に入る前に何を通すか」です。入口で選べば履歴自体が痩せ、履歴管理の負担も減ります。SKILL.state のような状態構造化と組み合わせる読みも、ここから自然に出てきます（Day 5 で検討）。</p>
+<h2 id="d2-7">7. 貢献の置き方と、今日のまとめ</h2>
+<p>§1 の貢献は、(1) プログラマとエージェントの目標駆動の選択的注意に着想を得た枠組み、(2) 61K合成データで訓練した0.6Bモデルによる行レベルの適応的選択、(3) 多ターン（SWE-Bench Verified、SWE-QA）と単一ターン（Long Code Completion、Long Code QA）での検証、という3点に整理できます。</p>
+<p>今日の要点は次の通りです。</p>
+<ul>
+<li>問題は容量ではなく蓄積とノイズであり、長文脈化だけでは解けない（§1）。</li>
+<li>実測では read が76.1%（Claude Sonnet 4.5）、GLM-4.6 でも67.5%と、探索がトークン消費を支配する（§2、付録A）。</li>
+<li>探索の粗さは必要だが保持は不要という非対称性が、間引きの機会を生む（§2）。</li>
+<li>既存圧縮の失敗は「構造（構文破壊・詳細喪失）」と「課題整合（静的基準）」の2層で説明される（§1・§6）。</li>
+<li>要件は「目標に基づいて選べること」と「軽いこと」の2点に絞られる（§2）。</li>
+</ul>
+<p>明日は手法の詳細として、Goal Hint の生成方法、スキマーの定式化と訓練、データ合成の中身を掘り、implementation.md の初版を作ります。</p>
+<h2 id="d2-_1">理解度チェック</h2>
+<p>Q1. §2 の実測とその解釈として、正しいものはどれですか？
+- (a) read 76.1%は全エージェント・全モデルで普遍的に成り立つ定数として主張されている
+- (b) Mini SWE Agent（Claude Sonnet 4.5、SWE-Bench Verified）で read 76.1%・execute 12.1%・edit 11.8%であり、GLM-4.6 でも read 67.5%と同傾向が付録Aで確認されている
+- (c) edit が最も多く、修正の生成がトークン消費の主因である
+- (d) read の割合はラウンドが進むほど自然に消えていくため、蓄積は問題にならない</p>
+<p>Q2. 既存の文脈圧縮がコードで失敗する理由の2層として、§1・§6 の記述と一致するものはどれですか？
+- (a) 圧縮モデルのパラメータ数が大きすぎることと、学習データが不足していること
+- (b) トークン単位の間引きが構文を壊し要約が文字レベルの詳細を捨てるという構造の問題と、静的な圧縮率・課題無関係な基準では進化する目標に追随できないという課題整合の問題
+- (c) コードが自然言語より短いため圧縮の余地がないことと、評価ベンチマークが存在しないこと
+- (d) 圧縮後の文脈が長くなりすぎることと、推論速度が上がりすぎること</p>
+<p>Q3. §6 における SWE-Pruner と履歴管理手法の関係として、正しいものはどれですか？
+- (a) SWE-Pruner は履歴管理手法を置き換えるもので、併用はできない
+- (b) 履歴管理は過去の対話履歴を最適化し、SWE-Pruner は環境の観測（ファイル内容）を文脈に入る前に間引くため、直交して組み合わせ可能である
+- (c) 両者とも観測の間引きを目的とし、違いはモデルサイズだけである
+- (d) SWE-Pruner は要約によって履歴を圧縮する手法である</p>
+<h3 id="d2-_2">解答・解説</h3>
+<ul>
+<li>Q1: (b)。§2・Figure 2 の通り read 76.1%、execute 12.1%、edit 11.8%です。付録Aで GLM-4.6 でも read 67.5%（2.89M）、edit 18.5%、execute 14.0%と再現しています。ただし特定のエージェント・モデル・ベンチマークでの測定であり、普遍定数ではありません。</li>
+<li>Q2: (b)。§1 の通り、トークン枝刈りは構文的妥当性を損ない、抽象化はデバッグに不可欠な文字レベル情報を捨てます。加えて静的な圧縮率とタスク非依存の基準（例：パープレキシティ）では、多ターンで進化するゴールに追随できません。§6 でも静的・内容のみに基づく圧縮の限界が再確認されています。</li>
+<li>Q3: (b)。§6 の通り、要約・切り捨て・観測マスキング等の履歴管理は過去の対話履歴を対象とし、SWE-Pruner は環境の観測を間引くミドルウェアです。両者は直交し、組み合わせ可能と位置づけられています。</li>
+</ul>
+<h2 id="d2-_3">根拠にした章</h2>
+<ul>
+<li><a href="fulltext/01-introduction.html">§1 Introduction</a> — 文脈の壁、長文脈でも残るコストとノイズ、既存圧縮の2層のずれ、貢献3点</li>
+<li><a href="fulltext/02-motivation.html">§2 Motivation</a> — read 76.1%の実測、粗粒度探索の必然性、要件2点（文脈意識・軽量）</li>
+<li><a href="fulltext/06-related-works.html">§6 Related Works</a> — プロンプト圧縮の限界、履歴管理との直交性</li>
+<li><a href="fulltext/08-appendix-a-empirical-results-on-glm-model.html">Appendix A</a> — GLM-4.6 でも read 67.5%の再現</li>
+<li><a href="fulltext/12-appendix-e-agent-rounds-and-token-consumption.html">Appendix E</a> — ラウンド数とトークン消費の内訳（Table 1 の規模感の補足）</li>
+<li><a href="fulltext/15-appendix-h-syntactic-structure-preservation.html">Appendix H</a> — AST正確性87.3%対トークン単位0.29%（構造の層の裏づけ）</li>
+</ul></article></section><section class="panel hidden" id="day3"><article><div class="empty"><img src="../../mascot-otomodachi.svg" alt=""><p>Day 3（手法）はまだ置き場だけ。これから届くよ。</p></div></article></section><section class="panel hidden" id="day4"><article><div class="empty"><img src="../../mascot-otomodachi.svg" alt=""><p>Day 4（実験）はまだ置き場だけ。これから届くよ。</p></div></article></section><section class="panel hidden" id="day5"><article><div class="empty"><img src="../../mascot-otomodachi.svg" alt=""><p>Day 5（限界・総括）はまだ置き場だけ。これから届くよ。</p></div></article></section><section class="panel hidden" id="fulltext"><article><h2>全文対訳（章ごと）</h2><ul><li><a href="fulltext/00-abstract.html">要旨（Abstract）</a></li><li><a href="fulltext/01-introduction.html">§1 Introduction（序論）</a></li><li><a href="fulltext/02-motivation.html">§2 Motivation（動機）</a></li><li><a href="fulltext/03-approach.html">§3 Approach（手法）</a></li><li><a href="fulltext/04-experiments.html">§4 Experiments（実験設定）</a></li><li><a href="fulltext/05-results.html">§5 Results（結果）</a></li><li><a href="fulltext/06-related-works.html">§6 Related Works（関連研究）</a></li><li><a href="fulltext/07-conclusion.html">§7 Conclusion（結論）</a></li><li><a href="fulltext/08-appendix-a-empirical-results-on-glm-model.html">Appendix A: Empirical Results on GLM Model（GLMモデルでの実証結果）</a></li><li><a href="fulltext/09-appendix-b-model-architecture-and-inference-details.html">Appendix B: Model Architecture and Inference Details（モデル構造と推論の詳細）</a></li><li><a href="fulltext/10-appendix-c-training-dataset.html">Appendix C: Training Dataset for the Neural Skimmer（ニューラルスキマーの訓練データセット）</a></li><li><a href="fulltext/11-appendix-d-experimental-details.html">Appendix D: Experimental Details（実験の詳細）</a></li><li><a href="fulltext/12-appendix-e-agent-rounds-and-token-consumption.html">Appendix E: Agent Rounds and Token Consumption Analysis（エージェントのラウンド数とトークン消費の分析）</a></li><li><a href="fulltext/13-appendix-f-detailed-efficiency-analysis.html">Appendix F: Detailed Efficiency Analysis（効率の詳細分析）</a></li><li><a href="fulltext/14-appendix-g-single-turn-tasks-with-seedcoder.html">Appendix G: Single-Turn Tasks with SeedCoder（SeedCoderでの単一ターン課題）</a></li><li><a href="fulltext/15-appendix-h-syntactic-structure-preservation.html">Appendix H: Syntactic Structure Preservation Analysis（構文構造の保持に関する分析）</a></li><li><a href="fulltext/16-appendix-i-case-study-on-swe-bench.html">Appendix I: Case Study on SWE Bench（SWE-Benchの事例研究）</a></li><li><a href="fulltext/17-appendix-j-prompt-templates.html">Appendix J: Prompt Templates（プロンプトテンプレート）</a></li><li><a href="fulltext/99-references.html">References（参考文献）</a></li><li><a href="fulltext/README.html">SWE-Pruner 全文対訳</a></li></ul></article></section><section class="panel hidden" id="info"><article><div class="toc"><h2>目次</h2><div class="toc">
 <ul>
 <li><a href="#info-swe-pruner-self-adaptive-context-pruning-for-coding-agents">SWE-Pruner: Self-Adaptive Context Pruning for Coding Agents</a><ul>
 <li><a href="#info-_1">進捗</a></li>
@@ -228,7 +360,7 @@ arXiv:2601.16746（v4）
 <h2 id="info-_1">進捗</h2>
 <ul>
 <li>Day 1（12-23）全体説明＋全文対訳（19ファイル）＋解説スライド（Marp v3・全42枚） — 完了（days/day1-overview.md、画像: images/day1-overview.svg、スライド: slides/swe-pruner-marp.md）</li>
-<li>Day 2（12-24）問題設定と背景 — 予定</li>
+<li>Day 2（12-24）問題設定と背景 — 完了（days/day2-problem-background.md、画像: images/day2-problem-background.svg）</li>
 <li>Day 3（12-25）手法の詳細 — 予定（implementation.md 初版）</li>
 <li>Day 4（12-26）実験の深掘り — 予定</li>
 <li>Day 5（12-27）限界・総括 — 予定（implementation.md 完成版）</li>

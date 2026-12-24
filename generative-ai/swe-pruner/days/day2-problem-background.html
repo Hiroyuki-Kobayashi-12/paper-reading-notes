@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SWE-Pruner Day 2：問題設定と背景 — 「読む」が76.1%を占めるという実測 — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#14202e;--sub:#3d5266;--blue:#1b5fa8;--line:#d7e6f5;--yuzu:#f2c230;
+--bg:#fffdf7;--card:#ffffff;--soft:#f7fbff;--pink:#fdeef2;--mint:#eaf7f0}
+html[data-theme=dark]{--bg:#101826;--card:#ffffff;--soft:#1b2940;--line:#33507a}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+ font-size:18px;line-height:1.8}
+html[data-theme=dark] body{color:#eaf2fb}
+a{color:var(--blue)}
+.wrap{max-width:1020px;margin:0 auto;padding:0 20px}
+header.hero{background:linear-gradient(120deg,#eaf3fb,#fff7dd 55%,#fdeef2);
+ border-bottom:4px solid var(--yuzu);padding:30px 0 22px;color:#14202e}
+.hero-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.hero h1{font-size:32px;line-height:1.35;margin:0}
+.hero p{margin:6px 0 0;color:#3d5266;font-size:16px}
+.mascots{margin-left:auto;display:flex;gap:6px;align-items:flex-end}
+.mascots img{width:74px;height:74px;object-fit:contain}
+nav.crumb{font-size:15px;margin-bottom:8px}
+nav.crumb a{color:var(--blue)}
+.theme-btn{border:2px solid var(--line);background:#fff;color:#14202e;border-radius:999px;
+ padding:4px 14px;font-size:15px;cursor:pointer;font-family:inherit}
+main{padding:22px 0 52px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tab{border:2px solid var(--line);background:#fff;color:#14202e;border-radius:999px;
+ padding:6px 18px;font-size:17px;cursor:pointer;font-family:inherit;font-weight:600}
+.tab[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tab.day[aria-selected=true]{background:#e8a90c;border-color:#e8a90c;color:#14202e}
+.tab:disabled{opacity:.45;cursor:default}
+.search{width:100%;max-width:520px;padding:10px 16px;font-size:17px;border:2px solid var(--line);
+ border-radius:999px;font-family:inherit;background:#fff;color:#14202e}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1.5px solid var(--line);background:var(--soft);color:#14202e;border-radius:999px;
+ padding:2px 12px;font-size:14px;cursor:pointer;font-family:inherit}
+html[data-theme=dark] .chip{color:#eaf2fb}
+.chip[aria-pressed=true]{background:var(--yuzu);border-color:var(--yuzu);color:#14202e;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{background:var(--card);color:#14202e;border:1.5px solid var(--line);border-radius:20px;
+ padding:18px 20px;box-shadow:0 3px 10px rgba(20,60,110,.06)}
+.card h3{margin:4px 0 6px;font-size:20px;line-height:1.45}
+.card h3 a{text-decoration:none}
+.card .meta{font-size:14px;color:#3d5266;line-height:1.6}
+.card .thumb{width:64px;height:64px;object-fit:contain;float:right;margin:0 0 6px 10px}
+.badge{display:inline-block;border-radius:999px;padding:0 12px;font-size:13px;font-weight:700;
+ background:#eaf3fb;color:#1b5fa8}
+.badge.gen{background:#fff3cf;color:#8a6400}.badge.nlp{background:var(--pink);color:#a83a5c}
+.badge.field{background:var(--mint);color:#1e6b4a}
+.tag{display:inline-block;font-size:13px;color:#3d5266;background:#f2f6fb;border-radius:999px;
+ padding:0 10px;margin:2px 2px 0 0}
+.days{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.days a,.days span{border-radius:10px;padding:2px 10px;font-size:14px;font-weight:700;
+ text-decoration:none;background:#eaf3fb;color:#1b5fa8}
+.days span{background:#f0f0f0;color:#9aa7b4}
+article{background:#ffffff;color:#14202e;border:1.5px solid var(--line);border-radius:20px;
+ padding:10px 30px 30px}
+article h1{font-size:29px;line-height:1.45}
+article h2{font-size:24px;border-bottom:2px solid var(--line);padding-bottom:4px;margin-top:36px}
+article h3{font-size:20px;margin-top:28px}
+article img{max-width:100%;height:auto;background:#fff;border-radius:10px}
+article table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6;display:block;overflow-x:auto}
+article th,article td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+article th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid var(--yuzu);margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid var(--line);border-radius:14px;padding:10px 20px;margin:18px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid var(--yuzu);padding:12px 16px;margin-top:32px;
+ border-radius:0 12px 12px 0;color:#14202e}
+.empty{text-align:center;padding:36px 10px;color:#3d5266}
+.empty img{width:110px;height:110px;object-fit:contain}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:18px 0;flex-wrap:wrap}
+.pager a{background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 18px;
+ text-decoration:none;font-weight:600;color:#14202e}
+footer{color:var(--sub);font-size:14px;padding:0 0 34px}
+html[data-theme=dark] footer{color:#b9cadd}
+.hidden{display:none!important}
+@media(max-width:640px){.hero h1{font-size:25px}.mascots img{width:54px;height:54px}
+ article{padding:6px 16px 22px}body{font-size:17px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<nav class="crumb"><a href="../../../index.html">本棚</a> ／ generative-ai / swe-pruner / days ／ <button class="theme-btn" type="button">ダーク／ライト</button></nav>
+<div class="hero-row"><div><h1>SWE-Pruner Day 2：問題設定と背景 — 「読む」が76.1%を占めるという実測</h1><p>day2-problem-background.md を見返し用に整えたページです。正本はMDです。</p></div>
+<div class="mascots"><img src="../../../mascot-yuzu.svg" alt=""></div></div>
+</div></header>
+<main class="wrap"><div class="tabs" role="tablist"><a class="tab day" role="tab" href="../index.html#day1">Day 1 全体</a><a class="tab day" role="tab" aria-selected="true" href="../index.html#day2">Day 2 背景</a><span class="tab day" aria-disabled="true">Day 3 手法</span><span class="tab day" aria-disabled="true">Day 4 実験</span><span class="tab day" aria-disabled="true">Day 5 限界・総括</span></div><div class="pager"><a href="day1-overview.html">← Day 1</a><a href="../index.html#day2">論文ページでタブ表示</a></div><article><div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#swe-pruner-day-2-761">SWE-Pruner Day 2：問題設定と背景 — 「読む」が76.1%を占めるという実測</a><ul>
+<li><a href="#1-1">1. 出発点：コード理解から対話型エージェントへ（§1）</a></li>
+<li><a href="#2-1">2. 長文脈モデルでは解けない理由（§1）</a></li>
+<li><a href="#3-read-7612figure-2">3. 実測：read 76.1%（§2、Figure 2）</a></li>
+<li><a href="#4-2">4. なぜ探索は粗くなるのか（§2）</a></li>
+<li><a href="#5-216">5. 既存圧縮がコードで失敗する2層の理由（§1・§6）</a><ul>
+<li><a href="#51">5.1 構造の層：トークン単位は構文を壊し、要約は詳細を捨てる</a></li>
+<li><a href="#52">5.2 課題整合の層：静的な基準は進化する目標に追随できない</a></li>
+</ul>
+</li>
+<li><a href="#6-6">6. 履歴管理との線引き：観測を間引くか、履歴を圧縮するか（§6）</a></li>
+<li><a href="#7">7. 貢献の置き方と、今日のまとめ</a></li>
+<li><a href="#_1">理解度チェック</a><ul>
+<li><a href="#_2">解答・解説</a></li>
+</ul>
+</li>
+<li><a href="#_3">根拠にした章</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div><h1 id="swe-pruner-day-2-761">SWE-Pruner Day 2：問題設定と背景 — 「読む」が76.1%を占めるという実測</h1>
+<p>論文：SWE-Pruner: Self-Adaptive Context Pruning for Coding Agents（Yuhang Wang, Yuling Shi, Mo Yang, Rongrui Zhang, Shilin He, Heng Lian, Yuting Chen, Siyu Ye, Kai Cai, Xiaodong Gu）
+arXiv:2601.16746（v4）
+位置づけ：本流（生成AIカテゴリー）・5日構成の2日目
+プロジェクトページ：https://github.com/Ayanami1314/swe-pruner</p>
+<p><img alt="説明画像" src="../images/day2-problem-background.svg" /></p>
+<p>昨日の全体像で「Goal Hint＋0.6Bスキマー」という答えを先に見ました。今日はその答えが必然になる理由、すなわち問題設定そのものを §1・§2 と関連研究（§6）で掘り下げます。結論を先に言えば、この論文の強さは手法の新しさ以前に、<strong>「エージェントは考えるより読むことにトークンを使っている」という実測で狙い所を特定したこと</strong>と、既存圧縮がコードで失敗する理由を「構造」と「課題整合」の2層に分けたことにあります。</p>
+<h2 id="1-1">1. 出発点：コード理解から対話型エージェントへ（§1）</h2>
+<p>§1 は、LLMが単純なコード理解から、リポジトリを探索し、テストを実行し、パッチを提出する対話型エージェントへ進んだことを確認します。ここで重要なのは、課題の単位が「1回の入力→1回の出力」ではなく、<strong>探索・実行・編集を何十ラウンドも繰り返す軌跡</strong>になったことです。Day 1 で見た SWE-Bench Verified の平均ラウンド数（Claude Sonnet 4.5 で51.0ラウンド、Table 1）がその規模感を示しています。</p>
+<p>この変化がボトルネックを変えます。単一ターンなら文脈は「最初に与える入力の長さ」の問題ですが、多ターンでは<strong>各ラウンドで取得した観測が文脈に積み上がり続ける</strong>ことが問題になります。著者らはこれを「文脈の壁（Context Wall）」と呼び、制約されたウィンドウ内での文脈長の蓄積がボトルネックとして残ると位置づけます（§1）。</p>
+<h2 id="2-1">2. 長文脈モデルでは解けない理由（§1）</h2>
+<p>自然な反論は「文脈ウィンドウを大きくすればよい」です。§1 はこれに対して、長文脈モデルが登場しても、大量のコードを盲目的に取り込むと2つの代償があると答えます。</p>
+<ul>
+<li><strong>コスト</strong>：取り込んだ全トークンに対して推論コストがかかり続けます。多ターンでは同じコードが毎ラウンド再送・再処理されるため、蓄積がそのまま課金と遅延に跳ね返ります。</li>
+<li><strong>ノイズ</strong>：関係のないコードが混ざることで注意が希釈され、幻覚を招きます。つまり「入ること」と「使えること」は別問題です。</li>
+</ul>
+<p>ここが問題設定の核心です。壁は容量だけではなく、<strong>関連性のない情報が、関連性のある情報の使われ方を劣化させる</strong>という質の問題でもあります。だから解法は「もっと入れる」ではなく「入れる前に選ぶ」方向へ向かいます。</p>
+<h2 id="3-read-7612figure-2">3. 実測：read 76.1%（§2、Figure 2）</h2>
+<p>§2（Motivation）は、狙い所を実測で特定します。Mini SWE Agent（Claude Sonnet 4.5、SWE-Bench Verified）の軌跡からアクションを3種に分類します。</p>
+<table>
+<thead>
+<tr>
+<th>種類</th>
+<th>内容</th>
+<th>トークン割合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>read</td>
+<td>cat、grep、head などのファイル・ディレクトリ検査</td>
+<td><strong>76.1%</strong></td>
+</tr>
+<tr>
+<td>execute</td>
+<td>テストのためのプログラム・スクリプト実行</td>
+<td>12.1%</td>
+</tr>
+<tr>
+<td>edit</td>
+<td>その場での修正</td>
+<td>11.8%</td>
+</tr>
+</tbody>
+</table>
+<p>read は execute と edit の合計（23.9%）を大きく上回ります（§2、Figure 2）。しかも早いラウンドで取得したコードは文脈に残り続け、対話が進むほど蓄積します。つまり read のコストは「そのラウンドの取得量」だけでなく「以降の全ラウンドで持ち回る量」として効いてきます。</p>
+<p>このパターンはモデル固有ではありません。付録Aでは GLM-4.6 でも read が67.5%（2.89M）、edit 18.5%（0.79M）、execute 14.0%（0.60M）と、読み取り支配が再現しています。著者らは、モデル構造・訓練方法・規模が違ってもコーディングエージェントはトークンの大半をコードベース探索に使うため、文脈間引きの必要性はエージェント的ワークフロー自体の根本的な非効率への対処だと結論づけます（付録A）。</p>
+<p>ただし、読み方には注意が要ります。この76.1%は「Mini SWE Agent＋Claude Sonnet 4.5＋SWE-Bench Verified」という特定の組み合わせでの測定です。エージェントの道具立て（ファイル操作の粒度、検索ツールの有無）が変われば内訳も変わり得ます。論文の主張として確かなのは「少なくともこの代表的な構成では read が支配的で、別モデルでも同傾向だった」ことまでで、Day 4 の実験でこの前提がどこまで効いているかを確認します。</p>
+<h2 id="4-2">4. なぜ探索は粗くなるのか（§2）</h2>
+<p>では、なぜエージェントはそんなに読むのでしょうか。§2 の説明は、馴染みのないコードベースでは、ファイル全体やブロックを文脈へ流し込む粗粒度のファイル操作（coarse-grained file operations）で広範囲に探索しなければならない、というものです。</p>
+<p>これは怠慢ではなく構造的な必然です。どこに何があるか分からない段階では、当たりをつけるために広く読むしかありません。人間のプログラマも同じですが、人間は「拾い読み（skim）」して目に入れた大半を忘れます。対してエージェントは、取得した全文がそのまま文脈に残ります。<strong>探索の粗さ自体は必要でも、その結果を全部保持する必要はない</strong>——この非対称性が間引きの機会です。</p>
+<p>ここから要件が2点に絞られます（§2）。</p>
+<ol>
+<li><strong>文脈を意識すること（context-aware）</strong>：エージェントの現在の目標に基づいて関連情報を特定できること。</li>
+<li><strong>軽量であること</strong>：追加の遅延を導入しない程度に軽いこと。</li>
+</ol>
+<p>Day 1 で見た設計は、この2要件への直接の回答です。Goal Hint が要件1を、0.6Bスキマーが要件2を担います。明日（Day 3）はその中身を掘ります。</p>
+<h2 id="5-216">5. 既存圧縮がコードで失敗する2層の理由（§1・§6）</h2>
+<p>既存の文脈圧縮をそのまま持ち込めない理由は、2層に分かれます。</p>
+<h3 id="51">5.1 構造の層：トークン単位は構文を壊し、要約は詳細を捨てる</h3>
+<p>第一の層は表現の問題です。トークン単位の間引きは構文の妥当性を損ないます。コードは自然言語と違い、括弧やインデントやキーワードの欠落が意味そのものを壊します。逆に抽象的な要約は、デバッグに不可欠な文字レベルの情報（正確な変数名、条件式、定数値など）を捨てます（§1）。</p>
+<p>§6 でも、トークンレベルの刈り込みがコードの構文構造を壊しやすいことが再確認され、コード特化手法についても、主に単一ラウンドの代理課題でしか評価されていない点が指摘されます。付録Hでは、AST正確性が本手法87.3%に対してトークン単位手法0.29%という数値も報告されています（詳細は Day 4）。</p>
+<h3 id="52">5.2 課題整合の層：静的な基準は進化する目標に追随できない</h3>
+<p>第二の層は、もっと根本的なずれです。既存手法は静的な圧縮率と課題に無関係な基準（例：パープレキシティ）で動きます。しかし多ターンのエージェント対話では、目標が「全体像の把握」から「特定のバグの原因特定」へと進化します。同じファイルでも、序盤に重要だった行と終盤に重要な行は違います。§6 の言葉では、既存手法は静的で内容のみに基づく圧縮が中心で、課題要件を無視した固定した振る舞い（例：コメントの無差別除去）になりがちです。</p>
+<p>つまり問題は「圧縮率をいくつにするか」ではなく、<strong>「今の目標に対して何が関連するか」を判定する基準が、手法の中に存在しない</strong>ことです。これが Goal Hint という発想の出発点になります。</p>
+<h2 id="6-6">6. 履歴管理との線引き：観測を間引くか、履歴を圧縮するか（§6）</h2>
+<p>もう一つの近接領域が、エージェントの文脈管理（要約、切り捨て、観測マスキング、強化学習による履歴管理、折りたたみ等）です。§6 は、これらが主に<strong>過去の対話履歴</strong>を最適化するのに対し、SWE-Pruner は環境からの<strong>観測（ファイル内容）</strong>を間引くミドルウェアであり、両者は直交して組み合わせ可能だと位置づけます。</p>
+<p>この線引きは実務的にも重要です。履歴管理は「すでに文脈に入ったものをどう畳むか」、SWE-Pruner は「文脈に入る前に何を通すか」です。入口で選べば履歴自体が痩せ、履歴管理の負担も減ります。SKILL.state のような状態構造化と組み合わせる読みも、ここから自然に出てきます（Day 5 で検討）。</p>
+<h2 id="7">7. 貢献の置き方と、今日のまとめ</h2>
+<p>§1 の貢献は、(1) プログラマとエージェントの目標駆動の選択的注意に着想を得た枠組み、(2) 61K合成データで訓練した0.6Bモデルによる行レベルの適応的選択、(3) 多ターン（SWE-Bench Verified、SWE-QA）と単一ターン（Long Code Completion、Long Code QA）での検証、という3点に整理できます。</p>
+<p>今日の要点は次の通りです。</p>
+<ul>
+<li>問題は容量ではなく蓄積とノイズであり、長文脈化だけでは解けない（§1）。</li>
+<li>実測では read が76.1%（Claude Sonnet 4.5）、GLM-4.6 でも67.5%と、探索がトークン消費を支配する（§2、付録A）。</li>
+<li>探索の粗さは必要だが保持は不要という非対称性が、間引きの機会を生む（§2）。</li>
+<li>既存圧縮の失敗は「構造（構文破壊・詳細喪失）」と「課題整合（静的基準）」の2層で説明される（§1・§6）。</li>
+<li>要件は「目標に基づいて選べること」と「軽いこと」の2点に絞られる（§2）。</li>
+</ul>
+<p>明日は手法の詳細として、Goal Hint の生成方法、スキマーの定式化と訓練、データ合成の中身を掘り、implementation.md の初版を作ります。</p>
+<h2 id="_1">理解度チェック</h2>
+<p>Q1. §2 の実測とその解釈として、正しいものはどれですか？
+- (a) read 76.1%は全エージェント・全モデルで普遍的に成り立つ定数として主張されている
+- (b) Mini SWE Agent（Claude Sonnet 4.5、SWE-Bench Verified）で read 76.1%・execute 12.1%・edit 11.8%であり、GLM-4.6 でも read 67.5%と同傾向が付録Aで確認されている
+- (c) edit が最も多く、修正の生成がトークン消費の主因である
+- (d) read の割合はラウンドが進むほど自然に消えていくため、蓄積は問題にならない</p>
+<p>Q2. 既存の文脈圧縮がコードで失敗する理由の2層として、§1・§6 の記述と一致するものはどれですか？
+- (a) 圧縮モデルのパラメータ数が大きすぎることと、学習データが不足していること
+- (b) トークン単位の間引きが構文を壊し要約が文字レベルの詳細を捨てるという構造の問題と、静的な圧縮率・課題無関係な基準では進化する目標に追随できないという課題整合の問題
+- (c) コードが自然言語より短いため圧縮の余地がないことと、評価ベンチマークが存在しないこと
+- (d) 圧縮後の文脈が長くなりすぎることと、推論速度が上がりすぎること</p>
+<p>Q3. §6 における SWE-Pruner と履歴管理手法の関係として、正しいものはどれですか？
+- (a) SWE-Pruner は履歴管理手法を置き換えるもので、併用はできない
+- (b) 履歴管理は過去の対話履歴を最適化し、SWE-Pruner は環境の観測（ファイル内容）を文脈に入る前に間引くため、直交して組み合わせ可能である
+- (c) 両者とも観測の間引きを目的とし、違いはモデルサイズだけである
+- (d) SWE-Pruner は要約によって履歴を圧縮する手法である</p>
+<h3 id="_2">解答・解説</h3>
+<ul>
+<li>Q1: (b)。§2・Figure 2 の通り read 76.1%、execute 12.1%、edit 11.8%です。付録Aで GLM-4.6 でも read 67.5%（2.89M）、edit 18.5%、execute 14.0%と再現しています。ただし特定のエージェント・モデル・ベンチマークでの測定であり、普遍定数ではありません。</li>
+<li>Q2: (b)。§1 の通り、トークン枝刈りは構文的妥当性を損ない、抽象化はデバッグに不可欠な文字レベル情報を捨てます。加えて静的な圧縮率とタスク非依存の基準（例：パープレキシティ）では、多ターンで進化するゴールに追随できません。§6 でも静的・内容のみに基づく圧縮の限界が再確認されています。</li>
+<li>Q3: (b)。§6 の通り、要約・切り捨て・観測マスキング等の履歴管理は過去の対話履歴を対象とし、SWE-Pruner は環境の観測を間引くミドルウェアです。両者は直交し、組み合わせ可能と位置づけられています。</li>
+</ul>
+<h2 id="_3">根拠にした章</h2>
+<ul>
+<li><a href="../fulltext/01-introduction.html">§1 Introduction</a> — 文脈の壁、長文脈でも残るコストとノイズ、既存圧縮の2層のずれ、貢献3点</li>
+<li><a href="../fulltext/02-motivation.html">§2 Motivation</a> — read 76.1%の実測、粗粒度探索の必然性、要件2点（文脈意識・軽量）</li>
+<li><a href="../fulltext/06-related-works.html">§6 Related Works</a> — プロンプト圧縮の限界、履歴管理との直交性</li>
+<li><a href="../fulltext/08-appendix-a-empirical-results-on-glm-model.html">Appendix A</a> — GLM-4.6 でも read 67.5%の再現</li>
+<li><a href="../fulltext/12-appendix-e-agent-rounds-and-token-consumption.html">Appendix E</a> — ラウンド数とトークン消費の内訳（Table 1 の規模感の補足）</li>
+<li><a href="../fulltext/15-appendix-h-syntactic-structure-preservation.html">Appendix H</a> — AST正確性87.3%対トークン単位0.29%（構造の層の裏づけ）</li>
+</ul><div class="point">このページは生成物です。直すときは <a href="day2-problem-background.md">day2-problem-background.md</a>（MD）を直して、<code>build_pages.bat</code> で再生成してください。</div></article></main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。MDが正本、HTMLは生成物です。</footer>
+<script>
+(function(){
+ var root=document.documentElement;
+ try{var t=localStorage.getItem('papers-theme');if(t)root.dataset.theme=t;}catch(e){}
+ document.querySelectorAll('.theme-btn').forEach(function(b){
+  b.addEventListener('click',function(){
+   var next=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=next;
+   try{localStorage.setItem('papers-theme',next);}catch(e){}});});
+ // tabs
+ document.querySelectorAll('[data-tabs]').forEach(function(group){
+  var tabs=group.querySelectorAll('.tab[data-target]');
+  function show(id){
+   tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.target===id?'true':'false');});
+   group.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('hidden',p.id!==id);});
+   if(history.replaceState)history.replaceState(null,'','#'+id);}
+  tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.target);});});
+  var h=location.hash.replace('#','');
+  if(h&&group.querySelector('#'+CSS.escape(h)+'.panel'))show(h);});
+ // card filter: search + chips
+ var search=document.querySelector('.search');
+ var activeChip={};
+ function applyFilter(){
+  var q=search?search.value.trim().toLowerCase():'';
+  document.querySelectorAll('[data-filter-item]').forEach(function(el){
+   var ok=!q||el.dataset.search.indexOf(q)>=0;
+   Object.keys(activeChip).forEach(function(k){
+    if(activeChip[k]&&el.dataset[k]!==undefined&&
+       (' '+el.dataset[k]+' ').indexOf(' '+activeChip[k]+' ')<0)ok=false;});
+   el.classList.toggle('hidden',!ok);});}
+ if(search)search.addEventListener('input',applyFilter);
+ document.querySelectorAll('.chip[data-filter-key]').forEach(function(chip){
+  chip.addEventListener('click',function(){
+   var k=chip.dataset.filterKey,v=chip.dataset.filterValue;
+   activeChip[k]=(activeChip[k]===v)?'':v;
+   document.querySelectorAll('.chip[data-filter-key="'+k+'"]').forEach(function(c){
+    c.setAttribute('aria-pressed',c.dataset.filterValue===activeChip[k]?'true':'false');});
+   applyFilter();});});
+})();
+</script>
+</body>
+</html>
