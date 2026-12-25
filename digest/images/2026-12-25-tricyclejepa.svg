@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="'Noto Sans JP',sans-serif">
+<rect width="1600" height="900" fill="#ffffff"/>
+<rect width="1600" height="110" fill="#1d4e89"/>
+<text x="60" y="52" font-size="40" font-weight="bold" fill="#ffffff">TriCycleJEPA</text>
+<text x="60" y="92" font-size="24" fill="#dbeafe">選んだ骨格コードを「人間の状態」に書き戻す — arXiv:2612.39669</text>
+<rect x="1330" y="28" width="210" height="54" rx="27" fill="#F2C230"/>
+<text x="1435" y="64" font-size="24" font-weight="bold" text-anchor="middle" fill="#333333">骨格系速報</text>
+
+<!-- left: problem -->
+<rect x="50" y="150" width="440" height="250" rx="20" fill="#eff6ff" stroke="#93c5fd" stroke-width="3"/>
+<text x="80" y="195" font-size="30" font-weight="bold" fill="#1d4e89">① 従来：履歴は接頭辞だけ</text>
+<text x="80" y="245" font-size="24" fill="#1f2937">自己回帰モデルは骨格コードを</text>
+<text x="80" y="282" font-size="24" fill="#1f2937">1つずつ選ぶ。過去の決定は</text>
+<text x="80" y="319" font-size="24" fill="#1f2937">トークン列にしか残らない。</text>
+<text x="80" y="368" font-size="24" font-weight="bold" fill="#b45309">→ 次候補の評価に「今の人」が弱い</text>
+
+<!-- center: state -->
+<rect x="580" y="150" width="440" height="250" rx="20" fill="#fff7ed" stroke="#fb923c" stroke-width="4"/>
+<text x="610" y="195" font-size="30" font-weight="bold" fill="#9a3412">② 再帰的な人間状態 S</text>
+<text x="610" y="245" font-size="24" fill="#1f2937">8トークン × 512次元</text>
+<text x="610" y="282" font-size="24" fill="#1f2937">DYN：フレーム境界で進める</text>
+<text x="610" y="319" font-size="24" fill="#1f2937">CORR：選んだ関節コードで修正</text>
+<text x="610" y="368" font-size="24" font-weight="bold" fill="#9a3412">4フレーム × 17関節 ＝ 68決定</text>
+
+<!-- right: pick -->
+<rect x="1110" y="150" width="440" height="250" rx="20" fill="#f0fdf4" stroke="#4ade80" stroke-width="3"/>
+<text x="1140" y="195" font-size="30" font-weight="bold" fill="#166534">③ 候補を採点して確定</text>
+<text x="1140" y="245" font-size="24" fill="#1f2937">LMの上位32コードを評価</text>
+<text x="1140" y="282" font-size="24" fill="#1f2937">動き＋見た目 / 言語 / 1歩先</text>
+<text x="1140" y="319" font-size="24" fill="#1f2937">エネルギーを事前確率から引く</text>
+<text x="1140" y="368" font-size="24" font-weight="bold" fill="#166534">勝者は接頭辞と状態の両方へ</text>
+
+<path d="M500 275 L565 275" stroke="#1d4e89" stroke-width="6" marker-end="url(#a)"/>
+<path d="M1030 275 L1095 275" stroke="#1d4e89" stroke-width="6" marker-end="url(#a)"/>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1d4e89"/></marker></defs>
+<path d="M1330 410 C1330 470 800 470 800 415" fill="none" stroke="#ea580c" stroke-width="5" stroke-dasharray="10 8" marker-end="url(#a)"/>
+<rect x="1055" y="438" width="270" height="34" fill="#ffffff"/><text x="1065" y="463" font-size="22" font-weight="bold" fill="#9a3412">コードのフィードバック</text>
+
+<!-- training cycles -->
+<rect x="50" y="500" width="720" height="190" rx="20" fill="#faf5ff" stroke="#c084fc" stroke-width="3"/>
+<text x="80" y="548" font-size="30" font-weight="bold" fill="#6b21a8">訓練だけ：3モダリティの予測サイクル</text>
+<text x="80" y="598" font-size="26" fill="#1f2937">見た目 V → 動き M → 言語 L → V</text>
+<text x="80" y="640" font-size="26" fill="#1f2937">動き M → 見た目 V → 言語 L → M</text>
+<text x="80" y="678" font-size="22" fill="#6b7280">凍結教師の表現を予測。Routerと教師は推論時に外す</text>
+
+<!-- results -->
+<rect x="830" y="500" width="720" height="190" rx="20" fill="#eff6ff" stroke="#1d4e89" stroke-width="3"/>
+<text x="860" y="548" font-size="30" font-weight="bold" fill="#1d4e89">Human3.6M 姿勢推定（5シード）</text>
+<text x="860" y="602" font-size="34" font-weight="bold" fill="#111827">49.728 ± 0.184 mm</text>
+<text x="860" y="645" font-size="24" fill="#1f2937">条件をそろえた Superman Qwen3 より</text>
+<text x="860" y="680" font-size="24" font-weight="bold" fill="#166534">1.674 mm 改善（95% CI [1.618, 1.730]）</text>
+
+<rect x="50" y="725" width="1500" height="130" rx="20" fill="#1d4e89"/>
+<text x="80" y="775" font-size="28" font-weight="bold" fill="#ffffff">効いたのは「採点」だけではない：状態への書き戻しで +0.563 mm、再帰状態で +0.675 mm</text>
+<text x="80" y="822" font-size="24" fill="#dbeafe">予測・補間・3DPWゼロショット転移も改善。ただし候補上位32の正解カバー率は68.42%が上限になる。</text>
+</svg>

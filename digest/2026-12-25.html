@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今朝の速報（2026-12-25） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#14202e;--sub:#3d5266;--blue:#1b5fa8;--line:#d7e6f5;--yuzu:#f2c230;
+--bg:#fffdf7;--card:#ffffff;--soft:#f7fbff;--pink:#fdeef2;--mint:#eaf7f0}
+html[data-theme=dark]{--bg:#101826;--card:#ffffff;--soft:#1b2940;--line:#33507a}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+ font-size:18px;line-height:1.8}
+html[data-theme=dark] body{color:#eaf2fb}
+a{color:var(--blue)}
+.wrap{max-width:1020px;margin:0 auto;padding:0 20px}
+header.hero{background:linear-gradient(120deg,#eaf3fb,#fff7dd 55%,#fdeef2);
+ border-bottom:4px solid var(--yuzu);padding:30px 0 22px;color:#14202e}
+.hero-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.hero h1{font-size:32px;line-height:1.35;margin:0}
+.hero p{margin:6px 0 0;color:#3d5266;font-size:16px}
+.mascots{margin-left:auto;display:flex;gap:6px;align-items:flex-end}
+.mascots img{width:74px;height:74px;object-fit:contain}
+nav.crumb{font-size:15px;margin-bottom:8px}
+nav.crumb a{color:var(--blue)}
+.theme-btn{border:2px solid var(--line);background:#fff;color:#14202e;border-radius:999px;
+ padding:4px 14px;font-size:15px;cursor:pointer;font-family:inherit}
+main{padding:22px 0 52px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tab{border:2px solid var(--line);background:#fff;color:#14202e;border-radius:999px;
+ padding:6px 18px;font-size:17px;cursor:pointer;font-family:inherit;font-weight:600}
+.tab[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tab.day[aria-selected=true]{background:#e8a90c;border-color:#e8a90c;color:#14202e}
+.tab:disabled{opacity:.45;cursor:default}
+.search{width:100%;max-width:520px;padding:10px 16px;font-size:17px;border:2px solid var(--line);
+ border-radius:999px;font-family:inherit;background:#fff;color:#14202e}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1.5px solid var(--line);background:var(--soft);color:#14202e;border-radius:999px;
+ padding:2px 12px;font-size:14px;cursor:pointer;font-family:inherit}
+html[data-theme=dark] .chip{color:#eaf2fb}
+.chip[aria-pressed=true]{background:var(--yuzu);border-color:var(--yuzu);color:#14202e;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{background:var(--card);color:#14202e;border:1.5px solid var(--line);border-radius:20px;
+ padding:18px 20px;box-shadow:0 3px 10px rgba(20,60,110,.06)}
+.card h3{margin:4px 0 6px;font-size:20px;line-height:1.45}
+.card h3 a{text-decoration:none}
+.card .meta{font-size:14px;color:#3d5266;line-height:1.6}
+.card .thumb{width:64px;height:64px;object-fit:contain;float:right;margin:0 0 6px 10px}
+.badge{display:inline-block;border-radius:999px;padding:0 12px;font-size:13px;font-weight:700;
+ background:#eaf3fb;color:#1b5fa8}
+.badge.gen{background:#fff3cf;color:#8a6400}.badge.nlp{background:var(--pink);color:#a83a5c}
+.badge.field{background:var(--mint);color:#1e6b4a}
+.tag{display:inline-block;font-size:13px;color:#3d5266;background:#f2f6fb;border-radius:999px;
+ padding:0 10px;margin:2px 2px 0 0}
+.days{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.days a,.days span{border-radius:10px;padding:2px 10px;font-size:14px;font-weight:700;
+ text-decoration:none;background:#eaf3fb;color:#1b5fa8}
+.days span{background:#f0f0f0;color:#9aa7b4}
+article{background:#ffffff;color:#14202e;border:1.5px solid var(--line);border-radius:20px;
+ padding:10px 30px 30px}
+article h1{font-size:29px;line-height:1.45}
+article h2{font-size:24px;border-bottom:2px solid var(--line);padding-bottom:4px;margin-top:36px}
+article h3{font-size:20px;margin-top:28px}
+article img{max-width:100%;height:auto;background:#fff;border-radius:10px}
+article table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6;display:block;overflow-x:auto}
+article th,article td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+article th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid var(--yuzu);margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid var(--line);border-radius:14px;padding:10px 20px;margin:18px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid var(--yuzu);padding:12px 16px;margin-top:32px;
+ border-radius:0 12px 12px 0;color:#14202e}
+.empty{text-align:center;padding:36px 10px;color:#3d5266}
+.empty img{width:110px;height:110px;object-fit:contain}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:18px 0;flex-wrap:wrap}
+.pager a{background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 18px;
+ text-decoration:none;font-weight:600;color:#14202e}
+footer{color:var(--sub);font-size:14px;padding:0 0 34px}
+html[data-theme=dark] footer{color:#b9cadd}
+.hidden{display:none!important}
+@media(max-width:640px){.hero h1{font-size:25px}.mascots img{width:54px;height:54px}
+ article{padding:6px 16px 22px}body{font-size:17px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<nav class="crumb"><a href="../index.html">本棚</a> ／ digest ／ <button class="theme-btn" type="button">ダーク／ライト</button></nav>
+<div class="hero-row"><div><h1>今朝の速報（2026-12-25）</h1><p>2026-12-25.md を見返し用に整えたページです。正本はMDです。</p></div>
+<div class="mascots"><img src="../mascot-yuzu.svg" alt=""></div></div>
+</div></header>
+<main class="wrap"><div class="pager"><a href="2026-12-24.html">← 前の日</a><a href="index.html">速報一覧</a></div><article><div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#2026-12-25">今朝の速報（2026-12-25）</a><ul>
+<li><a href="#abstract">Abstract（英文そのまま）</a></li>
+<li><a href="#abstract_1">Abstract（日本語の直訳）</a></li>
+<li><a href="#3">3行まとめ</a></li>
+<li><a href="#_1">アブストラクトの解説</a><ul>
+<li><a href="#_2">何が問題なのか</a></li>
+<li><a href="#_3">何を提案したのか</a></li>
+<li><a href="#_4">なぜ効くのか</a></li>
+<li><a href="#_5">結果の読み方</a></li>
+<li><a href="#_6">注意点・限界</a></li>
+</ul>
+</li>
+<li><a href="#_7">深掘り候補</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div><h1 id="2026-12-25">今朝の速報（2026-12-25）</h1>
+<ul>
+<li>分野: 骨格系（行動認識含む）</li>
+<li>論文: TriCycleJEPA: Committing Skeleton Tokens to a Recurrent Tri-Modal Human State</li>
+<li>著者: Xinshun Wang, Yangting Lin, Jincheng Li, Zhichao Deng, Jingcai Guo, Bin Ren, Radu Timofte, Mengyuan Liu</li>
+<li>arXiv ID: 2612.39669</li>
+<li>投稿日: 2026-12-23（v1）</li>
+<li>arXiv: https://arxiv.org/abs/2612.39669v1</li>
+</ul>
+<h2 id="abstract">Abstract（英文そのまま）</h2>
+<p>Autoregressive skeleton models unify 3-D pose estimation, forecasting and in-betweening through discrete code generation. We present TriCycleJEPA, which couples code commitment with a recurrent human state trained by tri-modal joint-embedding prediction. Frame-level transitions advance the state, and joint-level corrections incorporate selected codes. Two training-only cycles across motion, pose-indexed appearance and language predict frozen target representations. At inference, state readouts and candidate-conditioned one-step predictions score alternatives in a joint video-motion codebook. Each selected code updates both the autoregressive prefix and the state used to evaluate later candidates. Across five training seeds, TriCycleJEPA achieves $49.728 \pm 0.184$ mm MPJPE on Human3.6M pose estimation, improving over a matched Superman Qwen3 baseline by 1.674 mm. Controlled comparisons establish a 0.563 mm gain from code feedback beyond energy-guided selection and a 0.675 mm gain from recurrent state over a prefix-based reranker under the same cycle supervision. A factorial analysis shows that composed cross-modal prediction strengthens the benefit of recurrence. The complete model also improves forecasting and in-betweening on Human3.6M and zero-shot transfer to 3DPW.</p>
+<h2 id="abstract_1">Abstract（日本語の直訳）</h2>
+<p>自己回帰骨格モデルは、離散コード生成を通じて3次元姿勢推定・予測・補間（in-betweening）を統一する。我々はTriCycleJEPAを提案する。これは、コードの確定（commitment）と、3モダリティの結合埋め込み予測で訓練された再帰的な人間状態とを結び付ける。フレームレベルの遷移が状態を進め、関節レベルの修正が選択されたコードを取り込む。動き、姿勢で索引付けされた見た目、言語にわたる2つの訓練専用サイクルが、凍結された目標表現を予測する。推論時には、状態の読み出しと候補条件付きの1ステップ予測が、動画・動き共同コードブックにおける候補を採点する。選択された各コードは、自己回帰接頭辞と、後の候補を評価するために使われる状態の両方を更新する。5つの訓練シードにわたり、TriCycleJEPAはHuman3.6M姿勢推定で49.728±0.184 mmのMPJPEを達成し、条件をそろえたSuperman Qwen3ベースラインを1.674 mm改善する。統制された比較により、エネルギー誘導選択を超えたコード・フィードバックによる0.563 mmの利得と、同じサイクル監督の下での接頭辞ベース再順位付け器に対する再帰状態による0.675 mmの利得が確立される。要因分析は、合成されたクロスモーダル予測が再帰の恩恵を強めることを示す。完全なモデルは、Human3.6Mにおける予測と補間、および3DPWへのゼロショット転移も改善する。</p>
+<h2 id="3">3行まとめ</h2>
+<ul>
+<li><strong>何をした</strong>: 骨格コードを1つずつ選ぶ自己回帰モデルに、8トークン×512次元の「再帰的な人間状態」を足し、選んだコードを接頭辞だけでなく状態にも書き戻して次の候補評価に使った。</li>
+<li><strong>何が新しい</strong>: 状態は訓練時だけ、動き・見た目・言語の3モダリティを回る2つの予測サイクル（JEPA式に凍結教師の表現を予測）で鍛えられ、推論時は教師とRouterを外して状態だけが残る。</li>
+<li><strong>なぜ注目か</strong>: Human3.6Mで49.728±0.184 mm（5シード）、条件をそろえたベースラインより1.674 mm改善し、「採点」だけでなく「書き戻し」自体が効くことを統制実験で切り分けている。</li>
+</ul>
+<h2 id="_1">アブストラクトの解説</h2>
+<p><img alt="説明画像：TriCycleJEPA 選んだ骨格コードを人間の状態に書き戻す" src="images/2026-12-25-tricyclejepa.svg" /></p>
+<h3 id="_2">何が問題なのか</h3>
+<p>最近の骨格モデルは、姿勢推定・未来予測・補間を「離散コードの生成」として統一する方向に進んでいる。土台になっているSupermanは、動画と骨格の両方に接地したコードブック（VGMT）を持ち、多モーダル言語モデルがコードを1つずつ選んで3次元モーションを組み立てる。</p>
+<p>ここで著者が問うのは、「過去に選んだコードの履歴は、トークン列（接頭辞）に残るだけで十分か」という点である。接頭辞は次のトークンの事前確率には効くが、「今この人はどういう状態か」を明示的に表す場所がないため、候補同士を比べる評価が弱くなる、というのが問題設定になる。</p>
+<h3 id="_3">何を提案したのか</h3>
+<p>TriCycleJEPAは、接頭辞と並ぶ第二の履歴として再帰的な人間状態 S（8トークン×512次元）を持つ。主実験の設定では、出力は4つの量子化フレーム×17関節＝68個の決定からなり、各決定で8192行のコードブックから1行を選ぶ。</p>
+<ul>
+<li><strong>状態の進め方（2粒度）</strong>: DYNがフレーム境界で状態を次フレームへ進め、CORRが選ばれた関節コードをその関節のアドレスで状態に取り込む。つまり関節1つの決定が次のスロットの評価にすぐ効き、フレームが終われば完成した17コードがまとめて次へ渡る。</li>
+<li><strong>訓練だけの3モダリティ・サイクル</strong>: 状態の読み出し（動き・見た目・言語）を、凍結教師の表現を予測するよう訓練する。しかも単独の予測ではなく、V→M→L→VとM→V→L→Mという2つの合成サイクルを通す。JEPAの「ピクセルではなく表現を予測する」考え方を、生成中の状態に適用した形である。教師とRouterは推論時に取り外される。</li>
+<li><strong>候補の採点と確定（PICK）</strong>: 言語モデルが出した上位32候補を、(1) 動き＋見た目の適合、(2) 言語との適合、(3) その候補を選んだ場合の1ステップ先の状態、という3つのエネルギーで採点し、LMの対数確率からエネルギーを引いて勝者を決める。勝者は接頭辞と状態の両方に書き込まれる（二重書き戻し）。</li>
+</ul>
+<h3 id="_4">なぜ効くのか</h3>
+<p>直感は「選んだコードが、次の選択の物差し自体を更新する」ことにある。エネルギー採点だけなら、物差しは固定されたまま候補を並べ替えるだけだが、書き戻しがあると、すでに決めた関節と矛盾する候補は状態側で不利になり、整合した候補が有利になる。3モダリティ・サイクルは、その物差しが動き・見た目・言語のどれから見ても意味を持つよう鍛える役割で、著者は「合成予測が再帰の恩恵を強める」という相互作用を要因分析で示している。</p>
+<h3 id="_5">結果の読み方</h3>
+<p>評価はMPJPE（関節位置誤差の平均、mm、小さいほど良い）。比較は「条件をそろえた」統制実験が中心で、バックボーン（Qwen3-VL-8B）、入力、訓練レシピをそろえたSuperman Qwen3が相手になる。</p>
+<ul>
+<li><strong>主結果</strong>: Human3.6M姿勢推定で49.728±0.184 mm対51.402±0.202 mm（各5シード）。対応のある差は1.674 mm、95%信頼区間[1.618, 1.730]で、シードばらつきに対して安定している。</li>
+<li><strong>書き戻しの寄与</strong>: 重みを固定して経路を切り替える介入では、エネルギー採点だけ（D1）50.274 mmから、両方のフィードバック経路を有効化（D4）49.711 mmへ、0.563 mm改善する（5シードでも同値、CI [0.506, 0.620]）。エネルギー採点を切ると状態更新があっても生成は変わらない負の対照（D5）も置かれており、「状態は候補選択を通して効く」ことが確認されている。</li>
+<li><strong>再帰 vs 接頭辞</strong>: 同じサイクル監督で再訓練した比較では、再帰状態が接頭辞ベースの再順位付け器より0.675 mm良い（CI [0.599, 0.751]）。サイクル監督と再帰の相互作用は姿勢推定・予測・補間の3タスクすべてで正だった。</li>
+<li><strong>他タスクと転移</strong>: 単一チェックポイントでは、Human3.6Mの予測24.82 mm（対26.06）、補間28.56 mm（対30.41）、ゼロショット3DPWの予測57.43 mm（対61.73）・補間54.79 mm（対59.84）と、全列で改善する。凍結特徴のプローブでも行動mAP 56.17%対29.11%など、表現自体の質の差が大きい。</li>
+</ul>
+<h3 id="_6">注意点・限界</h3>
+<ul>
+<li><strong>候補の天井</strong>: 採点対象はLMの上位32候補だけで、正解コードがその中に入る割合は68.42%。つまり約3割のスロットでは、物差しが完璧でも正解を選べない。R@1も4.23%→5.91%と絶対値は低く、コード単位の正解率ではなく最終的な関節誤差で効いている点に注意が要る。</li>
+<li><strong>土俵の範囲</strong>: 主結果はHuman3.6M中心で、3DPWはゼロショットとはいえHuman3.6M形式の骨格での評価。著者自身、動機として挙げた人間・ロボット協調のような実応用での検証は実験範囲外と明記している。</li>
+<li><strong>コストの記述がない</strong>: 68スロット×上位32候補の採点と1ステップ先読みが推論コストをどれだけ増やすかは、本文に定量的な報告が見当たらない。精度の話として読むのが安全である。</li>
+<li><strong>土台依存</strong>: コードブックとトークナイザはSupermanのVGMTを凍結して借りており、改善はその語彙の上での話である。別の骨格表現でも同じ利得が出るかは未検証。</li>
+</ul>
+<p>総じて、「生成の履歴を、評価のための状態として明示的に持つ」という設計が面白い一本である。ひろゆきの文脈に引き付けると、持ち帰りは2つある。1つは、推論時の候補再順位付け（reranking）を「固定した物差し」ではなく「決定で更新される物差し」にする発想で、行動認識でも時系列の途中判断を状態に書き戻す設計に応用できる。もう1つは評価の作法で、経路を1つずつ切る介入・負の対照・5シード対応差の信頼区間までそろえて「何が効いたか」を切り分けており、自分の実験台帳の比較の型としても参考になる。</p>
+<h2 id="_7">深掘り候補</h2>
+<p>気になったら「深掘り候補」と言ってください。5日シリーズへの組み込みはしません。</p><div class="point">このページは生成物です。直すときは <a href="2026-12-25.md">2026-12-25.md</a>（MD）を直して、<code>build_pages.bat</code> で再生成してください。</div></article></main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。MDが正本、HTMLは生成物です。</footer>
+<script>
+(function(){
+ var root=document.documentElement;
+ try{var t=localStorage.getItem('papers-theme');if(t)root.dataset.theme=t;}catch(e){}
+ document.querySelectorAll('.theme-btn').forEach(function(b){
+  b.addEventListener('click',function(){
+   var next=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=next;
+   try{localStorage.setItem('papers-theme',next);}catch(e){}});});
+ // tabs
+ document.querySelectorAll('[data-tabs]').forEach(function(group){
+  var tabs=group.querySelectorAll('.tab[data-target]');
+  function show(id){
+   tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.target===id?'true':'false');});
+   group.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('hidden',p.id!==id);});
+   if(history.replaceState)history.replaceState(null,'','#'+id);}
+  tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.target);});});
+  var h=location.hash.replace('#','');
+  if(h&&group.querySelector('#'+CSS.escape(h)+'.panel'))show(h);});
+ // card filter: search + chips
+ var search=document.querySelector('.search');
+ var activeChip={};
+ function applyFilter(){
+  var q=search?search.value.trim().toLowerCase():'';
+  document.querySelectorAll('[data-filter-item]').forEach(function(el){
+   var ok=!q||el.dataset.search.indexOf(q)>=0;
+   Object.keys(activeChip).forEach(function(k){
+    if(activeChip[k]&&el.dataset[k]!==undefined&&
+       (' '+el.dataset[k]+' ').indexOf(' '+activeChip[k]+' ')<0)ok=false;});
+   el.classList.toggle('hidden',!ok);});}
+ if(search)search.addEventListener('input',applyFilter);
+ document.querySelectorAll('.chip[data-filter-key]').forEach(function(chip){
+  chip.addEventListener('click',function(){
+   var k=chip.dataset.filterKey,v=chip.dataset.filterValue;
+   activeChip[k]=(activeChip[k]===v)?'':v;
+   document.querySelectorAll('.chip[data-filter-key="'+k+'"]').forEach(function(c){
+    c.setAttribute('aria-pressed',c.dataset.filterValue===activeChip[k]?'true':'false');});
+   applyFilter();});});
+})();
+</script>
+</body>
+</html>
