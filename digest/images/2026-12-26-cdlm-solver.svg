@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="'Noto Sans JP',sans-serif">
+<rect width="1600" height="900" fill="#ffffff"/>
+<rect width="1600" height="110" fill="#1d4e89"/>
+<text x="60" y="52" font-size="40" font-weight="bold" fill="#ffffff">CDLM-Solver</text>
+<text x="60" y="92" font-size="24" fill="#dbeafe">1024トークンを16ステップで — 位置同士のフィードバックを強めるサンプラー（arXiv:2612.41338）</text>
+<rect x="1330" y="28" width="210" height="54" rx="27" fill="#F2C230"/>
+<text x="1435" y="64" font-size="24" font-weight="bold" text-anchor="middle" fill="#1d4e89">生成AI速報</text>
+
+<rect x="60" y="150" width="460" height="250" rx="18" fill="#eef5ff" stroke="#7aa7d9" stroke-width="2"/>
+<text x="90" y="200" font-size="30" font-weight="bold" fill="#1d4e89">① 問題：ぼんやりした信念</text>
+<text x="90" y="245" font-size="23" fill="#222222">連続拡散言語モデルは全位置を</text>
+<text x="90" y="280" font-size="23" fill="#222222">並列にノイズ除去する。</text>
+<text x="90" y="325" font-size="23" fill="#222222">new york / san diego は正しいのに</text>
+<text x="90" y="360" font-size="23" font-weight="bold" fill="#b42318">new diego のような組み合わせも出る</text>
+
+<polygon points="535,255 575,275 535,295" fill="#1d4e89"/>
+
+<rect x="590" y="150" width="460" height="250" rx="18" fill="#fff7e8" stroke="#e0a23c" stroke-width="2"/>
+<text x="620" y="200" font-size="30" font-weight="bold" fill="#9a5b00">② 予測の変化を外挿する</text>
+<text x="620" y="245" font-size="23" fill="#222222">new への傾きを隣に見えやすくすると</text>
+<text x="620" y="280" font-size="23" fill="#222222">york が強まり、new も強まる。</text>
+<text x="620" y="325" font-size="23" fill="#222222">合う組み合わせの小さな好みが育ち、</text>
+<text x="620" y="360" font-size="23" font-weight="bold" fill="#9a5b00">合わない好みは弱まる</text>
+
+<polygon points="1065,255 1105,275 1065,295" fill="#1d4e89"/>
+
+<rect x="1120" y="150" width="420" height="250" rx="18" fill="#ecfdf3" stroke="#4caf7d" stroke-width="2"/>
+<text x="1150" y="200" font-size="30" font-weight="bold" fill="#137547">③ 評価を集中＋副作用抑制</text>
+<text x="1150" y="245" font-size="23" fill="#222222">決定が固まる狭いノイズ帯に</text>
+<text x="1150" y="280" font-size="23" fill="#222222">ネットワーク評価を集中。</text>
+<text x="1150" y="325" font-size="23" fill="#222222">初期ノイズの投票を割り引き、</text>
+<text x="1150" y="360" font-size="23" font-weight="bold" fill="#137547">コピーのしすぎを射影で制限</text>
+
+<rect x="60" y="450" width="700" height="210" rx="18" fill="#f5f0ff" stroke="#9b7ed9" stroke-width="2"/>
+<text x="90" y="505" font-size="30" font-weight="bold" fill="#5b3ea8">学習不要・追加の評価なし</text>
+<text x="90" y="555" font-size="23" fill="#222222">同じ事前学習モデルの重みのまま、</text>
+<text x="90" y="590" font-size="23" fill="#222222">サンプラー（生成手順）だけを変える。</text>
+<text x="90" y="630" font-size="21" fill="#555555">LangFlow / FLM＋追加2モデルへ転移</text>
+
+<rect x="800" y="450" width="740" height="210" rx="18" fill="#ffffff" stroke="#1d4e89" stroke-width="2"/>
+<text x="830" y="505" font-size="30" font-weight="bold" fill="#1d4e89">LangFlow-OpenWebText（1024トークン）</text>
+<text x="830" y="565" font-size="38" font-weight="bold" fill="#222222">16 NFE・45倍速</text>
+<text x="830" y="615" font-size="23" fill="#222222">生成パープレキシティは半分以下（4設定で33–57%減）</text>
+
+<rect x="60" y="710" width="1480" height="130" rx="18" fill="#1d4e89"/>
+<text x="90" y="765" font-size="29" font-weight="bold" fill="#ffffff">効いたのは「正確なODE積分」ではなく、位置同士が決め合うフィードバックの強さ</text>
+<text x="90" y="810" font-size="22" fill="#dbeafe">限界：文書レベルの一貫性はあまり変わらず、サンプル同士のフレーズ共有は増える（Self-BLEU 0.121→0.244）。主実験は約170M級。</text>
+</svg>
