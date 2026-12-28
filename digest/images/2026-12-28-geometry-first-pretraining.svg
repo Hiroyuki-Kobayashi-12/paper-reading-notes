@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="'Noto Sans JP',sans-serif">
+<rect width="1600" height="900" fill="#ffffff"/>
+<rect width="1600" height="118" fill="#1d4e89"/>
+<text x="56" y="54" font-size="39" font-weight="bold" fill="#ffffff">Geometry-First Pretraining</text>
+<text x="56" y="95" font-size="24" fill="#dbeafe">骨格の幾何を先に覚えさせ、WiFiの新しい部屋では読み出しだけを結び直す（arXiv:2612.41064）</text>
+<rect x="1336" y="30" width="208" height="54" rx="27" fill="#F2C230"/>
+<text x="1440" y="66" font-size="24" font-weight="bold" text-anchor="middle" fill="#14202e">今朝の速報</text>
+
+<rect x="56" y="150" width="1488" height="150" rx="20" fill="#fff4f4" stroke="#c0392b" stroke-width="3"/>
+<text x="88" y="192" font-size="27" font-weight="bold" fill="#14202e">まず壊れる場所を特定：同じ動作でも、観測の仕方で部屋の越え方が違う</text>
+<text x="88" y="240" font-size="25" fill="#14202e">骨格 LODO 0.9973　／　mmWave 0.5185　／　WiFi CSI 0.2471（同一環境では 0.9386）</text>
+<text x="88" y="280" font-size="23" fill="#3d5266">動作の意味ではなく、CSIの観測層が部屋のマルチパスに絡め取られている</text>
+
+<rect x="56" y="340" width="440" height="230" rx="20" fill="#eaf3fb" stroke="#1b5fa8" stroke-width="3"/>
+<text x="276" y="388" font-size="27" font-weight="bold" text-anchor="middle" fill="#14202e">1. 幾何を蒸留</text>
+<text x="276" y="436" font-size="24" text-anchor="middle" fill="#14202e">骨格アノテーションのある部屋で</text>
+<text x="276" y="474" font-size="24" text-anchor="middle" fill="#14202e">骨盤相対119次元を回帰</text>
+<text x="276" y="512" font-size="22" text-anchor="middle" fill="#3d5266">位置51＋広がり51＋速度17</text>
+<text x="276" y="544" font-size="22" text-anchor="middle" fill="#3d5266">クラスラベルは使わない</text>
+
+<text x="510" y="470" font-size="42" font-weight="bold" fill="#1b5fa8">→</text>
+
+<rect x="580" y="340" width="440" height="230" rx="20" fill="#fff7dd" stroke="#e8a90c" stroke-width="3"/>
+<text x="800" y="388" font-size="27" font-weight="bold" text-anchor="middle" fill="#14202e">2. 凍結</text>
+<text x="800" y="436" font-size="24" text-anchor="middle" fill="#14202e">軽量畳み込みエンコーダ</text>
+<text x="800" y="474" font-size="24" text-anchor="middle" fill="#14202e">256次元表現を固定</text>
+<text x="800" y="512" font-size="22" text-anchor="middle" fill="#3d5266">ゼロラベルでは 0.1663</text>
+<text x="800" y="544" font-size="22" text-anchor="middle" fill="#3d5266">幾何だけでは読み出せない</text>
+
+<text x="1034" y="470" font-size="42" font-weight="bold" fill="#1b5fa8">→</text>
+
+<rect x="1104" y="340" width="440" height="230" rx="20" fill="#eaf7ee" stroke="#2e7d4f" stroke-width="3"/>
+<text x="1324" y="388" font-size="27" font-weight="bold" text-anchor="middle" fill="#14202e">3. 読み出しを結び直す</text>
+<text x="1324" y="436" font-size="24" text-anchor="middle" fill="#14202e">新しい部屋で K 件／クラス</text>
+<text x="1324" y="474" font-size="24" text-anchor="middle" fill="#14202e">線形の読み出しだけ学習</text>
+<text x="1324" y="512" font-size="22" text-anchor="middle" fill="#3d5266">K=10：0.419 対 教師あり 0.339</text>
+<text x="1324" y="544" font-size="22" text-anchor="middle" fill="#3d5266">+8.07±0.20pp（5/5 seed）</text>
+
+<rect x="56" y="612" width="720" height="190" rx="20" fill="#f4f7fb" stroke="#1b5fa8" stroke-width="3"/>
+<text x="88" y="656" font-size="26" font-weight="bold" fill="#14202e">効く条件</text>
+<text x="88" y="700" font-size="23" fill="#14202e">・K=5から効き始める（+5.15pp）</text>
+<text x="88" y="738" font-size="23" fill="#14202e">・5本重ねると 0.4860（K=10）</text>
+<text x="88" y="776" font-size="23" fill="#14202e">・対象を混ぜた対照では −4.96pp</text>
+
+<rect x="824" y="612" width="720" height="190" rx="20" fill="#fff7dd" stroke="#c0392b" stroke-width="3"/>
+<text x="856" y="656" font-size="26" font-weight="bold" fill="#14202e">注意：万能ではない</text>
+<text x="856" y="700" font-size="23" fill="#14202e">・ResNet2Dでは −2.26pp と逆転</text>
+<text x="856" y="738" font-size="23" fill="#14202e">・被験者が未知だと +2.65pp まで縮小</text>
+<text x="856" y="776" font-size="23" fill="#14202e">・MMFi 1データセットのみで検証</text>
+
+<text x="800" y="856" font-size="25" font-weight="bold" text-anchor="middle" fill="#1d4e89">教訓：精度の前に「どこが壊れたか」を分け、効く条件と逆転する条件まで測る</text>
+</svg>

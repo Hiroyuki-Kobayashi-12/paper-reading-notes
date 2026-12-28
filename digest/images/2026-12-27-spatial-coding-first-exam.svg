@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="'Noto Sans JP',sans-serif">
+<rect width="1600" height="900" fill="#ffffff"/>
+<rect width="1600" height="118" fill="#1d4e89"/>
+<text x="56" y="54" font-size="39" font-weight="bold" fill="#ffffff">Spatial Coding First Exam</text>
+<text x="56" y="95" font-size="24" fill="#dbeafe">1枚の写真から、メートル単位の3Dシーンを「実行できるコード」で書く試験（arXiv:2612.39846）</text>
+<rect x="1336" y="30" width="208" height="54" rx="27" fill="#F2C230"/>
+<text x="1440" y="66" font-size="24" font-weight="bold" text-anchor="middle" fill="#14202e">今朝の速報</text>
+
+<!-- flow -->
+<rect x="56" y="152" width="310" height="210" rx="20" fill="#eaf3fb" stroke="#1b5fa8" stroke-width="3"/>
+<text x="211" y="196" font-size="27" font-weight="bold" text-anchor="middle" fill="#14202e">入力</text>
+<text x="211" y="240" font-size="24" text-anchor="middle" fill="#14202e">実写RGB 1枚</text>
+<text x="211" y="276" font-size="22" text-anchor="middle" fill="#3d5266">カメラ校正なし（主設定）</text>
+<text x="211" y="322" font-size="22" text-anchor="middle" fill="#3d5266">卓上・室内・運転 各40</text>
+
+<text x="390" y="270" font-size="40" font-weight="bold" fill="#1b5fa8">→</text>
+
+<rect x="432" y="152" width="360" height="210" rx="20" fill="#fff7dd" stroke="#e8a90c" stroke-width="3"/>
+<text x="612" y="196" font-size="27" font-weight="bold" text-anchor="middle" fill="#14202e">VLMが書く</text>
+<text x="612" y="240" font-size="24" text-anchor="middle" fill="#14202e">Blenderの3Dプログラム</text>
+<text x="612" y="276" font-size="22" text-anchor="middle" fill="#3d5266">形・位置・意味・見た目</text>
+<text x="612" y="310" font-size="22" text-anchor="middle" fill="#3d5266">補助の深度／分割モデルなし</text>
+<text x="612" y="342" font-size="22" text-anchor="middle" fill="#3d5266">実行結果を見て自分で修正</text>
+
+<text x="816" y="270" font-size="40" font-weight="bold" fill="#1b5fa8">→</text>
+
+<rect x="858" y="152" width="310" height="210" rx="20" fill="#eaf7f0" stroke="#1e6b4a" stroke-width="3"/>
+<text x="1013" y="196" font-size="27" font-weight="bold" text-anchor="middle" fill="#14202e">レンダリングして採点</text>
+<text x="1013" y="240" font-size="23" text-anchor="middle" fill="#14202e">深度（メートル）</text>
+<text x="1013" y="276" font-size="23" text-anchor="middle" fill="#14202e">意味マップ ／ RGB</text>
+<text x="1013" y="322" font-size="22" text-anchor="middle" fill="#3d5266">正解は採点時だけ使う</text>
+
+<rect x="1204" y="152" width="340" height="210" rx="20" fill="#fdeef2" stroke="#a83a5c" stroke-width="3"/>
+<text x="1374" y="196" font-size="27" font-weight="bold" text-anchor="middle" fill="#14202e">規模の手がかり</text>
+<text x="1374" y="240" font-size="23" text-anchor="middle" fill="#14202e">カメラ高さ 1.65 m</text>
+<text x="1374" y="276" font-size="23" text-anchor="middle" fill="#14202e">椅子の高さ 0.82 m</text>
+<text x="1374" y="312" font-size="23" text-anchor="middle" fill="#14202e">箱の幅 8.4 cm</text>
+<text x="1374" y="346" font-size="21" text-anchor="middle" fill="#3d5266">＝コードに残る「ものさし」</text>
+
+<!-- results -->
+<rect x="56" y="396" width="920" height="300" rx="20" fill="#ffffff" stroke="#d7e6f5" stroke-width="3"/>
+<text x="92" y="444" font-size="28" font-weight="bold" fill="#14202e">主結果：深度の正確さ（6データセット平均）</text>
+<text x="92" y="486" font-size="23" fill="#14202e">δ₁（誤差25%以内）</text>
+<rect x="92" y="502" width="700" height="34" rx="8" fill="#eaf3fb"/>
+<rect x="92" y="502" width="651" height="34" rx="8" fill="#1b5fa8"/>
+<text x="760" y="528" font-size="24" font-weight="bold" fill="#14202e">92.95%</text>
+<text x="92" y="562" font-size="21" fill="#3d5266">GPT-6.3 Astra [Max]（写真1枚からコード生成）</text>
+<rect x="92" y="580" width="700" height="34" rx="8" fill="#eaf3fb"/>
+<rect x="92" y="580" width="519" height="34" rx="8" fill="#9db9d6"/>
+<text x="760" y="606" font-size="24" font-weight="bold" fill="#14202e">74.08%</text>
+<text x="92" y="640" font-size="21" fill="#3d5266">Depth Anything 3（専用モデルの最良）</text>
+<text x="92" y="678" font-size="23" fill="#14202e">AbsRel（小さいほど良い）: <tspan font-weight="bold" fill="#1b5fa8">0.0824</tspan> 対 0.1615</text>
+
+<rect x="1012" y="396" width="532" height="300" rx="20" fill="#f7fbff" stroke="#d7e6f5" stroke-width="3"/>
+<text x="1048" y="444" font-size="28" font-weight="bold" fill="#14202e">読み方</text>
+<text x="1048" y="492" font-size="23" fill="#14202e">・総合1位：79.51点（12構成中）</text>
+<text x="1048" y="536" font-size="23" fill="#14202e">・視点追加で深度は大きく改善</text>
+<text x="1048" y="572" font-size="21" fill="#3d5266">　δ₁ 60.3% → 広基線75.5%</text>
+<text x="1048" y="616" font-size="23" fill="#14202e">・ただし運転・室内のδ₁は</text>
+<text x="1048" y="652" font-size="21" fill="#3d5266">　UniDepthV2が上回る</text>
+
+<rect x="56" y="728" width="1488" height="118" rx="20" fill="#fffaf0" stroke="#F2C230" stroke-width="3"/>
+<text x="92" y="774" font-size="25" font-weight="bold" fill="#14202e">結論と注意</text>
+<text x="92" y="816" font-size="23" fill="#14202e">再構成シーンで計画→実ロボットで実行まで確認。ただし静的シーンのみ・120場面・学習データ重なりの可能性は未排除。</text>
+</svg>

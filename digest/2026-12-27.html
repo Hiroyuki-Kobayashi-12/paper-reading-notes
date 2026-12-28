@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今朝の速報（2026-12-27） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#14202e;--sub:#3d5266;--blue:#1b5fa8;--line:#d7e6f5;--yuzu:#f2c230;
+--bg:#fffdf7;--card:#ffffff;--soft:#f7fbff;--pink:#fdeef2;--mint:#eaf7f0}
+html[data-theme=dark]{--bg:#101826;--card:#ffffff;--soft:#1b2940;--line:#33507a}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+ font-size:18px;line-height:1.8}
+html[data-theme=dark] body{color:#eaf2fb}
+a{color:var(--blue)}
+.wrap{max-width:1020px;margin:0 auto;padding:0 20px}
+header.hero{background:linear-gradient(120deg,#eaf3fb,#fff7dd 55%,#fdeef2);
+ border-bottom:4px solid var(--yuzu);padding:30px 0 22px;color:#14202e}
+.hero-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.hero h1{font-size:32px;line-height:1.35;margin:0}
+.hero p{margin:6px 0 0;color:#3d5266;font-size:16px}
+.mascots{margin-left:auto;display:flex;gap:6px;align-items:flex-end}
+.mascots img{width:74px;height:74px;object-fit:contain}
+nav.crumb{font-size:15px;margin-bottom:8px}
+nav.crumb a{color:var(--blue)}
+.theme-btn{border:2px solid var(--line);background:#fff;color:#14202e;border-radius:999px;
+ padding:4px 14px;font-size:15px;cursor:pointer;font-family:inherit}
+main{padding:22px 0 52px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tab{border:2px solid var(--line);background:#fff;color:#14202e;border-radius:999px;
+ padding:6px 18px;font-size:17px;cursor:pointer;font-family:inherit;font-weight:600}
+.tab[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tab.day[aria-selected=true]{background:#e8a90c;border-color:#e8a90c;color:#14202e}
+.tab:disabled{opacity:.45;cursor:default}
+.search{width:100%;max-width:520px;padding:10px 16px;font-size:17px;border:2px solid var(--line);
+ border-radius:999px;font-family:inherit;background:#fff;color:#14202e}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1.5px solid var(--line);background:var(--soft);color:#14202e;border-radius:999px;
+ padding:2px 12px;font-size:14px;cursor:pointer;font-family:inherit}
+html[data-theme=dark] .chip{color:#eaf2fb}
+.chip[aria-pressed=true]{background:var(--yuzu);border-color:var(--yuzu);color:#14202e;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{background:var(--card);color:#14202e;border:1.5px solid var(--line);border-radius:20px;
+ padding:18px 20px;box-shadow:0 3px 10px rgba(20,60,110,.06)}
+.card h3{margin:4px 0 6px;font-size:20px;line-height:1.45}
+.card h3 a{text-decoration:none}
+.card .meta{font-size:14px;color:#3d5266;line-height:1.6}
+.card .thumb{width:64px;height:64px;object-fit:contain;float:right;margin:0 0 6px 10px}
+.badge{display:inline-block;border-radius:999px;padding:0 12px;font-size:13px;font-weight:700;
+ background:#eaf3fb;color:#1b5fa8}
+.badge.gen{background:#fff3cf;color:#8a6400}.badge.nlp{background:var(--pink);color:#a83a5c}
+.badge.field{background:var(--mint);color:#1e6b4a}
+.tag{display:inline-block;font-size:13px;color:#3d5266;background:#f2f6fb;border-radius:999px;
+ padding:0 10px;margin:2px 2px 0 0}
+.days{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.days a,.days span{border-radius:10px;padding:2px 10px;font-size:14px;font-weight:700;
+ text-decoration:none;background:#eaf3fb;color:#1b5fa8}
+.days span{background:#f0f0f0;color:#9aa7b4}
+article{background:#ffffff;color:#14202e;border:1.5px solid var(--line);border-radius:20px;
+ padding:10px 30px 30px}
+article h1{font-size:29px;line-height:1.45}
+article h2{font-size:24px;border-bottom:2px solid var(--line);padding-bottom:4px;margin-top:36px}
+article h3{font-size:20px;margin-top:28px}
+article img{max-width:100%;height:auto;background:#fff;border-radius:10px}
+article table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6;display:block;overflow-x:auto}
+article th,article td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+article th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid var(--yuzu);margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid var(--line);border-radius:14px;padding:10px 20px;margin:18px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid var(--yuzu);padding:12px 16px;margin-top:32px;
+ border-radius:0 12px 12px 0;color:#14202e}
+.empty{text-align:center;padding:36px 10px;color:#3d5266}
+.empty img{width:110px;height:110px;object-fit:contain}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:18px 0;flex-wrap:wrap}
+.pager a{background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 18px;
+ text-decoration:none;font-weight:600;color:#14202e}
+footer{color:var(--sub);font-size:14px;padding:0 0 34px}
+html[data-theme=dark] footer{color:#b9cadd}
+.hidden{display:none!important}
+@media(max-width:640px){.hero h1{font-size:25px}.mascots img{width:54px;height:54px}
+ article{padding:6px 16px 22px}body{font-size:17px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<nav class="crumb"><a href="../index.html">本棚</a> ／ digest ／ <button class="theme-btn" type="button">ダーク／ライト</button></nav>
+<div class="hero-row"><div><h1>今朝の速報（2026-12-27）</h1><p>2026-12-27.md を見返し用に整えたページです。正本はMDです。</p></div>
+<div class="mascots"><img src="../mascot-yuzu.svg" alt=""></div></div>
+</div></header>
+<main class="wrap"><div class="pager"><a href="2026-12-26.html">← 前の日</a><a href="index.html">速報一覧</a><a href="2026-12-28.html">次の日 →</a></div><article><div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#2026-12-27">今朝の速報（2026-12-27）</a><ul>
+<li><a href="#abstract">Abstract（英文そのまま）</a></li>
+<li><a href="#abstract_1">Abstract（日本語の直訳）</a></li>
+<li><a href="#3">3行まとめ</a></li>
+<li><a href="#_1">アブストラクトの解説</a><ul>
+<li><a href="#_2">何が問題なのか</a></li>
+<li><a href="#_3">何を提案したのか</a></li>
+<li><a href="#_4">なぜ効くのか</a></li>
+<li><a href="#_5">結果の読み方</a></li>
+<li><a href="#_6">注意点・限界</a></li>
+</ul>
+</li>
+<li><a href="#_7">深掘り候補</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div><h1 id="2026-12-27">今朝の速報（2026-12-27）</h1>
+<ul>
+<li>分野: コンピュータビジョン</li>
+<li>論文: Spatial Coding First Exam: Evaluating Native Spatial Coding of VLMs in Metric Space</li>
+<li>著者: Wanshui Gan, Jinghao Yan, Kaixu Chen, Xinyu Lian, Qiao Yu, Junjie Liu, Jinlong Jiang, Yingxiang Xu, Xueyuan Wei, Yixuan Yang, Xudong Xu, Peizhou Cao, Tao Lu, Linna Yin, Zhaoyang Lyu, Tianfan Xue, Bin Zhao, Chunhua Shen, Weinan Zhang</li>
+<li>arXiv ID: 2612.39846</li>
+<li>投稿日: 2026-12-23（v1）</li>
+<li>arXiv: https://arxiv.org/abs/2612.39846v1</li>
+</ul>
+<h2 id="abstract">Abstract（英文そのまま）</h2>
+<p>We introduce Spatial Coding First Exam, a benchmark for evaluating the native spatial coding capabilities of vision-language models (VLMs) in metric space. The benchmark assesses the ability of VLMs to reconstruct real-world scenes as executable 3D programs across driving, indoor, and tabletop environments, jointly evaluating geometric, semantic, and visual fidelity. Our results show that GPT-6.3 Astra, given a single uncalibrated RGB image, outperforms all five evaluated dedicated depth models in both macro-average AbsRel and $\delta_{1}$ across six datasets. To establish the practical relevance of spatial coding, we further conduct Sim2Sim2Sim and Real2Sim2Real experiments. Across all three simulated domains, depth-assisted reconstruction reduces mean geometric errors and improves aggregate downstream task success rates compared with RGB-only reconstruction. Real2Sim2Real further demonstrates that trajectories planned in reconstructed scenes can be successfully transferred to physical robotic manipulation tasks. These findings highlight the importance of metric-scale spatial coding for spatial understanding and embodied intelligence.</p>
+<h2 id="abstract_1">Abstract（日本語の直訳）</h2>
+<p>我々はSpatial Coding First Examを提案する。これは、メートル単位の空間における視覚言語モデル（VLM）の本来の空間コーディング能力を評価するためのベンチマークである。このベンチマークは、運転・室内・卓上の環境にわたって、実世界のシーンを実行可能な3Dプログラムとして再構成するVLMの能力を評価し、幾何・意味・視覚の忠実度を合わせて評価する。我々の結果は、GPT-6.3 Astraが、校正されていないRGB画像1枚を与えられて、6つのデータセットにわたるマクロ平均のAbsRelと$\delta_{1}$の両方で、評価した5つの専用深度モデルすべてを上回ることを示す。空間コーディングの実用的な意義を確立するために、我々はさらにSim2Sim2SimとReal2Sim2Realの実験を行う。3つのシミュレーション領域すべてで、深度を補助に使った再構成は、RGBのみの再構成と比べて平均の幾何誤差を減らし、下流タスクの成功率の合計を改善する。Real2Sim2Realはさらに、再構成したシーンで計画した軌道が、物理的なロボット操作タスクへうまく転移できることを示す。これらの知見は、空間理解と身体性知能にとって、メートル単位の空間コーディングが重要であることを際立たせる。</p>
+<h2 id="3">3行まとめ</h2>
+<ul>
+<li><strong>何をした</strong>: VLMに実写写真からメートル単位の3Dシーンを実行可能なBlenderコードで書かせ、レンダリングした深度・意味・RGBで採点するベンチマークを作った（卓上・室内・運転、各40場面、計120場面）。</li>
+<li><strong>何が新しい</strong>: 深度推定や分割などの補助モデルも既製アセットも禁止し、VLM自身の空間理解だけを測る「native spatial coding」という測り方。規模の仮定（カメラ高さ、椅子の高さなど）がコードに明示的に残る。</li>
+<li><strong>なぜ注目か</strong>: 校正なし写真1枚のGPT-6.3 Astraが、深度の正確さで専用モデル5つすべてを平均で上回った（AbsRel 0.0824対最良の専用モデル0.1615、$\delta_1$ 92.95%対74.08%）。</li>
+</ul>
+<h2 id="_1">アブストラクトの解説</h2>
+<p><img alt="説明画像：Spatial Coding First Exam 1枚の写真からメートル単位の3Dをコードで書く" src="images/2026-12-27-spatial-coding-first-exam.svg" /></p>
+<h3 id="_2">何が問題なのか</h3>
+<p>VLMは画像について流暢に語れるが、「その物体はカメラから何メートル先に、どれくらいの大きさで置かれているか」という空間理解は、言葉の答えだけでは測りにくい。既存の3Dコード生成ベンチマークは、合成シーンや、実寸（メートル単位）でない相対的な配置を対象にすることが多く、実写写真から実寸で再構成できるかは十分に測られていなかった。</p>
+<p>著者が作ったのは、その測定器である。実写の卓上・室内・運転シーン120場面（6データセットから各20場面）について、VLMに実行可能なBlenderプログラムを書かせ、対象視点でレンダリングした深度・意味マップ・RGB画像を正解と比べる。主設定は校正情報のないRGB画像1枚だけで、カメラの内部パラメータもモデル自身が推定する。</p>
+<h3 id="_3">何を提案したのか</h3>
+<p>提案の中身は新しいモデルではなく、評価プロトコルである。ポイントは3つある。</p>
+<ul>
+<li><strong>補助モデル禁止（native）</strong>: 深度推定、インスタンス分割、3D生成モデル、既製アセットの取得は使えない。使えるのはBlenderの実行フィードバックとレンダリングしたRGBプレビューで、モデルはそれを見て自分のコードを修正できる。正解の深度・意味ラベル・スコアは生成中には見せない。</li>
+<li><strong>実寸で採点し、位置合わせでごまかさない</strong>: 深度はメートル単位で比べ、正解に合わせて予測を拡大縮小するような位置合わせはしない。つまり「形は合っているが全体が2倍大きい」再構成は、そのまま誤差になる。</li>
+<li><strong>幾何・意味・見た目の同時評価</strong>: 総合スコアは幾何（$\delta_1$、AbsRel）を半分、意味（mIoU）と見た目（SSIM、LPIPS）を各4分の1とする0〜100点。見た目がそれらしくても幾何が間違っていれば点は伸びない設計である。</li>
+</ul>
+<p>入力条件の比較用に、校正あり1視点、校正あり3視点（狭い基線・広い基線）も用意されている。</p>
+<h3 id="_4">なぜ効くのか</h3>
+<p>単眼再構成には本質的な規模の曖昧さがある。全体を一様に拡大しても画像への投影は変わらないため、実寸を決めるには「カメラの高さはこのくらい」「椅子の高さはこのくらい」といった常識的な仮定が要る。このベンチマークの面白いところは、その仮定がコードの中に数値として残ることである。論文の分析では、運転シーンではカメラ高さ1.65mの仮定が路面配置の規模を決め、室内では椅子の高さ0.82mや作業台の高さ0.905m、卓上では箱の幅8.4cmが「ものさし」として使われていた。深度の推定根拠を、モデルの内部ではなく生成物から追跡して検証できる、というのが空間コーディングならではの利点である。</p>
+<h3 id="_5">結果の読み方</h3>
+<ul>
+<li><strong>主結果</strong>: 12のVLM構成の中でGPT-6.3 Astra [Max]が総合79.51点で1位、次点のGPT-6 Astra [Max]は68.14点。差11.37点のうち7.43点は幾何の差である。深度ではAbsRel 0.0824、$\delta_1$（予測深度が正解の1.25倍以内に入る割合）92.95%で、専用深度モデル5つの最良であるDepth Anything 3（0.1615、74.08%）を平均で上回る。</li>
+<li><strong>ただし領域別では逆転する</strong>: 卓上ではGPT-6.3 Astraが$\delta_1$ 96.9%で大きく勝つが、運転と室内ではUniDepthV2が$\delta_1$で上回る（運転94.4%対86.7%、室内97.6%対95.2%）。「専用モデルを置き換えた」と読むのではなく、「卓上のような近距離・既知物体の多い場面では常識のものさしが強く効く」と読むのが正確である。</li>
+<li><strong>視点を増やすと深度だけが伸びる</strong>: GPT-6 Astra [High]で、校正あり1視点の$\delta_1$ 60.3%が、狭い基線の3視点で71.3%、広い基線で75.5%まで上がる。一方で意味（mIoU）と見た目（LPIPS）はほぼ変わらない。幾何の制約は視点の追加で効くが、意味や見た目の質は別の問題だ、という切り分けが見える。</li>
+<li><strong>推論量とコスト</strong>: 同じGPT-6 Astraでも推論努力をHighからMaxに上げると総合は56.64から68.14へ11.50点上がるが、推定APIコストは1場面あたり0.81ドルから5.82ドルへ増える。精度の比較には計算量の条件が付く。</li>
+<li><strong>行動への転移</strong>: 再構成シーンで立てた計画を元の環境で再生するSim2Sim2Simでは、深度補助ありの再構成が3領域すべてで平均幾何誤差を下げ、成功数を増やした（運転12→14/15、室内5→9/15、卓上5→7/15）。実ロボットでのReal2Sim2Realでは、再構成シーンで計画した軌道で、みかんを皿に置く課題と液体を注ぐ課題に成功している。液体注ぎでは、オンライン制御の2試行がどちらも失敗したのに対し、事前計画の再生は成功した。</li>
+</ul>
+<h3 id="_6">注意点・限界</h3>
+<ul>
+<li><strong>静的シーンのみ</strong>: ドアの蝶番のような可動部や関節の可動域は扱わない。動く物体や人のいる場面への一般化は未検証である。</li>
+<li><strong>場面数が少ない</strong>: 120場面は、モデル間の細かい順位付けには小さい。実ロボットの試行数も少なく、信頼性やコストの比較には限界があると著者自身が述べている。</li>
+<li><strong>学習データの重なりを排除できない</strong>: 評価対象の場面や類似場面がVLMの学習データに含まれていた可能性は否定できず、著者もその留保を明記している。専用モデルとの比較は推論効率も測っていない。</li>
+<li><strong>一部のモデルは予算で除外</strong>: 予算の制約で、Claude Code経由の一部モデルは評価対象から外れている。</li>
+</ul>
+<p>総じて、「作れないものは理解していない」という冒頭の引用の通り、理解を生成物で測る一本である。ひろゆきの文脈への持ち帰りは2つある。1つは、評価の設計次第で「モデルの能力」の見え方が大きく変わること。見た目の良さと幾何の正確さを分けて測り、位置合わせによるごまかしを禁止したからこそ、領域別の逆転まで見えた。もう1つは、仮定を明示させる形式（ここではコード）の価値で、行動認識でも、骨格の正規化や撮影条件の仮定を明示して検証可能にしておくことが、精度の議論を前に進める。</p>
+<h2 id="_7">深掘り候補</h2>
+<p>気になったら「深掘り候補」と言ってください。5日シリーズへの組み込みはしません。</p><div class="point">このページは生成物です。直すときは <a href="2026-12-27.md">2026-12-27.md</a>（MD）を直して、<code>build_pages.bat</code> で再生成してください。</div></article></main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。MDが正本、HTMLは生成物です。</footer>
+<script>
+(function(){
+ var root=document.documentElement;
+ try{var t=localStorage.getItem('papers-theme');if(t)root.dataset.theme=t;}catch(e){}
+ document.querySelectorAll('.theme-btn').forEach(function(b){
+  b.addEventListener('click',function(){
+   var next=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=next;
+   try{localStorage.setItem('papers-theme',next);}catch(e){}});});
+ // tabs
+ document.querySelectorAll('[data-tabs]').forEach(function(group){
+  var tabs=group.querySelectorAll('.tab[data-target]');
+  function show(id){
+   tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.target===id?'true':'false');});
+   group.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('hidden',p.id!==id);});
+   if(history.replaceState)history.replaceState(null,'','#'+id);}
+  tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.target);});});
+  var h=location.hash.replace('#','');
+  if(h&&group.querySelector('#'+CSS.escape(h)+'.panel'))show(h);});
+ // card filter: search + chips
+ var search=document.querySelector('.search');
+ var activeChip={};
+ function applyFilter(){
+  var q=search?search.value.trim().toLowerCase():'';
+  document.querySelectorAll('[data-filter-item]').forEach(function(el){
+   var ok=!q||el.dataset.search.indexOf(q)>=0;
+   Object.keys(activeChip).forEach(function(k){
+    if(activeChip[k]&&el.dataset[k]!==undefined&&
+       (' '+el.dataset[k]+' ').indexOf(' '+activeChip[k]+' ')<0)ok=false;});
+   el.classList.toggle('hidden',!ok);});}
+ if(search)search.addEventListener('input',applyFilter);
+ document.querySelectorAll('.chip[data-filter-key]').forEach(function(chip){
+  chip.addEventListener('click',function(){
+   var k=chip.dataset.filterKey,v=chip.dataset.filterValue;
+   activeChip[k]=(activeChip[k]===v)?'':v;
+   document.querySelectorAll('.chip[data-filter-key="'+k+'"]').forEach(function(c){
+    c.setAttribute('aria-pressed',c.dataset.filterValue===activeChip[k]?'true':'false');});
+   applyFilter();});});
+})();
+</script>
+</body>
+</html>
