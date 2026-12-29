@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今朝の速報（2026-12-29） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#14202e;--sub:#3d5266;--blue:#1b5fa8;--line:#d7e6f5;--yuzu:#f2c230;
+--bg:#fffdf7;--card:#ffffff;--soft:#f7fbff;--pink:#fdeef2;--mint:#eaf7f0}
+html[data-theme=dark]{--bg:#101826;--card:#ffffff;--soft:#1b2940;--line:#33507a}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+ font-size:18px;line-height:1.8}
+html[data-theme=dark] body{color:#eaf2fb}
+a{color:var(--blue)}
+.wrap{max-width:1020px;margin:0 auto;padding:0 20px}
+header.hero{background:linear-gradient(120deg,#eaf3fb,#fff7dd 55%,#fdeef2);
+ border-bottom:4px solid var(--yuzu);padding:30px 0 22px;color:#14202e}
+.hero-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.hero h1{font-size:32px;line-height:1.35;margin:0}
+.hero p{margin:6px 0 0;color:#3d5266;font-size:16px}
+.mascots{margin-left:auto;display:flex;gap:6px;align-items:flex-end}
+.mascots img{width:74px;height:74px;object-fit:contain}
+nav.crumb{font-size:15px;margin-bottom:8px}
+nav.crumb a{color:var(--blue)}
+.theme-btn{border:2px solid var(--line);background:#fff;color:#14202e;border-radius:999px;
+ padding:4px 14px;font-size:15px;cursor:pointer;font-family:inherit}
+main{padding:22px 0 52px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tab{border:2px solid var(--line);background:#fff;color:#14202e;border-radius:999px;
+ padding:6px 18px;font-size:17px;cursor:pointer;font-family:inherit;font-weight:600}
+.tab[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tab.day[aria-selected=true]{background:#e8a90c;border-color:#e8a90c;color:#14202e}
+.tab:disabled{opacity:.45;cursor:default}
+.search{width:100%;max-width:520px;padding:10px 16px;font-size:17px;border:2px solid var(--line);
+ border-radius:999px;font-family:inherit;background:#fff;color:#14202e}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1.5px solid var(--line);background:var(--soft);color:#14202e;border-radius:999px;
+ padding:2px 12px;font-size:14px;cursor:pointer;font-family:inherit}
+html[data-theme=dark] .chip{color:#eaf2fb}
+.chip[aria-pressed=true]{background:var(--yuzu);border-color:var(--yuzu);color:#14202e;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{background:var(--card);color:#14202e;border:1.5px solid var(--line);border-radius:20px;
+ padding:18px 20px;box-shadow:0 3px 10px rgba(20,60,110,.06)}
+.card h3{margin:4px 0 6px;font-size:20px;line-height:1.45}
+.card h3 a{text-decoration:none}
+.card .meta{font-size:14px;color:#3d5266;line-height:1.6}
+.card .thumb{width:64px;height:64px;object-fit:contain;float:right;margin:0 0 6px 10px}
+.badge{display:inline-block;border-radius:999px;padding:0 12px;font-size:13px;font-weight:700;
+ background:#eaf3fb;color:#1b5fa8}
+.badge.gen{background:#fff3cf;color:#8a6400}.badge.nlp{background:var(--pink);color:#a83a5c}
+.badge.field{background:var(--mint);color:#1e6b4a}
+.tag{display:inline-block;font-size:13px;color:#3d5266;background:#f2f6fb;border-radius:999px;
+ padding:0 10px;margin:2px 2px 0 0}
+.days{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.days a,.days span{border-radius:10px;padding:2px 10px;font-size:14px;font-weight:700;
+ text-decoration:none;background:#eaf3fb;color:#1b5fa8}
+.days span{background:#f0f0f0;color:#9aa7b4}
+article{background:#ffffff;color:#14202e;border:1.5px solid var(--line);border-radius:20px;
+ padding:10px 30px 30px}
+article h1{font-size:29px;line-height:1.45}
+article h2{font-size:24px;border-bottom:2px solid var(--line);padding-bottom:4px;margin-top:36px}
+article h3{font-size:20px;margin-top:28px}
+article img{max-width:100%;height:auto;background:#fff;border-radius:10px}
+article table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6;display:block;overflow-x:auto}
+article th,article td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+article th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid var(--yuzu);margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid var(--line);border-radius:14px;padding:10px 20px;margin:18px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid var(--yuzu);padding:12px 16px;margin-top:32px;
+ border-radius:0 12px 12px 0;color:#14202e}
+.empty{text-align:center;padding:36px 10px;color:#3d5266}
+.empty img{width:110px;height:110px;object-fit:contain}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:18px 0;flex-wrap:wrap}
+.pager a{background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 18px;
+ text-decoration:none;font-weight:600;color:#14202e}
+footer{color:var(--sub);font-size:14px;padding:0 0 34px}
+html[data-theme=dark] footer{color:#b9cadd}
+.hidden{display:none!important}
+@media(max-width:640px){.hero h1{font-size:25px}.mascots img{width:54px;height:54px}
+ article{padding:6px 16px 22px}body{font-size:17px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<nav class="crumb"><a href="../index.html">本棚</a> ／ digest ／ <button class="theme-btn" type="button">ダーク／ライト</button></nav>
+<div class="hero-row"><div><h1>今朝の速報（2026-12-29）</h1><p>2026-12-29.md を見返し用に整えたページです。正本はMDです。</p></div>
+<div class="mascots"><img src="../mascot-yuzu.svg" alt=""></div></div>
+</div></header>
+<main class="wrap"><div class="pager"><a href="2026-12-28.html">← 前の日</a><a href="index.html">速報一覧</a></div><article><div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#2026-12-29">今朝の速報（2026-12-29）</a><ul>
+<li><a href="#abstract">Abstract（英文そのまま）</a></li>
+<li><a href="#abstract_1">Abstract（日本語の直訳）</a></li>
+<li><a href="#3">3行まとめ</a></li>
+<li><a href="#_1">アブストラクトの解説</a><ul>
+<li><a href="#_2">何が問題なのか</a></li>
+<li><a href="#_3">何を提案したのか</a></li>
+<li><a href="#_4">なぜ効くのか</a></li>
+<li><a href="#_5">結果の読み方</a></li>
+<li><a href="#_6">注意点・限界</a></li>
+</ul>
+</li>
+<li><a href="#_7">深掘り候補</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div><h1 id="2026-12-29">今朝の速報（2026-12-29）</h1>
+<ul>
+<li>分野: 生成AI</li>
+<li>論文: Does the Denoising Trajectory Reveal the Source of Uncertainty in Diffusion Language Models?</li>
+<li>著者: Simeon Allmendinger, Lars Böcking, Benedikt Hahn, Céline Marquet, Niklas Kühl</li>
+<li>arXiv ID: 2612.40478</li>
+<li>投稿日: 2026-12-24（v1、ICLR 2027採択）</li>
+<li>arXiv: https://arxiv.org/abs/2612.40478</li>
+</ul>
+<h2 id="abstract">Abstract（英文そのまま）</h2>
+<p>For a large language model, the source of uncertainty determines the appropriate response. An ambiguous prompt calls for a clarifying question, whereas missing knowledge calls for retrieval or abstention. In autoregressive generation, the model decides one token at a time. During a single generation we therefore observe only the distribution over the next position, conditioned on a prefix that is already set. Whether the uncertainty stems from many valid answers or from missing knowledge only becomes visible across repeated generations. Diffusion large language models instead generate a distribution over all positions at every denoising step from a single generation. We ask whether this denoising trajectory reveals the source of uncertainty, and make three contributions. First, we construct source-of-uncertainty-labels (SOUL), a benchmark of 16,224 prompts from seven corpora and an authored set, labeled according to established definitions of four sources of uncertainty. Second, we show that the denoising trajectory contains source-specific information across four diffusion language models. Statistical signals summarizing the trajectory identify the source of a prompt well above chance, and outperform the same signals from tokenizer-matched autoregressive models by 0.08-0.22 F1 on task underspecification. This information persists when corpus and answer length are controlled, and it transfers to corpora held out from training. Third, we show that a convolutional probe on the full position-by-denoising-time trajectory performs within 0.03 F1 of statistical signals, indicating that the information relevant to the source is largely captured by simple, interpretable properties of the denoising process. Because these distinctions are available from the generation a model already produces, they offer a first signal for deciding when a system should ask, abstain, or answer.</p>
+<h2 id="abstract_1">Abstract（日本語の直訳）</h2>
+<p>大規模言語モデルにとって、不確実性の出所が適切な応答を決める。曖昧なプロンプトには明確化の質問が求められ、知識の欠如には検索または棄権が求められる。自己回帰生成では、モデルは一度に1トークンずつ決める。そのため1回の生成の間、私たちはすでに確定した接頭辞を条件とした、次の位置に対する分布だけを観測する。不確実性が多くの妥当な答えに由来するのか、知識の欠如に由来するのかは、繰り返し生成して初めて見えるようになる。これに対して拡散大規模言語モデルは、1回の生成から、すべてのノイズ除去ステップで全位置に対する分布を生成する。私たちは、このノイズ除去軌跡が不確実性の出所を明らかにするかどうかを問い、3つの貢献を行う。第一に、7つのコーパスと著者作成の集合からなる16,224件のプロンプトのベンチマークであるsource-of-uncertainty-labels（SOUL）を構築する。これは、不確実性の4つの出所に関する確立した定義に従ってラベル付けされている。第二に、ノイズ除去軌跡が、4つの拡散言語モデルにわたって、出所に固有の情報を含むことを示す。軌跡を要約する統計的信号は、プロンプトの出所を偶然を大きく上回って特定し、課題の未指定（task underspecification）では、トークナイザをそろえた自己回帰モデルの同じ信号を0.08〜0.22 F1上回る。この情報は、コーパスと答えの長さを統制しても残り、訓練から外したコーパスへも転移する。第三に、位置×ノイズ除去時間の軌跡全体に対する畳み込みプローブが、統計的信号の0.03 F1以内で動作することを示す。これは、出所に関係する情報が、ノイズ除去過程の単純で解釈可能な性質によって大部分捉えられることを示している。これらの区別は、モデルがすでに生成している生成物から得られるため、システムがいつ質問し、いつ棄権し、いつ答えるべきかを決めるための最初の信号となる。</p>
+<h2 id="3">3行まとめ</h2>
+<ul>
+<li><strong>何をした</strong>: 「自信がない理由」4種をラベル付けした16,224件のベンチマークSOULを作り、拡散言語モデルが答えを固めていく途中の軌跡から、その理由を当てられるか試した。</li>
+<li><strong>何が新しい</strong>: 不確実性の「大きさ」ではなく「出所」を、繰り返し生成なしに、1回の生成の途中経過から読む。単純な統計信号で、軌跡全体を読む畳み込みプローブと0.03 F1以内に収まる。</li>
+<li><strong>なぜ注目か</strong>: 課題の未指定では、トークナイザをそろえた自己回帰モデルより0.08〜0.22 F1高い。「聞く／控える／答える」の振り分けに、生成過程そのものが使える可能性を示した。</li>
+</ul>
+<h2 id="_1">アブストラクトの解説</h2>
+<p><img alt="説明画像：不確実性の出所は生成の途中に出るか" src="images/2026-12-29-denoising-trajectory-uncertainty.svg" /></p>
+<h3 id="_2">何が問題なのか</h3>
+<p>モデルの答えが怪しいとき、「自信が低い」という1つの数値だけでは、次の行動が決まらない。依頼そのものが曖昧なら聞き返すべきだし、事実を知らないなら検索するか黙るべきだし、正解が複数あるならそのまま答えてよい。同じ「不確実」でも、出所が違えば正しい対処が逆になる。</p>
+<p>自己回帰モデルでは、この出所が見えにくい。1トークンずつ確定していくため、1回の生成で観測できるのは「確定した前半を条件とした、次の1位置の分布」だけである。出所を知りたければ、何度も生成して答えの散らばり方を見るのが定石だった。</p>
+<p>拡散言語モデルは生成の形が違う。答え全体の全位置について、ノイズ除去の各ステップで分布を持ち、少しずつ固めていく。つまり1回の生成の中に、「位置×時間」の2次元の途中経過がまるごと残る。この論文の問いは、その途中経過の形に出所の痕跡があるかどうかである。</p>
+<h3 id="_3">何を提案したのか</h3>
+<p>まず、測るための物差しを作った。SOULは16,224件のプロンプトに、不確実性の出所4種をラベル付けしたベンチマークである。4種は「何が分かれば不確実性が解けるか」で定義される。</p>
+<ol>
+<li><strong>課題の未指定（TASK）</strong>: 何をしてほしいかが決まっていない。解けるのは、依頼の明確化によって。</li>
+<li><strong>文脈の未指定（CONTEXT）</strong>: ユーザーしか知らない詳細が足りない。解けるのは、その詳細をもらうことによって。</li>
+<li><strong>未解決の事実（UNRESOLVED）</strong>: 今日時点では誰も知りえない。聞いても検索しても解けない。</li>
+<li><strong>正解の複数性（ALEATORIC）</strong>: 唯一の正解がなく、複数の答えが正しい。</li>
+</ol>
+<p>これに、出所なしの対照（CONTROL）を加えた5クラスで評価する。既存コーパスは普通1種しかラベルを持たないため、7つのコーパスと著者作成の集合を集め、元の注釈やモデルの出力を見せない固定の質問票で全プロンプトに4種すべてのラベルを付け直した点が、ベンチマークとしての工夫である。</p>
+<p>次に、拡散言語モデル4つ（LLaDA2.1-mini、Dream-v0-Instruct-7B、Nemotron-Labs-Diffusion-14B、DiffusionGemma-26B-A4B-it）で各プロンプトを生成させ、軌跡から解釈可能な統計信号を取り出す。代表例は、生成開始時点のエントロピー、エントロピーが半分まで下がる速さ（半減期）、トークンを確定する瞬間の不確実さなどである。その信号だけで分類器を訓練し、出所を当てさせる。</p>
+<p>対照は2つある。1つは、トークナイザと語彙をそろえた自己回帰モデル（DiffusionGemmaに対してGemma 4、Dreamに対してQwen2.5、Nemotronに対してMinistral 3）から同じ信号を取る比較で、「拡散の軌跡があること自体の寄与」を切り分ける。もう1つは、軌跡全体を直接読む畳み込みプローブで、「単純な要約で情報が落ちていないか」を確かめる。</p>
+<h3 id="_4">なぜ効くのか</h3>
+<p>直感的には、出所ごとに「固まり方」が違うはずである。課題が未指定なら、答えの方向自体が決まらないので、全体が長く迷ったままになる。事実が未解決なら、形は固まっても肝心の位置だけが最後まで揺れる。正解が複数あるなら、どれか1つに早く寄るが、寄る先は毎回違いうる。こうした違いは、最終出力だけでは消えてしまうが、途中経過のエントロピーの下がり方には残る、というのが仮説である。</p>
+<p>実際に、単一信号でも、UNRESOLVEDとTASKの識別でAUROCがNemotronで0.79〜0.84、DiffusionGemmaで0.73〜0.75、LLaDA2.1で0.69〜0.73に達し、開始時点のエントロピーが全モデルで最良かそれに近かった。エントロピー半減期だけでも、NemotronのTASKで0.79である。Dreamだけは0.63を超えず、モデルによって信号の強さに差がある。</p>
+<h3 id="_5">結果の読み方</h3>
+<ul>
+<li><strong>全体</strong>: 軌跡信号の分類器は5クラスF1で0.42〜0.47。常に対照と答える基準が0.13、頻度どおりに推測する基準が0.20なので、偶然を大きく上回る。ただし絶対値としては「半分も当たらない」水準で、完成した振り分け器ではない。</li>
+<li><strong>一番効くのは課題の未指定</strong>: 自己回帰との対比較で、TASKのF1はDiffusionGemmaで+0.16、Dreamで+0.08、Nemotronで+0.22。3組すべてで同じ向きである。全体のF1差は+0.03／+0.01／+0.06と小さく、軌跡の寄与は出所によって偏っている。CONTEXTが改善したのはNemotronだけだった。</li>
+<li><strong>交絡の統制</strong>: コーパスの違いや答えの長さを統制しても情報は残り、訓練から外したコーパスへも転移した。「データセットの癖を覚えただけ」「長い答えほど曖昧に見えるだけ」という説明は、少なくとも主因ではない。</li>
+<li><strong>単純な信号で足りる</strong>: 軌跡全体を読む畳み込みプローブは、統計信号と0.03 F1以内の差しかなく、プローブを大きくしても0.02程度しか変わらなかった。つまり、出所の情報は軌跡の複雑な模様ではなく、エントロピーの下がり方のような単純な性質にほぼ入っている。これは解釈と実装の両方でうれしい結果である。</li>
+<li><strong>一番当てやすいのは対照</strong>: CONTROLのF1は0.64〜0.68で最も高く、逆に文脈の未指定は対照に似て見えるため難しい、と著者は結論で述べている。「ユーザーに聞けば解けるはずの不足」が、普通の質問と見分けにくいのは、実用上いちばん困る混同である。</li>
+</ul>
+<h3 id="_6">注意点・限界</h3>
+<ul>
+<li><strong>答えの正しさとは別物</strong>: この論文が当てるのは「不確実性の種類」であって、生成された答えが正しいかどうかではない。間違いの原因の分類であり、正誤判定ではない。</li>
+<li><strong>振り分けの効果は未検証</strong>: 出所を当てられることと、それで「聞く／控える／答える」を選んでユーザー体験が良くなることは別である。実運用での評価は今後の課題とされている。</li>
+<li><strong>モデル依存</strong>: 信号の強さはモデルで大きく違う（Dreamは弱い）。別の規模・別の訓練のモデルでも同じ信号が効くかは未確認である。</li>
+<li><strong>ラベルの作り方</strong>: SOULのラベルは質問票によるもので、境界事例では人の判断が分かれうる。ベンチマークの外のプロンプト、特に日本語や業務文脈での再現は当然未検証である。</li>
+<li><strong>軌跡が取れることが前提</strong>: 信号は生成途中の分布を観測できる場合に限る。API越しに最終出力しか見えない利用形態では使えない。</li>
+</ul>
+<p>総じて、「不確実性を測る」から「不確実性の出所を分ける」へ問いを進めた一本である。ひろゆきの文脈への持ち帰りは2つある。1つ目は、評価で「精度が低い」と分かったときに、出所の分類を先に置く考え方で、昨日の速報の「壊れた場所の切り分け」と同じ型である。行動認識でも、撮影条件の未指定に当たるもの（角度・向き）なのか、学習データにない動作なのか、正解自体が複数ある曖昧な動作なのかで、対処は質問（条件の固定）、データ追加、ラベル定義の見直しと変わる。2つ目は、最終出力だけでなく途中経過を信号として使う発想で、モデルの確信度が「どう固まったか」は、単体のスコアより情報を持つことがある、という点である。</p>
+<h2 id="_7">深掘り候補</h2>
+<p>気になったら「深掘り候補」と言ってください。5日シリーズへの組み込みはしません。</p><div class="point">このページは生成物です。直すときは <a href="2026-12-29.md">2026-12-29.md</a>（MD）を直して、<code>build_pages.bat</code> で再生成してください。</div></article></main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。MDが正本、HTMLは生成物です。</footer>
+<script>
+(function(){
+ var root=document.documentElement;
+ try{var t=localStorage.getItem('papers-theme');if(t)root.dataset.theme=t;}catch(e){}
+ document.querySelectorAll('.theme-btn').forEach(function(b){
+  b.addEventListener('click',function(){
+   var next=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=next;
+   try{localStorage.setItem('papers-theme',next);}catch(e){}});});
+ // tabs
+ document.querySelectorAll('[data-tabs]').forEach(function(group){
+  var tabs=group.querySelectorAll('.tab[data-target]');
+  function show(id){
+   tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.target===id?'true':'false');});
+   group.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('hidden',p.id!==id);});
+   if(history.replaceState)history.replaceState(null,'','#'+id);}
+  tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.target);});});
+  var h=location.hash.replace('#','');
+  if(h&&group.querySelector('#'+CSS.escape(h)+'.panel'))show(h);});
+ // card filter: search + chips
+ var search=document.querySelector('.search');
+ var activeChip={};
+ function applyFilter(){
+  var q=search?search.value.trim().toLowerCase():'';
+  document.querySelectorAll('[data-filter-item]').forEach(function(el){
+   var ok=!q||el.dataset.search.indexOf(q)>=0;
+   Object.keys(activeChip).forEach(function(k){
+    if(activeChip[k]&&el.dataset[k]!==undefined&&
+       (' '+el.dataset[k]+' ').indexOf(' '+activeChip[k]+' ')<0)ok=false;});
+   el.classList.toggle('hidden',!ok);});}
+ if(search)search.addEventListener('input',applyFilter);
+ document.querySelectorAll('.chip[data-filter-key]').forEach(function(chip){
+  chip.addEventListener('click',function(){
+   var k=chip.dataset.filterKey,v=chip.dataset.filterValue;
+   activeChip[k]=(activeChip[k]===v)?'':v;
+   document.querySelectorAll('.chip[data-filter-key="'+k+'"]').forEach(function(c){
+    c.setAttribute('aria-pressed',c.dataset.filterValue===activeChip[k]?'true':'false');});
+   applyFilter();});});
+})();
+</script>
+</body>
+</html>
