@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今朝の速報（2026-12-30） — paper-reading-notes</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#14202e;--sub:#3d5266;--blue:#1b5fa8;--line:#d7e6f5;--yuzu:#f2c230;
+--bg:#fffdf7;--card:#ffffff;--soft:#f7fbff;--pink:#fdeef2;--mint:#eaf7f0}
+html[data-theme=dark]{--bg:#101826;--card:#ffffff;--soft:#1b2940;--line:#33507a}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+ font-size:18px;line-height:1.8}
+html[data-theme=dark] body{color:#eaf2fb}
+a{color:var(--blue)}
+.wrap{max-width:1020px;margin:0 auto;padding:0 20px}
+header.hero{background:linear-gradient(120deg,#eaf3fb,#fff7dd 55%,#fdeef2);
+ border-bottom:4px solid var(--yuzu);padding:30px 0 22px;color:#14202e}
+.hero-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.hero h1{font-size:32px;line-height:1.35;margin:0}
+.hero p{margin:6px 0 0;color:#3d5266;font-size:16px}
+.mascots{margin-left:auto;display:flex;gap:6px;align-items:flex-end}
+.mascots img{width:74px;height:74px;object-fit:contain}
+nav.crumb{font-size:15px;margin-bottom:8px}
+nav.crumb a{color:var(--blue)}
+.theme-btn{border:2px solid var(--line);background:#fff;color:#14202e;border-radius:999px;
+ padding:4px 14px;font-size:15px;cursor:pointer;font-family:inherit}
+main{padding:22px 0 52px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tab{border:2px solid var(--line);background:#fff;color:#14202e;border-radius:999px;
+ padding:6px 18px;font-size:17px;cursor:pointer;font-family:inherit;font-weight:600}
+.tab[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tab.day[aria-selected=true]{background:#e8a90c;border-color:#e8a90c;color:#14202e}
+.tab:disabled{opacity:.45;cursor:default}
+.search{width:100%;max-width:520px;padding:10px 16px;font-size:17px;border:2px solid var(--line);
+ border-radius:999px;font-family:inherit;background:#fff;color:#14202e}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1.5px solid var(--line);background:var(--soft);color:#14202e;border-radius:999px;
+ padding:2px 12px;font-size:14px;cursor:pointer;font-family:inherit}
+html[data-theme=dark] .chip{color:#eaf2fb}
+.chip[aria-pressed=true]{background:var(--yuzu);border-color:var(--yuzu);color:#14202e;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{background:var(--card);color:#14202e;border:1.5px solid var(--line);border-radius:20px;
+ padding:18px 20px;box-shadow:0 3px 10px rgba(20,60,110,.06)}
+.card h3{margin:4px 0 6px;font-size:20px;line-height:1.45}
+.card h3 a{text-decoration:none}
+.card .meta{font-size:14px;color:#3d5266;line-height:1.6}
+.card .thumb{width:64px;height:64px;object-fit:contain;float:right;margin:0 0 6px 10px}
+.badge{display:inline-block;border-radius:999px;padding:0 12px;font-size:13px;font-weight:700;
+ background:#eaf3fb;color:#1b5fa8}
+.badge.gen{background:#fff3cf;color:#8a6400}.badge.nlp{background:var(--pink);color:#a83a5c}
+.badge.field{background:var(--mint);color:#1e6b4a}
+.tag{display:inline-block;font-size:13px;color:#3d5266;background:#f2f6fb;border-radius:999px;
+ padding:0 10px;margin:2px 2px 0 0}
+.days{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.days a,.days span{border-radius:10px;padding:2px 10px;font-size:14px;font-weight:700;
+ text-decoration:none;background:#eaf3fb;color:#1b5fa8}
+.days span{background:#f0f0f0;color:#9aa7b4}
+article{background:#ffffff;color:#14202e;border:1.5px solid var(--line);border-radius:20px;
+ padding:10px 30px 30px}
+article h1{font-size:29px;line-height:1.45}
+article h2{font-size:24px;border-bottom:2px solid var(--line);padding-bottom:4px;margin-top:36px}
+article h3{font-size:20px;margin-top:28px}
+article img{max-width:100%;height:auto;background:#fff;border-radius:10px}
+article table{border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6;display:block;overflow-x:auto}
+article th,article td{border:1px solid #c9d9ea;padding:6px 10px;text-align:left}
+article th{background:#eaf3fb}
+code{background:#f2f6fb;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#f2f6fb;padding:14px;overflow-x:auto;border-radius:8px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid var(--yuzu);margin:16px 0;padding:4px 16px;background:#fffaf0}
+.toc{background:#f7fbff;border:1px solid var(--line);border-radius:14px;padding:10px 20px;margin:18px 0}
+.toc h2{font-size:18px;border:none;margin:4px 0}
+.point{background:#fffaf0;border-left:4px solid var(--yuzu);padding:12px 16px;margin-top:32px;
+ border-radius:0 12px 12px 0;color:#14202e}
+.empty{text-align:center;padding:36px 10px;color:#3d5266}
+.empty img{width:110px;height:110px;object-fit:contain}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:18px 0;flex-wrap:wrap}
+.pager a{background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 18px;
+ text-decoration:none;font-weight:600;color:#14202e}
+footer{color:var(--sub);font-size:14px;padding:0 0 34px}
+html[data-theme=dark] footer{color:#b9cadd}
+.hidden{display:none!important}
+@media(max-width:640px){.hero h1{font-size:25px}.mascots img{width:54px;height:54px}
+ article{padding:6px 16px 22px}body{font-size:17px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<nav class="crumb"><a href="../index.html">本棚</a> ／ digest ／ <button class="theme-btn" type="button">ダーク／ライト</button></nav>
+<div class="hero-row"><div><h1>今朝の速報（2026-12-30）</h1><p>2026-12-30.md を見返し用に整えたページです。正本はMDです。</p></div>
+<div class="mascots"><img src="../mascot-yuzu.svg" alt=""></div></div>
+</div></header>
+<main class="wrap"><div class="pager"><a href="2026-12-29.html">← 前の日</a><a href="index.html">速報一覧</a></div><article><div class="toc"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#2026-12-30">今朝の速報（2026-12-30）</a><ul>
+<li><a href="#abstract">Abstract（英文そのまま）</a></li>
+<li><a href="#abstract_1">Abstract（日本語の直訳）</a></li>
+<li><a href="#3">3行まとめ</a></li>
+<li><a href="#_1">アブストラクトの解説</a><ul>
+<li><a href="#_2">何が問題なのか</a></li>
+<li><a href="#_3">何を提案したのか</a></li>
+<li><a href="#_4">なぜ効くのか</a></li>
+<li><a href="#_5">結果の読み方</a></li>
+<li><a href="#_6">注意点・限界</a></li>
+</ul>
+</li>
+<li><a href="#_7">深掘り候補</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div><h1 id="2026-12-30">今朝の速報（2026-12-30）</h1>
+<ul>
+<li>分野: コンピュータビジョン</li>
+<li>論文: Visual Vital Neurons: A Sparse Neuron Set Maintains Visual Viability in Large Vision-Language Models</li>
+<li>著者: Si Chen, Jie Zhao, Jiahe Fan, Qirui Chen, Ziyuan Fang, Feng Tang, Xin Liu, Tianzhu Zhang</li>
+<li>arXiv ID: 2612.41491</li>
+<li>投稿日: 2026-12-24（v1）</li>
+<li>arXiv: https://arxiv.org/abs/2612.41491</li>
+</ul>
+<h2 id="abstract">Abstract（英文そのまま）</h2>
+<p>Large vision-language models (LVLMs) require image evidence to remain available to downstream language generation, a property we call visual viability. Using a few probe images and neuron-level causal interventions, we identify Visual Vital Neurons (VVNs), an extremely sparse and cross-task-consistent set of vision-encoder neurons. Suppressing VVNs induces visual aphasia: image-dependent performance drops sharply toward the blank-image regime while basic generation and image-irrelevant behavior remain largely intact. The effect generalizes across tasks, model families, and scales, and visual performance degrades when VVN activations are either suppressed or amplified. These results suggest that VVNs form a tightly calibrated mechanism that keeps visual evidence online rather than storing task-specific knowledge. This interpretation further motivates VVN-aware quantization, where protecting VVN-related weights improves low-bit accuracy at negligible memory overhead. Extensive experiments validate the proposed mechanism and demonstrate the practical value of VVN-aware low-bit quantization.</p>
+<h2 id="abstract_1">Abstract（日本語の直訳）</h2>
+<p>大規模視覚言語モデル（LVLM）は、画像の証拠が下流の言語生成に対して利用可能なままであることを必要とする。私たちはこの性質を視覚的生存性（visual viability）と呼ぶ。少数のプローブ画像とニューロンレベルの因果的介入を用いて、私たちはVisual Vital Neurons（VVN）を特定する。これは、視覚エンコーダのニューロンの、極めて疎で、タスクを横断して一貫した集合である。VVNを抑制すると視覚的失語（visual aphasia）が引き起こされる。すなわち、画像に依存する性能は空白画像の水準へ向けて急落する一方、基本的な生成と画像に関係しない振る舞いはほぼ無傷のままである。この効果はタスク、モデルファミリー、規模を横断して汎化し、VVNの活性化が抑制されても増幅されても視覚性能は劣化する。これらの結果は、VVNがタスク固有の知識を蓄えるのではなく、視覚的証拠をオンラインに保つ、きつく較正された仕組みを形成していることを示唆する。この解釈はさらに、VVNを意識した量子化を動機付ける。そこでは、VVNに関連する重みを保護することが、無視できるメモリの追加負担で低ビット精度を改善する。広範な実験が、提案する仕組みを検証し、VVNを意識した低ビット量子化の実用的な価値を実証する。</p>
+<h2 id="3">3行まとめ</h2>
+<ul>
+<li><strong>何をした</strong>: 数枚のプローブ画像とニューロン単位の介入で、視覚エンコーダの中から「画像の証拠を使える状態に保つ」極めて疎なニューロン集合VVNを特定した。</li>
+<li><strong>何が新しい</strong>: その集合を止めると、画像依存の性能だけが空白画像水準まで落ち、言語生成や画像無関係の振る舞いはほぼ残る。強めても弱めても壊れる「較正された支点」として描いた。</li>
+<li><strong>なぜ注目か</strong>: 知識の置き場所ではなく視覚のインフラだという解釈から、VVN関連の重みだけを守る低ビット量子化へつなげ、ほぼ追加メモリなしで精度を戻せることを示した。</li>
+</ul>
+<h2 id="_1">アブストラクトの解説</h2>
+<p><img alt="説明画像：たった110個のニューロンが「見える」を保つ" src="images/2026-12-30-visual-vital-neurons.svg" /></p>
+<h3 id="_2">何が問題なのか</h3>
+<p>視覚言語モデル（LVLM）は、画像をパッチトークンに変え、それを言語生成の文脈として渡す。文字を読む、図表を推論する、文書を理解する、といった個別の技能の前に、もっと手前の前提がある。画像の証拠が、下流の計算に届き、答えを実際に左右し続けていることである。著者はこれを「視覚的生存性（visual viability）」と名付けた。</p>
+<p>この前提は、流暢な答えの陰で静かに壊れうる。モデルがもっともらしく喋れていることと、画像を使えていることは別だからである。従来の解析は層や注意ヘッドの単位が中心で、そこを止めると複数の機能が同時に壊れ、「視覚の前提が落ちたのか、全体が壊れたのか」が切り分けにくかった。この論文は単位をニューロン（視覚エンコーダの線形射影の出力チャネル1つ）まで細かくし、個数と場所をそろえた対照と比べることで、因果の切り分けを狙う。</p>
+<h3 id="_3">何を提案したのか</h3>
+<p>VVNの見つけ方は驚くほど単純である。ラベルなしのプローブ画像を2枚用意し、各層・各部位（Q・K・V、注意出力射影、MLPの線形射影）の中で、視覚トークン平均の絶対活性が大きい上位だけを残す。部位ごとの割合αで切り取り、2枚のプローブの両方で選ばれたものの共通部分を取る。つまり「どの画像でも強く働く」ニューロンだけが残る。勾配もタスクラベルも要らない。</p>
+<p>検証の対照がこの論文の肝である。</p>
+<ol>
+<li><strong>同数・同場所のランダム</strong>: VVNと同じ層・同じ部位から同じ個数をランダムに止める。個数や場所ではなく「どのニューロンか」を見るため。</li>
+<li><strong>空白画像</strong>: 画像を空白にした水準と比べ、「見えていない状態」まで落ちたかを見る。</li>
+<li><strong>画像無関係の課題</strong>: 画像を置いたまま算術の指示を解かせたり、テキストのみの課題を解かせたりして、言語側が無傷かを見る。</li>
+</ol>
+<p>さらに、VVNの活性をr倍に縮小・拡大して「強める方向でも壊れるか」を試し、最後に解釈を量子化へ翻訳する。W4（4ビット）量子化の際に、VVNを作る側の行と受け取る側の列だけをBF16の小さな残差で守り、同じ予算をランダムな場所に使った場合と比べる。</p>
+<h3 id="_4">なぜ効くのか</h3>
+<p>仮説は、視覚的生存性が広く冗長に実装されているのではなく、少数の共有された支点に集中している、というものである。もしVVNがタスク固有の知識の置き場所なら、課題ごとに別の集合が見つかるはずである。実際には、独立に見つけた集合同士が大きく重なった。Qwen3.5-9Bでは、プローブの組み合わせを変えても重なり係数0.818、4つのデータセットから別々に探しても0.729で、同数のランダム集合の0.002や高ノルム集合の0.091とは桁が違う。</p>
+<p>もう1つの証拠が「両方向に壊れる」ことである。普通の有用な特徴なら、少し強めても性能は保たれるか上がるはずだが、VVNは学習された動作点r=1の近くで山になり、弱めても強めても落ちる。これは知識の量ではなく、較正された動作範囲が要るインフラの振る舞いである。著者の比喩では、VVNは知識の座ではなく、視覚経路の「心臓」である。</p>
+<h3 id="_5">結果の読み方</h3>
+<ul>
+<li><strong>止めると空白画像水準まで落ちる</strong>: Qwen3.5-9Bで110個のVVNを止めると、TextVQAは85.0%から5.2%へ落ち、空白画像の5.7%に並んだ。同数・同場所のランダムを止めても85.0%のままである。画像依存4課題の平均でも86.1%から8.7%へ落ちた。0.8Bでは64個で同じ水準に達する。</li>
+<li><strong>喋る力は残る</strong>: 画像を置いたまま画像無関係の算術を解かせると、VVNを止めても98.4〜99.2%を保った。テキストのみのMMLUも75.4%で、答えは114問すべて一致した。「喋れるのに、見たものが答えを左右しない」状態を、著者は視覚的失語と呼ぶ。</li>
+<li><strong>広く再現する</strong>: 主表の8モデル（Qwen系、LLaVA系、MiniCPM-Vなど）と追加5モデル、7つのベンチマークで、同じ向きの落差が出た。単体のCLIPやDINOv2でも、CIFAR-100で76.3%から1.1%、78.3%から2.0%へ落ちる類似の集合が見つかり、現象はマルチモーダル整列より前からあるらしい。</li>
+<li><strong>重みの大きさでは代用できない</strong>: 重みのL2ノルム順に止める方法は、同じ個数では26.4〜56.6%までしか落とせず、VVNと同じ底まで落とすには2.7〜5.0倍の個数が要った。「大きい重み＝大事」ではない、という読みである。</li>
+<li><strong>量子化で元が取れる</strong>: ViTとLLMをW4化した条件で、VVN関連だけを守ると4課題平均が0.8Bで50.4から53.2（+2.8ポイント）、9Bで73.4から74.7（+1.2ポイント）へ戻り、同予算のランダム保護を上回った。守る量は視覚重みの0.166〜0.194%で、追加メモリは0.002GB未満、W4化による削減（9Bで10.69GB）はそのまま残る。</li>
+<li><strong>書き換え先としては特権がない</strong>: VVNだけを微調整しても、同数のランダム微調整や視覚塔の凍結を安定して上回らなかった。守る価値と、学び直す価値は別、という非対称が「インフラであって知識の近道ではない」解釈を支える。</li>
+</ul>
+<h3 id="_6">注意点・限界</h3>
+<ul>
+<li><strong>「全部消えた」わけではない</strong>: 画像を差し替えるプローブでは、答えの変化率は大きく下がるがゼロにはならなかった（9Bで96%から57%）。視覚的失語は情報の完全な消去ではなく、使える証拠の深刻な喪失として読むのが正確である。</li>
+<li><strong>活性の大きさ自体も寄与する</strong>: 高活性だがVVNでない集合や、エネルギーをそろえた対照でも、ある程度の落差は出た。VVNの固有性は「活性の大きさだけでは説明できない分」にあり、大きさと無関係な魔法の集合ではない。</li>
+<li><strong>見つけ方は単純で、だからこそ要検証</strong>: 2枚のプローブと上位αの共通部分という手続きは、αの選び方やプローブの偏りに依存しうる。重なりの高さは安心材料だが、別の画像分布・別の解像度・動画で同じ集合が安定するかは未確認である。</li>
+<li><strong>量子化の利得は条件付き</strong>: 評価は200Kピクセルの予算と500問のスライス、Qwen3.5の2規模・3種の量子化器での結果である。他ファミリーや実サービングの遅延・カーネル実装まで含めた利得は、これから確かめる話である。</li>
+<li><strong>なぜ生まれるかは未解明</strong>: 事前学習と整列のどちらがVVNを作るのか、訓練で意図的に分散・冗長化できるのかは今後の課題とされている。</li>
+</ul>
+<p>総じて、「精度が落ちた」を「どの前提が落ちたか」へ分解した一本である。ひろゆきの文脈への持ち帰りは2つある。1つ目は対照の作り方で、同数・同場所のランダム、空白入力、無関係課題という3点セットは、行動認識でも「骨格が使えているのか、言語側の癖で当たっているのか」を切り分ける型としてそのまま使える。2つ目は軽量化への翻訳で、全部を同じ精度で守るのではなく、壊れると全体が落ちる少数の支点だけを高精度に残す考え方は、ONNX化や量子化で計算量を削るときの「どこを守るか」の判断材料になる。</p>
+<h2 id="_7">深掘り候補</h2>
+<p>気になったら「深掘り候補」と言ってください。5日シリーズへの組み込みはしません。</p><div class="point">このページは生成物です。直すときは <a href="2026-12-30.md">2026-12-30.md</a>（MD）を直して、<code>build_pages.bat</code> で再生成してください。</div></article></main>
+<footer class="wrap">paper-reading-notes — 論文を1本ずつ、5日間かけて読む学習シリーズ。MDが正本、HTMLは生成物です。</footer>
+<script>
+(function(){
+ var root=document.documentElement;
+ try{var t=localStorage.getItem('papers-theme');if(t)root.dataset.theme=t;}catch(e){}
+ document.querySelectorAll('.theme-btn').forEach(function(b){
+  b.addEventListener('click',function(){
+   var next=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=next;
+   try{localStorage.setItem('papers-theme',next);}catch(e){}});});
+ // tabs
+ document.querySelectorAll('[data-tabs]').forEach(function(group){
+  var tabs=group.querySelectorAll('.tab[data-target]');
+  function show(id){
+   tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.target===id?'true':'false');});
+   group.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('hidden',p.id!==id);});
+   if(history.replaceState)history.replaceState(null,'','#'+id);}
+  tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.target);});});
+  var h=location.hash.replace('#','');
+  if(h&&group.querySelector('#'+CSS.escape(h)+'.panel'))show(h);});
+ // card filter: search + chips
+ var search=document.querySelector('.search');
+ var activeChip={};
+ function applyFilter(){
+  var q=search?search.value.trim().toLowerCase():'';
+  document.querySelectorAll('[data-filter-item]').forEach(function(el){
+   var ok=!q||el.dataset.search.indexOf(q)>=0;
+   Object.keys(activeChip).forEach(function(k){
+    if(activeChip[k]&&el.dataset[k]!==undefined&&
+       (' '+el.dataset[k]+' ').indexOf(' '+activeChip[k]+' ')<0)ok=false;});
+   el.classList.toggle('hidden',!ok);});}
+ if(search)search.addEventListener('input',applyFilter);
+ document.querySelectorAll('.chip[data-filter-key]').forEach(function(chip){
+  chip.addEventListener('click',function(){
+   var k=chip.dataset.filterKey,v=chip.dataset.filterValue;
+   activeChip[k]=(activeChip[k]===v)?'':v;
+   document.querySelectorAll('.chip[data-filter-key="'+k+'"]').forEach(function(c){
+    c.setAttribute('aria-pressed',c.dataset.filterValue===activeChip[k]?'true':'false');});
+   applyFilter();});});
+})();
+</script>
+</body>
+</html>

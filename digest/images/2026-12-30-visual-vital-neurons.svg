@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="'Noto Sans JP','Noto Sans CJK JP',sans-serif">
+<rect width="1600" height="900" fill="#ffffff"/>
+<rect width="1600" height="118" fill="#1d4e89"/>
+<text x="56" y="54" font-size="38" font-weight="bold" fill="#ffffff">たった110個のニューロンが「見える」を保つ</text>
+<text x="56" y="95" font-size="24" fill="#dbeafe">Visual Vital Neurons：視覚的生存性を支える、較正された支点（arXiv:2612.41491）</text>
+<rect x="1336" y="30" width="208" height="54" rx="27" fill="#F2C230"/>
+<text x="1440" y="66" font-size="24" font-weight="bold" text-anchor="middle" fill="#14202e">今朝の速報</text>
+
+<rect x="56" y="150" width="1488" height="138" rx="20" fill="#fff4f4" stroke="#c0392b" stroke-width="3"/>
+<text x="88" y="194" font-size="28" font-weight="bold" fill="#14202e">問題：流暢に喋れていることと、画像を使えていることは別</text>
+<text x="88" y="240" font-size="25" fill="#14202e">個別技能の手前にある前提「視覚的生存性」は、どこで保たれているのか</text>
+
+<rect x="56" y="322" width="700" height="210" rx="20" fill="#eaf3fb" stroke="#1b5fa8" stroke-width="3"/>
+<text x="406" y="368" font-size="28" font-weight="bold" text-anchor="middle" fill="#14202e">見つけ方：プローブ2枚の共通部分</text>
+<text x="406" y="420" font-size="25" text-anchor="middle" fill="#14202e">各層・各部位で強く働く上位だけを残す</text>
+<text x="406" y="464" font-size="24" text-anchor="middle" fill="#3d5266">ラベルも勾配も不要</text>
+<text x="406" y="502" font-size="24" text-anchor="middle" fill="#3d5266">課題を変えて探しても大きく重なる（0.729）</text>
+
+<rect x="844" y="322" width="700" height="210" rx="20" fill="#eaf7ee" stroke="#2e7d4f" stroke-width="3"/>
+<text x="1194" y="368" font-size="28" font-weight="bold" text-anchor="middle" fill="#14202e">止めると「視覚的失語」</text>
+<text x="1194" y="420" font-size="25" text-anchor="middle" fill="#14202e">TextVQA 85.0% → 5.2%（空白画像 5.7%）</text>
+<text x="1194" y="464" font-size="24" text-anchor="middle" fill="#3d5266">同数・同場所のランダムは 85.0% のまま</text>
+<text x="1194" y="502" font-size="24" text-anchor="middle" fill="#3d5266">画像無関係の算術は 98.4〜99.2% を維持</text>
+
+<rect x="56" y="566" width="1488" height="150" rx="20" fill="#fff8e6" stroke="#b8860b" stroke-width="3"/>
+<text x="88" y="610" font-size="27" font-weight="bold" fill="#14202e">弱めても強めても壊れる：知識の置き場所ではなく、較正されたインフラ</text>
+<text x="88" y="660" font-size="25" fill="#14202e">だから微調整先としては特権なし。守る価値と学び直す価値は別</text>
+
+<rect x="56" y="748" width="1488" height="112" rx="20" fill="#1d4e89"/>
+<text x="88" y="792" font-size="27" font-weight="bold" fill="#ffffff">応用：VVN関連の重みだけ守るW4量子化で精度が戻る</text>
+<text x="88" y="834" font-size="25" fill="#dbeafe">守るのは視覚重みの0.2%未満。追加メモリ0.002GB未満で +1.2〜+2.8ポイント</text>
+</svg>
