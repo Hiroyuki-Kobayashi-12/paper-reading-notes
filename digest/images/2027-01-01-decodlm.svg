@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="'Noto Sans JP','Noto Sans CJK JP',sans-serif">
+<rect width="1600" height="900" fill="#ffffff"/>
+<rect width="1600" height="118" fill="#1d4e89"/>
+<text x="56" y="54" font-size="38" font-weight="bold" fill="#ffffff">役割を分けた2つの埋め込み表と、ミニマックスで学ぶノイズ配分</text>
+<text x="56" y="95" font-size="24" fill="#dbeafe">DecoDLM：連続拡散言語モデルの「監督の流し方」を設計する（arXiv:2612.47820）</text>
+<rect x="1336" y="30" width="208" height="54" rx="27" fill="#F2C230"/>
+<text x="1440" y="66" font-size="24" font-weight="bold" text-anchor="middle" fill="#14202e">今朝の速報</text>
+
+<rect x="56" y="150" width="1488" height="128" rx="20" fill="#fff4f4" stroke="#c0392b" stroke-width="3"/>
+<text x="88" y="194" font-size="28" font-weight="bold" fill="#14202e">問題：1つの埋め込み表に、逆向きの2つの要求がかかる</text>
+<text x="88" y="240" font-size="25" fill="#14202e">拡散側は「混同しやすいトークンほど離れて」／文脈予測側は「似たトークンは近くに」</text>
+
+<rect x="56" y="310" width="720" height="250" rx="20" fill="#eaf3fb" stroke="#1b5fa8" stroke-width="3"/>
+<text x="416" y="358" font-size="28" font-weight="bold" text-anchor="middle" fill="#14202e">表を2つに分ける</text>
+<text x="416" y="408" font-size="25" text-anchor="middle" fill="#14202e">チャネル表 E（16次元）＝ノイズ空間の幾何</text>
+<text x="416" y="452" font-size="25" text-anchor="middle" fill="#14202e">出力表 S（768次元）＝文脈トークン分類器</text>
+<text x="416" y="510" font-size="24" text-anchor="middle" fill="#1d4e89">期待埋め込みを連結して自己条件付け</text>
+
+<rect x="824" y="310" width="720" height="250" rx="20" fill="#fff8e1" stroke="#b8860b" stroke-width="3"/>
+<text x="1184" y="358" font-size="28" font-weight="bold" text-anchor="middle" fill="#14202e">勾配と配分も設計する</text>
+<text x="1184" y="408" font-size="25" text-anchor="middle" fill="#14202e">補助CEの勾配は予測器だけへ（Eは止める）</text>
+<text x="1184" y="452" font-size="25" text-anchor="middle" fill="#14202e">ノイズ配分は2つの不安定さの大きい方を抑える</text>
+<text x="1184" y="510" font-size="24" text-anchor="middle" fill="#8a6108">生成の刻みも学習密度の分位点で作る</text>
+
+<rect x="56" y="592" width="1488" height="170" rx="20" fill="#eef7ee" stroke="#2e7d32" stroke-width="3"/>
+<text x="88" y="640" font-size="28" font-weight="bold" fill="#14202e">結果（LM1B、113.3M）：LangFlow（130M）に全指標で勝つ</text>
+<text x="88" y="690" font-size="25" fill="#14202e">変分PPL上限 37.34 対 44.2　／　生成PPL ODE 78.26 対 92.3、DDPM 55.28 対 59.4</text>
+<text x="88" y="734" font-size="24" fill="#14202e">注意：要素ごとのアブレーションはなく、検証はLM1B単一・seed 1のみ</text>
+
+<text x="56" y="830" font-size="24" fill="#14202e">持ち帰り：補助損失の勾配を表現側へ流すか止めるかは、実験で切り分けられる設計の問い</text>
+</svg>
